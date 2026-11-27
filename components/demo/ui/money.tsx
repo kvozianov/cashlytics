@@ -14,13 +14,9 @@ export interface MoneyProps {
   className?: string
 }
 
-/** A formatted USD amount in mono tabular figures, coloured by direction. */
+/** A formatted USD amount in the surrounding face with tabular figures, coloured by direction. */
 export function Money({ value, signed, whole = false, compact = false, tone = 'auto', className }: MoneyProps) {
   const showSign = signed ?? tone === 'auto'
   const text = compact ? (value > 0 && showSign ? `+${moneyCompact(value)}` : moneyCompact(value)) : showSign ? signedMoney(value, { whole }) : money(value, { whole })
-  return (
-    <span className={cn('font-mono tabular-nums whitespace-nowrap', tone === 'auto' && value > 0 && 'text-success', className)}>
-      {text}
-    </span>
-  )
+  return <span className={cn('tabular-nums whitespace-nowrap', tone === 'auto' && value > 0 && 'text-success', className)}>{text}</span>
 }

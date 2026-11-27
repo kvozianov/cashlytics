@@ -1,59 +1,82 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { Fragment, useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
 
-type Item = { id: string; title: string }
+export type IndexItem = { id: string; n: string; title: string; group?: string }
 
-/** Sticky mono contents list that follows the chapter being read. */
-export function ServicesIndex({ items }: { items: Item[] }) {
-  const [active, setActive] = useState(items[0]?.id)
+/**
+ * The sticky contents column. The module being read is marked with a dash;
+ * the dash hands over to the next one as you scroll.
+ */
+export function ServicesIndex({ items }: { items: IndexItem[] }) {
+  const [active, setActive] = useState<string | null>(null)
 
   useEffect(() => {
-    const visible = new Map<string, number>()
+    const visible = new Map<string, boolean>()
     const io = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) visible.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0)
-        // the first chapter (in page order) that is meaningfully on screen wins
-        const current = items.find((item) => (visible.get(item.id) ?? 0) > 0)
+        for (const e of entries) visible.set(e.target.id, e.isIntersecting)
+        // the first module (in page order) crossing the reading line wins
+        const current = items.find((item) => visible.get(item.id))
         if (current) setActive(current.id)
       },
-      { rootMargin: "-35% 0px -55% 0px", threshold: [0, 0.01] },
+      { rootMargin: "-38% 0px -58% 0px" },
     )
-    items.forEach((item) => {
+    for (const item of items) {
       const el = document.getElementById(item.id)
       if (el) io.observe(el)
-    })
+    }
     return () => io.disconnect()
   }, [items])
 
   return (
-    <nav aria-label="Services on this page" className="font-mono text-[11px] font-medium tracking-[0.14em] uppercase">
-      <p className="border-b-2 border-foreground pb-2 text-muted-foreground">Index</p>
-      <ol className="max-lg:-mx-5 max-lg:flex max-lg:overflow-x-auto max-lg:px-5 sm:max-lg:-mx-8 sm:max-lg:px-8" data-lenis-prevent>
+    <nav aria-label="Services on this page">
+      <p className="t-label flex items-baseline justify-between border-t border-b border-t-border border-b-border-strong pt-5 pb-3 text-muted-foreground">
+        <span>Index</span>
+        <span>{String(items.length).padStart(2, "0")}</span>
+      </p>
+      <ol>
         {items.map((item, i) => {
           const on = item.id === active
+          const groupStart = item.group && item.group !== items[i - 1]?.group
           return (
-            <li key={item.id} className="shrink-0 border-border max-lg:border-r lg:border-b">
-              <a
-                href={`#${item.id}`}
-                aria-current={on ? "true" : undefined}
-                className={cn(
-                  "group relative flex items-baseline gap-3 py-3 pr-4 transition-colors max-lg:pl-4 max-lg:first:pl-0",
-                  on ? "text-foreground" : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                <span className="tabular-nums">{String(i + 1).padStart(2, "0")}</span>
-                <span className="whitespace-nowrap lg:whitespace-normal">{item.title}</span>
-                <span
-                  aria-hidden="true"
+            <Fragment key={item.id}>
+              {groupStart && (
+                <li aria-hidden="true" className="t-label pt-6 pb-1 text-muted-foreground first:pt-4">
+                  {item.group}
+                </li>
+              )}
+              <li>
+                <a
+                  href={`#${item.id}`}
+                  aria-current={on ? "location" : undefined}
                   className={cn(
-                    "absolute bottom-0 left-0 h-[3px] w-full origin-left bg-lime transition-transform duration-300 lg:-left-4 lg:top-2 lg:bottom-2 lg:h-auto lg:w-[3px] lg:origin-top",
-                    on ? "scale-100" : "max-lg:scale-x-0 lg:scale-y-0",
+                    "group flex min-h-11 items-center gap-3 border-b border-border transition-colors duration-200",
+                    on ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                   )}
-                />
-              </a>
-            </li>
+                >
+                  <span className="relative flex w-14 shrink-0 items-center">
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "absolute left-0 h-[2px] w-6 origin-left bg-brand transition-transform duration-300 ease-out",
+                        on ? "scale-x-100" : "scale-x-0",
+                      )}
+                    />
+                    <span
+                      className={cn(
+                        "t-label transition-transform duration-300 ease-out",
+                        on ? "translate-x-8" : "translate-x-0",
+                      )}
+                    >
+                      {item.n}
+                    </span>
+                  </span>
+                  <span className="text-[15px] leading-snug tracking-[-0.01em]">{item.title}</span>
+                </a>
+              </li>
+            </Fragment>
           )
         })}
       </ol>

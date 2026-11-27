@@ -1,33 +1,19 @@
 import type { Metadata, Viewport } from 'next'
-import { Bricolage_Grotesque, Caveat, DM_Mono, Schibsted_Grotesk } from 'next/font/google'
+import { Host_Grotesk, Martian_Mono } from 'next/font/google'
 import { ThemeProvider } from '@/components/theme-provider'
 import { InViewObserver } from '@/components/motion/in-view-observer'
 import './globals.css'
 
-const display = Bricolage_Grotesque({
+const sans = Host_Grotesk({
   subsets: ['latin'],
-  variable: '--font-bricolage',
-  axes: ['opsz', 'wdth'],
+  variable: '--font-host',
   display: 'swap',
 })
 
-const sans = Schibsted_Grotesk({
+const mono = Martian_Mono({
   subsets: ['latin'],
-  variable: '--font-schibsted',
-  display: 'swap',
-})
-
-const mono = DM_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-dm-mono',
-  display: 'swap',
-})
-
-const hand = Caveat({
-  subsets: ['latin'],
-  weight: ['600'],
-  variable: '--font-caveat',
+  variable: '--font-martian',
+  axes: ['wdth'],
   display: 'swap',
 })
 
@@ -44,20 +30,12 @@ export const metadata: Metadata = {
     siteName: 'Cashlytics',
     type: 'website',
   },
-  icons: {
-    icon: [
-      { url: '/icon.svg', type: 'image/svg+xml' },
-      { url: '/icon-light-32x32.png', sizes: '32x32', type: 'image/png', media: '(prefers-color-scheme: light)' },
-      { url: '/icon-dark-32x32.png', sizes: '32x32', type: 'image/png', media: '(prefers-color-scheme: dark)' },
-    ],
-    apple: '/apple-icon.png',
-  },
 }
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f2eee6' },
-    { media: '(prefers-color-scheme: dark)', color: '#12110e' },
+    { media: '(prefers-color-scheme: light)', color: '#fbfbfa' },
+    { media: '(prefers-color-scheme: dark)', color: '#0a0a0b' },
   ],
 }
 
@@ -67,11 +45,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${display.variable} ${sans.variable} ${mono.variable} ${hand.variable} bg-background`}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={`${sans.variable} ${mono.variable} bg-background`} suppressHydrationWarning>
       <head>
         {/* Starts the first-screen entrance on the second frame, without waiting for hydration. */}
         <script
@@ -86,7 +60,6 @@ export default function RootLayout({
           {children}
           <InViewObserver />
         </ThemeProvider>
-        <div aria-hidden="true" className="paper-grain" />
       </body>
     </html>
   )

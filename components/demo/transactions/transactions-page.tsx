@@ -13,7 +13,6 @@ import { monthKey } from '@/lib/demo/dates'
 import { useReviewQueue } from '@/lib/demo/hooks'
 import { useDemo } from '@/lib/demo/store'
 import type { CategoryId } from '@/lib/demo/types'
-import { cn } from '@/lib/utils'
 
 import { BulkBar } from './bulk-bar'
 import { ImportDialog } from './import-dialog'
@@ -25,20 +24,11 @@ import { Toolbar } from './toolbar'
 import { TransactionSheet } from './transaction-sheet'
 import { useLedgerState } from './use-ledger-state'
 
-const TAB =
-  'flex-none rounded-none border-0 border-b-2 border-transparent px-3 pt-1 pb-2.5 text-muted-foreground data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-foreground dark:data-[state=active]:bg-transparent'
+const TAB = 'h-full flex-none px-4 sm:px-3.5'
 
-function Count({ n, tone }: { n: number; tone?: 'warn' }) {
-  return (
-    <span
-      className={cn(
-        'rounded-sm border px-1.5 font-mono text-[11px] leading-5 tabular-nums',
-        tone === 'warn' && n > 0 ? 'border-warning/40 text-warning' : 'border-border text-muted-foreground',
-      )}
-    >
-      {n.toLocaleString('en-US')}
-    </span>
-  )
+/** Count inside a tab: quiet mono figure that inherits the tab's ink. */
+function Count({ n }: { n: number }) {
+  return <span className="font-mono text-[11px] tabular-nums opacity-70 [font-stretch:88%]">{n.toLocaleString('en-US')}</span>
 }
 
 function download(name: string, text: string) {
@@ -125,20 +115,20 @@ export function TransactionsPage() {
   }
 
   return (
-    <div className="space-y-8 [--ledger-top:var(--demo-topbar-h)]">
+    <div className="space-y-10 lg:space-y-12 [--ledger-top:var(--demo-topbar-h)]">
       <PageHeader
         eyebrow="02 — Manage"
         title="Transactions"
         description="Every transaction, sorted automatically. Click one to see why."
         actions={
           <>
-            <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground" onClick={() => setImportOpen(true)}>
+            <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground max-sm:h-11" onClick={() => setImportOpen(true)}>
               <FileUp aria-hidden="true" className="size-4" /> Import
             </Button>
-            <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground" onClick={exportCsv} disabled={rows.length === 0}>
+            <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground max-sm:h-11" onClick={exportCsv} disabled={rows.length === 0}>
               <Download aria-hidden="true" className="size-4" /> Export
             </Button>
-            <Button size="sm" className="gap-1.5" onClick={() => openQuickAdd()}>
+            <Button size="sm" className="gap-1.5 max-sm:h-11 max-sm:px-5" onClick={() => openQuickAdd()}>
               <Plus aria-hidden="true" className="size-4" /> Add
             </Button>
           </>
@@ -146,19 +136,19 @@ export function TransactionsPage() {
       />
 
       <Tabs value={view} onValueChange={(v) => setView(v as View)} className="gap-6">
-        <TabsList className="h-auto w-full justify-start gap-1 rounded-none border-b border-border bg-transparent p-0">
+        <TabsList className="h-11 sm:h-10">
           <TabsTrigger value="ledger" className={TAB}>
             All
           </TabsTrigger>
           <TabsTrigger value="review" className={TAB}>
-            To review {queue.length > 0 && <Count n={queue.length} tone="warn" />}
+            To review {queue.length > 0 && <Count n={queue.length} />}
           </TabsTrigger>
           <TabsTrigger value="rules" className={TAB}>
             Rules
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="ledger" className="space-y-4">
+        <TabsContent value="ledger" className="space-y-5">
           <Toolbar
             filters={filters}
             setFilters={updateFilters}
@@ -169,6 +159,13 @@ export function TransactionsPage() {
             count={rows.length}
             showBankText={showBankText}
             setShowBankText={setShowBankText}
+            trailing={
+              !selecting && rows.length > 0 ? (
+                <Button variant="ghost" className="h-11 text-muted-foreground sm:h-9" onClick={() => setSelecting(true)}>
+                  Select several
+                </Button>
+              ) : null
+            }
           />
 
           {rows.length === 0 ? (
@@ -181,17 +178,9 @@ export function TransactionsPage() {
                   ? { label: `Search all ${months.length} months`, onClick: () => updateFilters({ range: 'all' }) }
                   : { label: 'Clear filters', onClick: clearFilters }
               }
-              className="bg-card"
             />
           ) : (
             <>
-              {!selecting && (
-                <div className="-mb-2 flex justify-end">
-                  <Button variant="link" size="sm" className="h-7 px-0 text-xs text-muted-foreground" onClick={() => setSelecting(true)}>
-                    Select several
-                  </Button>
-                </div>
-              )}
               <Ledger
                 rows={rows}
                 page={page}

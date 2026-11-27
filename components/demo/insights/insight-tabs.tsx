@@ -53,34 +53,35 @@ export function InsightTabs() {
   }
 
   return (
-    <section ref={ref} id="more-insights" aria-label="More analysis" className="scroll-mt-28">
+    <section ref={ref} id="more-insights" aria-labelledby="more-insights-title" className="scroll-mt-32">
       {tabs.map((t) => (
-        <span key={t.id} id={t.id} aria-hidden="true" className="block scroll-mt-28" />
+        <span key={t.id} id={t.id} aria-hidden="true" className="block scroll-mt-32" />
       ))}
       <Tabs value={current} onValueChange={change}>
-        <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-border bg-transparent p-0">
-          {tabs.map((t) => (
-            <TabsTrigger
-              key={t.id}
-              value={t.id}
-              className="flex-none rounded-none border-0 border-b-2 border-transparent bg-transparent px-3 py-2.5 text-sm text-muted-foreground shadow-none data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:bg-transparent"
-            >
-              {t.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        <TabsContent value="subscriptions" className="pt-8">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t border-border pt-4">
+          <h2 id="more-insights-title" className="text-xl leading-tight font-medium tracking-[-0.02em] sm:text-[1.375rem]">Look closer</h2>
+          <div className="-mx-5 max-w-[calc(100%+2.5rem)] overflow-x-auto px-5 sm:mx-0 sm:max-w-full sm:px-0">
+            <TabsList aria-label="Analyses">
+              {tabs.map((t) => (
+                <TabsTrigger key={t.id} value={t.id} className="h-10 px-4 sm:h-auto">
+                  {t.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
+        </div>
+        <TabsContent value="subscriptions" className="pt-10">
           <SubscriptionsAudit />
         </TabsContent>
-        <TabsContent value="jumps" className="pt-8">
+        <TabsContent value="jumps" className="pt-10">
           <Anomalies />
         </TabsContent>
         {persona.id !== 'starter' && (
-          <TabsContent value="stability" className="pt-8">
+          <TabsContent value="stability" className="pt-10">
             <IncomeStability />
           </TabsContent>
         )}
-        <TabsContent value="forecast" className="pt-8">
+        <TabsContent value="forecast" className="pt-10">
           <ForecastSimulator />
         </TabsContent>
       </Tabs>

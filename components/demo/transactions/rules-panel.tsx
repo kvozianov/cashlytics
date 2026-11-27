@@ -1,10 +1,11 @@
 'use client'
 
-import { ChevronRight, Plus, Search, Trash2 } from 'lucide-react'
+import { Plus, Search, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
-import { Stamp } from '@/components/brand'
+import { DashButton } from '@/components/demo/tax/quiet'
 import { CategoryBadge } from '@/components/demo/ui'
+import { Tag } from '@/components/system'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -29,13 +30,13 @@ function Pipeline() {
   ]
   return (
     <section className="space-y-3" aria-labelledby="how-sorted">
-      <h2 id="how-sorted" className="font-display text-lg font-semibold tracking-tight">
+      <h2 id="how-sorted" className="text-lg font-medium tracking-[-0.01em]">
         How a transaction gets its category
       </h2>
-      <ol className="space-y-1.5 text-[15px]">
+      <ol className="divide-y divide-border border-y border-border text-[15px]">
         {steps.map(([title, detail], i) => (
-          <li key={title} className="flex gap-3">
-            <span className="w-5 shrink-0 font-mono text-sm text-muted-foreground tabular-nums">{i + 1}</span>
+          <li key={title} className="flex gap-4 py-3">
+            <span className="t-label w-5 shrink-0 pt-1 text-muted-foreground">{String(i + 1).padStart(2, '0')}</span>
             <span>
               {title}
               <span className="text-muted-foreground"> — {detail}</span>
@@ -64,7 +65,7 @@ function AddRule({ onClose }: { onClose: () => void }) {
 
   return (
     <form
-      className="space-y-3 border-t border-border px-4 py-4 sm:px-5"
+      className="space-y-3 border-t border-border py-4"
       onSubmit={(e) => {
         e.preventDefault()
         if (!ready) return
@@ -74,7 +75,7 @@ function AddRule({ onClose }: { onClose: () => void }) {
       }}
     >
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-medium">New rule</p>
+        <p className="t-label text-muted-foreground">New rule</p>
         <Button type="button" variant="ghost" size="sm" onClick={onClose}>
           Close
         </Button>
@@ -93,7 +94,7 @@ function AddRule({ onClose }: { onClose: () => void }) {
           <Label htmlFor="rule-pattern" className="sr-only">
             Pattern
           </Label>
-          <Input id="rule-pattern" value={pattern} onChange={(e) => setPattern(e.target.value)} placeholder={match === 'exact' ? 'e.g. Sightglass Coffee' : 'e.g. steamgames'} className="font-mono" />
+          <Input id="rule-pattern" value={pattern} onChange={(e) => setPattern(e.target.value)} placeholder={match === 'exact' ? 'e.g. Sightglass Coffee' : 'e.g. steamgames'} />
         </div>
         <CategoryPicker value={categoryId} onSelect={setCategoryId} className="w-full" aria-label="Category for the rule" />
         <Button type="submit" disabled={!ready} className="gap-1.5">
@@ -107,9 +108,10 @@ function AddRule({ onClose }: { onClose: () => void }) {
           </span>
         )}
         {added && (
-          <Stamp key={added.key} size="sm" tone="success" rotate={-3} subline={`${added.n} re-sorted`}>
-            Rule added
-          </Stamp>
+          <span key={added.key} className="animate-in fade-in-0 flex items-center gap-2 duration-200 ease-out motion-reduce:animate-none" role="status">
+            <Tag tone="success">Rule added</Tag>
+            <span className="tabular-nums">{added.n} re-sorted</span>
+          </span>
         )}
       </div>
     </form>
@@ -136,7 +138,7 @@ function BuiltInTable({ kind, counts }: { kind: 'merchants' | 'keywords'; counts
     <div className="rounded-md border border-border bg-card">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
         <div>
-          <h3 className="text-sm font-semibold tracking-tight">{kind === 'merchants' ? 'Merchant dictionary' : 'Keyword patterns'}</h3>
+          <h3 className="text-[15px] font-medium">{kind === 'merchants' ? 'Merchant dictionary' : 'Keyword patterns'}</h3>
           <p className="text-[13px] text-muted-foreground">
             Built in, read-only · {rows.length} {kind === 'merchants' ? 'entries' : 'patterns'}
           </p>
@@ -149,14 +151,18 @@ function BuiltInTable({ kind, counts }: { kind: 'merchants' | 'keywords'; counts
       <ul className="divide-y divide-border">
         {shown.map((r) => (
           <li key={r.key} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,12rem)_3rem_4.5rem] sm:px-5">
-            <p className="min-w-0 truncate font-mono text-xs">
+            <p className="min-w-0 truncate font-mono text-xs [font-stretch:88%]">
               &quot;{r.token}&quot;
               {r.name && <span className="font-sans text-muted-foreground"> → {r.name}</span>}
-              {r.sign && <span className="ml-1.5 rounded-[3px] border border-border px-1 text-[10px] text-muted-foreground">{r.sign === 'in' ? 'money in' : 'money out'}</span>}
+              {r.sign && (
+                <Tag size="sm" className="ml-2 align-middle text-muted-foreground">
+                  {r.sign === 'in' ? 'Money in' : 'Money out'}
+                </Tag>
+              )}
             </p>
             <CategoryBadge categoryId={r.categoryId} size="sm" className="col-start-1 row-start-2 justify-self-start sm:col-start-auto sm:row-start-auto" />
-            <span className="hidden text-right font-mono text-[11px] text-muted-foreground tabular-nums sm:block">{Math.round(r.confidence * 100)}%</span>
-            <span className={cn('col-start-2 row-span-2 row-start-1 text-right font-mono text-xs tabular-nums sm:col-start-auto sm:row-span-1 sm:row-start-auto', r.count ? 'text-foreground' : 'text-muted-foreground/60')}>
+            <span className="t-label hidden text-right text-muted-foreground sm:block">{Math.round(r.confidence * 100)}%</span>
+            <span className={cn('col-start-2 row-span-2 row-start-1 text-right text-[13px] tabular-nums sm:col-start-auto sm:row-span-1 sm:row-start-auto', r.count ? 'text-foreground' : 'text-muted-foreground')}>
               {r.count}
               <span className="sr-only"> matches</span>
             </span>
@@ -166,9 +172,7 @@ function BuiltInTable({ kind, counts }: { kind: 'merchants' | 'keywords'; counts
       </ul>
       {!q && rows.length > 10 && (
         <div className="border-t border-border px-4 py-2 sm:px-5">
-          <Button variant="link" size="sm" className="h-7 px-0 text-xs" onClick={() => setAll((a) => !a)}>
-            {all ? 'Show the 10 most used' : `Show all ${rows.length}`}
-          </Button>
+          <DashButton onClick={() => setAll((a) => !a)}>{all ? 'Show the 10 most used' : `Show all ${rows.length}`}</DashButton>
         </div>
       )}
     </div>
@@ -192,27 +196,27 @@ export function RulesPanel() {
 
       <section className="space-y-3" aria-labelledby="your-rules">
         <div className="flex items-end justify-between gap-3">
-          <h2 id="your-rules" className="font-display text-lg font-semibold tracking-tight">
+          <h2 id="your-rules" className="text-lg font-medium tracking-[-0.01em]">
             Your rules
           </h2>
           {!adding && (
-            <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setAdding(true)}>
+            <Button variant="outline" size="sm" className="gap-1.5 max-sm:h-11" onClick={() => setAdding(true)}>
               <Plus aria-hidden="true" className="size-4" /> Add a rule
             </Button>
           )}
         </div>
-        <div className="rounded-md border border-border bg-card">
+        <div className="border-y border-border">
           {state.rules.length === 0 ? (
-            <p className="px-5 py-6 text-sm text-muted-foreground">No rules yet. Correct a transaction and tick “Always categorise…” to make one.</p>
+            <p className="py-6 text-sm text-muted-foreground">No rules yet. Correct a transaction and tick “Always categorise…” to make one.</p>
           ) : (
             <ul className="divide-y divide-border">
               {state.rules.map((rule) => (
-                <li key={rule.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 sm:px-5">
+                <li key={rule.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5">
                   <p className="min-w-0 flex-1 truncate text-[15px]">
                     <span className="text-muted-foreground">{rule.match === 'exact' ? 'Merchant is ' : 'Text contains '}</span>“{rule.pattern}”
                   </p>
                   <CategoryBadge categoryId={rule.categoryId} size="sm" />
-                  <Button variant="ghost" size="icon-sm" aria-label={`Delete rule ${rule.pattern}`} onClick={() => actions.removeRule(rule.id)} className="text-muted-foreground hover:text-destructive">
+                  <Button variant="ghost" size="icon-sm" aria-label={`Delete rule ${rule.pattern}`} onClick={() => actions.removeRule(rule.id)} className="text-muted-foreground hover:text-destructive max-sm:size-11">
                     <Trash2 className="size-4" />
                   </Button>
                 </li>
@@ -224,10 +228,9 @@ export function RulesPanel() {
       </section>
 
       <section className="space-y-4">
-        <Button variant="ghost" size="sm" className="-ml-2 gap-1.5 text-muted-foreground" aria-expanded={builtIn} onClick={() => setBuiltIn((b) => !b)}>
-          <ChevronRight aria-hidden="true" className={cn('size-4 transition-transform duration-150', builtIn && 'rotate-90')} />
+        <DashButton aria-expanded={builtIn} onClick={() => setBuiltIn((b) => !b)}>
           {builtIn ? 'Hide built-in rules' : 'Show built-in rules'}
-        </Button>
+        </DashButton>
         {builtIn && (
           <div className="grid gap-6">
             <BuiltInTable kind="merchants" counts={reasonCounts} />

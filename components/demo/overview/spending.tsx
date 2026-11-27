@@ -21,31 +21,30 @@ export function Spending({ className }: { className?: string }) {
 
   return (
     <section aria-labelledby="spending-title" className={cn('min-w-0', className)}>
-      <h3 id="spending-title" className="font-semibold tracking-tight">
-        Where the money went <span className="font-normal text-muted-foreground">· {words.short}</span>
+      <h3 id="spending-title" className="t-label text-muted-foreground">
+        Where the money went · {words.short}
       </h3>
       {folded.length === 0 ? (
-        <p className="mt-3 text-sm text-muted-foreground">No spending in this period. Pick a longer period in the top bar.</p>
+        <p className="mt-4 border-t border-border pt-3 text-sm text-muted-foreground">No spending in this period. Pick a longer period in the top bar.</p>
       ) : (
-        <div className="mt-4 grid items-center gap-6 sm:grid-cols-[9rem_minmax(0,1fr)]">
+        <div className="mt-4 grid items-center gap-6 border-t border-border pt-5 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-8">
           <Donut
             slices={folded.map((f) => ({ key: f.key, label: f.label, value: f.total, color: f.color }))}
             activeKey={hover}
             onActiveChange={setHover}
             label={`Spending by category, ${words.short}`}
-            className="mx-auto w-32 sm:w-36"
+            className="w-28 sm:w-32"
           />
           <ol className="min-w-0" onMouseLeave={() => setHover(null)}>
             {folded.map((f) => (
               <li key={f.key} onMouseEnter={() => setHover(f.key)} onFocus={() => setHover(f.key)} onBlur={() => setHover(null)}>
                 <Link
                   href={f.key === 'other' ? '/demo/transactions' : `/demo/transactions?category=${f.key}`}
-                  className={cn('flex items-baseline gap-2 rounded-sm px-1.5 py-1.5 text-sm transition-colors hover:bg-muted/50', hover === f.key && 'bg-muted/50')}
+                  className={cn('-mx-2 flex min-h-9 items-center gap-3 rounded-md px-2 text-sm transition-colors duration-150 hover:bg-muted', hover === f.key && 'bg-muted')}
                 >
-                  <span aria-hidden="true" className="size-2.5 shrink-0 self-center rounded-[2px]" style={{ backgroundColor: f.color }} />
-                  <span className="min-w-0 truncate">{f.label}</span>
-                  <span aria-hidden="true" className="ldr-leader min-w-3" />
-                  <span className="shrink-0 font-mono tabular-nums">{money(f.total, { whole: true })}</span>
+                  <span aria-hidden="true" className="h-[3px] w-3 shrink-0" style={{ backgroundColor: f.color }} />
+                  <span className="min-w-0 flex-1 truncate">{f.label}</span>
+                  <span className="shrink-0 tabular-nums">{money(f.total, { whole: true })}</span>
                 </Link>
               </li>
             ))}

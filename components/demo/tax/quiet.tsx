@@ -1,7 +1,7 @@
 'use client'
 
 import { ChevronDown } from 'lucide-react'
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useState, type ComponentProps, type ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
 
@@ -12,7 +12,7 @@ export interface DetailItem {
 }
 
 /**
- * Secondary panels behind a row of quiet toggles: nothing is open by default,
+ * Secondary panels behind a row of quiet pill toggles: nothing is open by default,
  * one opens at a time, and clicking the open one closes it again.
  */
 export function DetailSwitcher({
@@ -31,9 +31,9 @@ export function DetailSwitcher({
   const uid = useId()
   const open = items.find((i) => i.id === value)
   return (
-    <section aria-label={label} className={cn('space-y-6', className)}>
-      <div className="flex flex-wrap items-center gap-x-1 gap-y-2 border-b border-border">
-        <span className="mr-3 text-[13px] text-muted-foreground">{label}</span>
+    <section aria-label={label} className={cn('space-y-8', className)}>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="t-label mr-2 text-muted-foreground">{label}</span>
         {items.map((item) => {
           const active = item.id === value
           return (
@@ -45,18 +45,24 @@ export function DetailSwitcher({
               aria-controls={`${uid}-${item.id}`}
               onClick={() => onChange(active ? null : item.id)}
               className={cn(
-                '-mb-px flex items-center gap-1 border-b-2 px-3 py-2.5 text-[14px] transition-colors',
-                active ? 'border-foreground font-medium text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground',
+                'inline-flex h-11 items-center gap-1.5 rounded-full border px-4 text-[14px] transition-[background-color,color,border-color,scale] duration-200 ease-out active:scale-[0.97] sm:h-9',
+                active ? 'border-foreground bg-foreground text-background' : 'border-foreground/20 text-foreground hover:border-foreground',
               )}
             >
               {item.label}
-              <ChevronDown aria-hidden="true" className={cn('size-3.5 transition-transform', active && 'rotate-180')} />
+              <ChevronDown aria-hidden="true" className={cn('size-3.5 transition-transform duration-200 ease-out', active ? 'rotate-180' : 'text-muted-foreground')} />
             </button>
           )
         })}
       </div>
       {open && (
-        <div id={`${uid}-${open.id}`} role="region" aria-labelledby={`${uid}-${open.id}-btn`}>
+        <div
+          key={open.id}
+          id={`${uid}-${open.id}`}
+          role="region"
+          aria-labelledby={`${uid}-${open.id}-btn`}
+          className="animate-in fade-in-0 slide-in-from-top-1 duration-200 ease-out motion-reduce:animate-none"
+        >
           {open.content}
         </div>
       )}
@@ -82,21 +88,34 @@ export function ShowDetails({
   const [open, setOpen] = useState(defaultOpen)
   return (
     <div className={className}>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={uid}
-        onClick={() => setOpen((o) => !o)}
-        className="inline-flex items-center gap-1 text-[13px] text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground hover:decoration-foreground"
-      >
+      <DashButton aria-expanded={open} aria-controls={uid} onClick={() => setOpen((o) => !o)}>
         {open ? openLabel : label}
-        <ChevronDown aria-hidden="true" className={cn('size-3.5 transition-transform', open && 'rotate-180')} />
-      </button>
+      </DashButton>
       {open && (
-        <div id={uid} className="mt-4">
+        <div id={uid} className="animate-in fade-in-0 mt-4 duration-200 ease-out motion-reduce:animate-none">
           {children}
         </div>
       )}
     </div>
+  )
+}
+
+/** A quiet text button led by a dash that grows on hover, like the site's secondary links. */
+export function DashButton({ children, className, ...props }: ComponentProps<'button'>) {
+  return (
+    <button
+      type="button"
+      {...props}
+      className={cn(
+        'group/dash inline-flex min-h-11 items-center gap-2.5 text-[14px] text-muted-foreground transition-colors duration-200 ease-out hover:text-foreground sm:min-h-9',
+        className,
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className="h-[2px] w-4 shrink-0 bg-current transition-[width,background-color] duration-200 ease-out group-hover/dash:w-6 group-hover/dash:bg-brand group-focus-visible/dash:w-6 group-focus-visible/dash:bg-brand"
+      />
+      {children}
+    </button>
   )
 }

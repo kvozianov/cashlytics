@@ -12,14 +12,14 @@ export function MoreDetails() {
   return (
     <Accordion type="single" collapsible>
       <AccordionItem value="details" className="border-y border-border">
-        <AccordionTrigger className="py-5 text-base hover:no-underline">
-          <span>
-            More details
-            <span className="ml-2 font-normal text-muted-foreground">categories, what is coming up, accounts, latest transactions</span>
+        <AccordionTrigger className="items-center py-5 hover:no-underline">
+          <span className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <span className="text-[17px] font-medium tracking-[-0.01em]">More details</span>
+            <span className="text-sm font-normal text-muted-foreground">Categories, the next 30 days, latest transactions, accounts</span>
           </span>
         </AccordionTrigger>
-        <AccordionContent className="pb-10">
-          <div className="grid gap-x-16 gap-y-12 pt-4 lg:grid-cols-2">
+        <AccordionContent className="pb-12">
+          <div className="grid gap-x-16 gap-y-14 pt-6 lg:grid-cols-2">
             <Spending />
             <Upcoming />
             <Recent />

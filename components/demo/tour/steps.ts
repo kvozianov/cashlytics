@@ -48,8 +48,8 @@ export function caption(id: TourStepId, ctx: CaptionContext): string {
         : 'Open an unpaid invoice and mark it paid, then watch what changes.'
     case 'tax':
       return ctx.paid
-        ? 'The paid invoice just raised this estimate. The ring shows how much is still to set aside to stay covered.'
-        : 'This is the tax owed on what came in so far this year. The ring shows how much is still to set aside to stay covered.'
+        ? 'The paid invoice just raised this estimate. Beside it: how much is still to set aside to stay covered.'
+        : 'This is the tax owed on what came in so far this year. Beside it: how much is still to set aside to stay covered.'
     case 'insights':
       return 'The health score sums up six plain checks, and this is the weakest spot they found. “Learn why” opens a two-minute lesson on it.'
   }

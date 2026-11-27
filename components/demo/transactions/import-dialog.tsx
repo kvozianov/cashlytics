@@ -1,8 +1,9 @@
 'use client'
 
-import { ChevronRight, FileUp, ShieldCheck, TriangleAlert } from 'lucide-react'
+import { FileUp, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 
+import { DashButton } from '@/components/demo/tax/quiet'
 import { CategoryBadge, Money } from '@/components/demo/ui'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -93,13 +94,17 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="flex max-h-[min(92dvh,52rem)] flex-col gap-0 p-0 sm:max-w-2xl">
         <DialogHeader className="space-y-3 px-5 pt-5 pb-4 text-left sm:px-6">
-          <DialogTitle className="font-display text-xl tracking-tight">Import a bank statement</DialogTitle>
-          <ol className="flex flex-wrap gap-x-4 gap-y-1 text-sm" aria-label="Steps">
+          <DialogTitle className="t-title">Import a bank statement</DialogTitle>
+          <ol className="grid grid-cols-3 gap-3 text-[13px]" aria-label="Steps">
             {['Add a file', 'Check the rows', 'Import'].map((label, i) => {
               const step = parsed ? 1 : 0
               return (
-                <li key={label} className={cn('flex items-center gap-1.5', i === step ? 'text-foreground' : 'text-muted-foreground')} aria-current={i === step ? 'step' : undefined}>
-                  <span className={cn('flex size-5 items-center justify-center rounded-full border text-[11px] tabular-nums', i === step ? 'border-foreground' : 'border-border')}>{i + 1}</span>
+                <li
+                  key={label}
+                  className={cn('border-t-2 pt-2 transition-colors duration-200', i <= step ? 'border-foreground text-foreground' : 'border-border text-muted-foreground')}
+                  aria-current={i === step ? 'step' : undefined}
+                >
+                  <span className="t-label mr-1.5 text-muted-foreground">{String(i + 1).padStart(2, '0')}</span>
                   {label}
                 </li>
               )
@@ -126,17 +131,17 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                   readFile(e.dataTransfer.files[0])
                 }}
                 className={cn(
-                  'flex flex-col items-center gap-4 rounded-md border border-dashed px-4 py-10 text-center transition-colors',
-                  dragging ? 'border-foreground bg-accent/20' : 'border-border',
+                  'flex flex-col items-start gap-4 rounded-md border border-dashed px-5 py-8 transition-colors duration-200',
+                  dragging ? 'border-brand bg-brand/[0.04]' : 'border-foreground/25',
                 )}
               >
                 <FileUp aria-hidden="true" className="size-6 text-muted-foreground" />
                 <p className="text-sm">Drop a CSV file from your bank here</p>
-                <div className="flex flex-wrap justify-center gap-2">
-                  <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()}>
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="outline" className="max-sm:h-11" onClick={() => fileRef.current?.click()}>
                     Choose a file
                   </Button>
-                  <Button size="sm" onClick={() => load(sampleStatement(today), 'sample-statement.csv')}>
+                  <Button className="max-sm:h-11" onClick={() => load(sampleStatement(today), 'sample-statement.csv')}>
                     Try a sample statement
                   </Button>
                 </div>
@@ -148,9 +153,7 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                   <Textarea id="csv-paste" rows={5} autoFocus value={text} onChange={(e) => load(e.target.value, null)} placeholder={'Date,Description,Amount\n11/03/2026,"SQ *BLUE BOTTLE 0423",-5.75'} className="font-mono text-xs" />
                 </div>
               ) : (
-                <Button variant="link" size="sm" className="h-auto px-0 text-muted-foreground" onClick={() => setPasting(true)}>
-                  Paste text instead
-                </Button>
+                <DashButton onClick={() => setPasting(true)}>Paste text instead</DashButton>
               )}
             </>
           ) : (
@@ -178,10 +181,9 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                   </SelectContent>
                 </Select>
               </div>
-              <Button variant="ghost" size="sm" className="-ml-2 gap-1.5 text-muted-foreground" aria-expanded={showRows} onClick={() => setShowRows((v) => !v)}>
-                <ChevronRight aria-hidden="true" className={cn('size-4 transition-transform duration-150', showRows && 'rotate-90')} />
+              <DashButton aria-expanded={showRows} onClick={() => setShowRows((v) => !v)}>
                 {showRows ? 'Hide the rows' : 'Check the rows'}
-              </Button>
+              </DashButton>
               {showRows && (
                 <div className="space-y-2">
                   <p className="text-xs text-muted-foreground">
@@ -190,7 +192,7 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                   </p>
                   {lines.length > 0 && (
                     <div className="rounded-md border border-border">
-                      <div className="hidden grid-cols-[1.25rem_5.5rem_minmax(0,1fr)_minmax(0,11rem)_6rem] gap-3 border-b border-border px-3 py-2 font-mono text-[10px] tracking-[0.12em] text-muted-foreground uppercase sm:grid">
+                      <div className="t-label hidden grid-cols-[1.25rem_5.5rem_minmax(0,1fr)_minmax(0,11rem)_6rem] gap-3 border-b border-border px-3 py-2 text-muted-foreground sm:grid">
                         <Checkbox
                           aria-label="Select all readable rows"
                           checked={excluded.size === 0 ? true : excluded.size >= preview.length ? false : 'indeterminate'}
@@ -207,7 +209,7 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                             <li key={`e${l.line}`} className="flex items-start gap-3 bg-destructive/5 px-3 py-2 text-xs">
                               <TriangleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-destructive" />
                               <span>
-                                <span className="font-mono text-muted-foreground">Line {l.line}</span> · skipped: {l.error.message}
+                                <span className="text-muted-foreground tabular-nums">Line {l.line}</span> · skipped: {l.error.message}
                                 <span className="mt-0.5 block truncate font-mono text-[11px] text-muted-foreground">{text.split(/\r?\n/).filter((x) => x.trim())[l.line - 1]}</span>
                               </span>
                             </li>
@@ -225,10 +227,10 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                                 disabled={l.row.duplicate}
                                 onCheckedChange={() => toggle(l.line)}
                               />
-                              <span className="hidden font-mono text-xs text-muted-foreground sm:block">{formatDate(l.row.date, { year: false })}</span>
+                              <span className="hidden text-xs text-muted-foreground tabular-nums sm:block">{formatDate(l.row.date, { year: false })}</span>
                               <span className="min-w-0">
                                 <span className="block truncate text-sm">{l.row.merchant}</span>
-                                <span className="block truncate font-mono text-[11px] text-muted-foreground">
+                                <span className="block truncate font-mono text-[11px] text-muted-foreground [font-stretch:88%]">
                                   <span className="sm:hidden">{formatDate(l.row.date, { year: false })} · </span>
                                   {l.row.description}
                                 </span>
@@ -238,10 +240,10 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                                 {l.row.duplicate ? (
                                   <span className="text-xs text-muted-foreground">already added</span>
                                 ) : l.row.review ? (
-                                  <span className="text-xs text-warning">review</span>
+                                  <span className="t-label text-warning">Review</span>
                                 ) : null}
                               </span>
-                              <Money value={l.row.amount} className="col-start-3 row-start-1 text-right text-sm sm:col-start-auto sm:row-start-auto" />
+                              <Money value={l.row.amount} className="col-start-3 row-start-1 text-right text-sm font-medium tabular-nums sm:col-start-auto sm:row-start-auto" />
                             </li>
                           ),
                         )}

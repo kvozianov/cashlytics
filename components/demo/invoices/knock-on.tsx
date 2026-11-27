@@ -1,10 +1,12 @@
 'use client'
 
+'use client'
+
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 
-import { Odometer } from '@/components/brand'
+import { Odometer } from '@/components/system'
 import { kpis, liquidBalance, PERIODS } from '@/lib/demo/analytics'
 import { money, signedMoney } from '@/lib/demo/format'
 import { healthScore } from '@/lib/demo/insights'
@@ -56,38 +58,47 @@ export interface Change {
   hrefLabel?: string
 }
 
-/** One line of a before → after receipt: old figure struck through, new one rolling into place. */
-export function ChangeRow({ label, before, after, kind = 'usd', goodWhen = 'up', href, hrefLabel }: Change) {
+/** One line of a before → after list: old figure struck through, new one rolling into place. */
+export function ChangeRow({ label, before, after, kind = 'usd', goodWhen = 'up', href, hrefLabel, index = 0 }: Change & { index?: number }) {
   const delta = after - before
-  const moved = Math.abs(delta) >= (kind === 'usd' ? 0.5 : 0.5)
+  const moved = Math.abs(delta) >= 0.5
   const good = moved && (goodWhen === 'up' ? delta > 0 : delta < 0)
   const fmt = (v: number) => (kind === 'usd' ? money(v, { whole: true }) : String(Math.round(v)))
+  // Start on the old figure and roll to the new one as the row lands.
+  const [shown, setShown] = useState(before)
+  useEffect(() => {
+    const t = window.setTimeout(() => setShown(after), 120 + index * 50)
+    return () => window.clearTimeout(t)
+  }, [after, index])
   return (
-    <li className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-0.5 py-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
-      <span className="min-w-0 text-[13px]">
+    <li
+      className="animate-in fade-in-0 slide-in-from-bottom-1 fill-mode-backwards grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 py-3 duration-200 ease-out motion-reduce:animate-none sm:grid-cols-[minmax(0,1fr)_auto_5.5rem]"
+      style={{ animationDelay: `${index * 50}ms` }}
+    >
+      <span className="min-w-0 text-[14px]">
         {href ? (
-          <Link href={href} className="group inline-flex items-center gap-1 underline decoration-border underline-offset-4 hover:decoration-foreground">
-            {label}
-            <ArrowUpRight aria-hidden="true" className="size-3 text-muted-foreground group-hover:text-foreground" />
+          <Link href={href} className="group inline-flex items-center gap-1 transition-colors duration-150 hover:text-brand">
+            <span className="underline decoration-foreground/25 underline-offset-4 group-hover:decoration-brand">{label}</span>
+            <ArrowUpRight aria-hidden="true" className="size-3.5 text-muted-foreground transition-[color,translate] duration-200 ease-out group-hover:translate-x-px group-hover:-translate-y-px group-hover:text-brand" />
             {hrefLabel && <span className="sr-only">({hrefLabel})</span>}
           </Link>
         ) : (
           label
         )}
       </span>
-      <span className="flex items-baseline justify-end gap-1.5 font-mono text-[13px] tabular-nums">
-        <s className={cn('text-muted-foreground decoration-1', !moved && 'no-underline')}>{fmt(before)}</s>
+      <span className="flex items-baseline justify-end gap-2 text-[15px] tabular-nums">
+        <s className={cn('text-[13px] text-muted-foreground decoration-1', !moved && 'no-underline')}>{fmt(before)}</s>
         <ArrowRight aria-hidden="true" className="size-3 self-center text-muted-foreground" />
         <span className="sr-only">now</span>
-        {kind === 'usd' ? <Odometer value={Math.round(after)} format="usd" className="font-medium" rollOnMount={false} /> : <Odometer value={Math.round(after)} className="font-medium" rollOnMount={false} />}
+        <Odometer value={Math.round(shown)} format={kind === 'usd' ? 'usd' : 'number'} className="font-medium" rollOnMount={false} />
       </span>
       <span
         className={cn(
-          'col-start-2 text-right font-mono text-[12px] tabular-nums sm:col-start-auto sm:w-20',
+          't-label col-start-2 text-right sm:col-start-auto',
           !moved || goodWhen === 'neutral' ? 'text-muted-foreground' : good ? 'text-success' : 'text-destructive',
         )}
       >
-        {!moved ? 'no change' : kind === 'usd' ? signedMoney(delta, { whole: true }) : `${delta > 0 ? '+' : '−'}${Math.abs(Math.round(delta))}`}
+        {!moved ? 'No change' : kind === 'usd' ? signedMoney(delta, { whole: true }) : `${delta > 0 ? '+' : '−'}${Math.abs(Math.round(delta))}`}
       </span>
     </li>
   )
@@ -95,9 +106,9 @@ export function ChangeRow({ label, before, after, kind = 'usd', goodWhen = 'up',
 
 export function ChangeList({ changes, className }: { changes: Change[]; className?: string }) {
   return (
-    <ul className={cn('divide-y divide-dashed divide-border', className)}>
+    <ul className={cn('divide-y divide-border', className)}>
       {changes.map((c, i) => (
-        <ChangeRow key={i} {...c} />
+        <ChangeRow key={i} index={i} {...c} />
       ))}
     </ul>
   )

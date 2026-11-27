@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useMemo } from 'react'
 
-import { MarginNote } from '@/components/brand'
+import { SectionHeader } from '@/components/demo/ui'
 import { Button } from '@/components/ui/button'
 import { getCategory } from '@/lib/demo/categories'
 import { diffDays } from '@/lib/demo/dates'
@@ -108,30 +108,26 @@ export function Attention({ className }: { className?: string }) {
 
   return (
     <section aria-labelledby="attention-title" className={cn('min-w-0', className)}>
-      <h2 id="attention-title" className="font-display text-xl font-semibold tracking-tight">
-        Do this next
-      </h2>
+      <SectionHeader id="attention-title" title="Do this next" note={items.length ? `${items.length} ${items.length === 1 ? 'thing' : 'things'}, most urgent first` : undefined} />
       {items.length ? (
-        <ol className="mt-4 divide-y divide-border border-y border-border">
+        <ol className="mt-6 divide-y divide-border border-b border-border">
           {items.map((item, i) => (
-            <li key={item.key} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-4">
-              <div className="min-w-0 flex-1">
-                <p className="font-medium text-pretty">{item.title}</p>
-                <p className="mt-0.5 text-sm text-muted-foreground">{item.detail}</p>
+            <li key={item.key} className="grid grid-cols-[2.25rem_minmax(0,1fr)] items-baseline gap-x-3 gap-y-4 py-5 sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:items-center sm:gap-x-6">
+              <span aria-hidden="true" className={cn('t-label', item.tone === 'signal' ? 'text-destructive' : 'text-muted-foreground')}>
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <div className="min-w-0">
+                <p className="text-[17px] leading-snug font-medium tracking-[-0.01em] text-pretty">{item.title}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{item.detail}</p>
               </div>
-              {i === 0 && (
-                <MarginNote arrow="right" tone="signal" rotate={-3} size="sm" still className="hidden md:inline-flex">
-                  start here
-                </MarginNote>
-              )}
-              <Button asChild size="sm" variant={i === 0 ? 'default' : 'outline'} className="shrink-0">
+              <Button asChild variant={i === 0 ? 'default' : 'outline'} className="col-start-2 h-11 w-fit shrink-0 px-5 sm:col-start-3 sm:h-9 sm:px-4">
                 <Link href={item.action.href}>{item.action.label}</Link>
               </Button>
             </li>
           ))}
         </ol>
       ) : (
-        <p className="mt-4 border-y border-border py-6 text-muted-foreground">Nothing needs you right now: no overdue invoices, late tax, broken budgets or transactions to check.</p>
+        <p className="mt-6 border-b border-border pb-6 text-muted-foreground">Nothing needs you right now: no overdue invoices, late tax, broken budgets or transactions to check.</p>
       )}
     </section>
   )

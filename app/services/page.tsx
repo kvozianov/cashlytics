@@ -1,15 +1,26 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import type { CSSProperties, ComponentType } from "react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
-import { LedgerRow, MarginNote, Marker, Receipt, ReceiptRule, Stamp } from "@/components/brand"
-import { Parallax } from "@/components/motion/parallax"
-import { RevealLines } from "@/components/motion/reveal-lines"
-import { SmoothScroll } from "@/components/motion/smooth-scroll"
-import { CTA } from "@/components/sections/cta"
-import { PageHero } from "@/components/sections/page-hero"
+import { HeroFigure } from "@/components/marketing/hero-figure"
+import { Figure, RevealLines, SmoothScroll } from "@/components/motion"
+import {
+  ButtonLink,
+  Col,
+  Container,
+  DashLink,
+  Eyebrow,
+  Fig,
+  Grid,
+  LedgerRow,
+  PageHero,
+  Rule,
+  SectionHeading,
+  Stat,
+  Tag,
+} from "@/components/system"
 import { AnalyticsPreview, InsightsPreview, InvoicesPreview, TaxPreview, TrackingPreview } from "./previews"
-import { ServicesIndex } from "./services-index"
+import { ServicesIndex, type IndexItem } from "./services-index"
 
 export const metadata: Metadata = {
   title: "Services | Cashlytics",
@@ -17,75 +28,103 @@ export const metadata: Metadata = {
     "Tracking, tax, analytics, invoices, and insights and learning: what each Cashlytics service does in the live demo today, what is planned, and the planned prices.",
 }
 
-const services = [
+type Service = {
+  id: string
+  group: "Manage" | "Plan" | "Learn"
+  title: string
+  /** the second, quieter line of the headline */
+  gist: string
+  description: string
+  demo: string[]
+  planned: string[]
+  href: string
+  screen: string
+  price: number
+  Preview: ComponentType
+}
+
+const services: Service[] = [
   {
     id: "tracking",
-    title: "Income & expense tracking",
+    group: "Manage",
+    title: "Income & expense tracking,",
+    gist: "every row filed with a reason.",
     description:
       "Every transaction in one list, filed into a category by a rule engine that shows its reasoning. You stay in control: correct anything, and the correction becomes a rule.",
     demo: ["Automatic categorisation", "Your own rules", "Review queue for unsure matches", "Search and filters", "CSV import and export"],
     planned: ["Bank sync", "Receipt scanning", "Multi-currency"],
     href: "/demo/transactions",
+    screen: "Transactions",
     price: 9,
     Preview: TrackingPreview,
   },
   {
     id: "tax",
-    title: "Tax",
+    group: "Plan",
+    title: "Tax,",
+    gist: "known while you still earn it.",
     description:
       "Know roughly what you owe while you are still earning it. The estimate uses illustrative rates you can change; it is a planning aid, not tax advice, and follows no country’s rules.",
     demo: ["Live estimate", "Quarterly schedule", "Deductible tracking", "Set-aside suggestion", "What-if scenarios"],
     planned: ["Country-specific rules", "Form preparation", "Audit trail"],
     href: "/demo/tax",
+    screen: "Tax estimate",
     price: 15,
     Preview: TaxPreview,
   },
   {
     id: "analytics",
-    title: "Analytics",
+    group: "Plan",
+    title: "Analytics,",
+    gist: "where the money goes next.",
     description:
       "See where the money goes and where it is heading: monthly cash flow, category trends, budgets and goals, and a forecast built from what repeats.",
     demo: ["Dashboard", "Trends", "Cash-flow forecast", "Budgets", "Goals"],
     planned: ["Custom reports", "Scheduled exports"],
     href: "/demo",
+    screen: "Overview, budgets",
     price: 12,
     Preview: AnalyticsPreview,
   },
   {
     id: "invoices",
-    title: "Invoices",
+    group: "Plan",
+    title: "Invoices,",
+    gist: "and a paid one is income.",
     description:
       "Bill clients and keep track of who has paid. A paid invoice is not a separate record: it becomes income and moves your tax estimate straight away.",
     demo: ["Create and preview", "Status tracking", "Mark paid (flows into income and tax)", "Print to PDF"],
     planned: ["Online payments", "Automatic reminders", "Recurring invoices", "Client portal"],
     href: "/demo/invoices",
+    screen: "Invoices",
     price: 10,
     Preview: InvoicesPreview,
   },
   {
     id: "insights",
-    title: "Insights & learning",
+    group: "Learn",
+    title: "Insights & learning,",
+    gist: "what to fix, and how.",
     description:
       "The part that tells you what to fix. Rule-based checks score your financial health, find weak points and odd spending, and link each one to a short lesson.",
-    demo: [
-      "Health score",
-      "Weak-point detection",
-      "Subscription audit",
-      "Spending anomalies",
-      "Micro-lessons",
-      "One-line quick add",
-    ],
+    demo: ["Health score", "Weak-point detection", "Subscription audit", "Spending anomalies", "Micro-lessons", "One-line quick add"],
     planned: ["AI assistant for questions in plain language", "Predictive analytics"],
     href: "/demo/insights",
+    screen: "Insights",
     price: 20,
     Preview: InsightsPreview,
   },
 ]
 
-const bundle = {
-  separately: services.reduce((sum, s) => sum + s.price, 0),
-  price: 49,
-}
+const separately = services.reduce((sum, s) => sum + s.price, 0)
+const bundlePrice = 49
+
+const pad = (n: number) => String(n).padStart(2, "0")
+
+const indexItems: IndexItem[] = [
+  ...services.map((s, i) => ({ id: s.id, n: pad(i + 1), title: s.title.replace(/,$/, ""), group: s.group })),
+  { id: "bundle", n: pad(services.length + 1), title: "All five together", group: "Bundle" },
+]
 
 export default function ServicesPage() {
   return (
@@ -94,164 +133,141 @@ export default function ServicesPage() {
       <Header />
       <main id="main">
         <PageHero
-          meta={["Services", "Five chapters, one ledger", "Nº 002"]}
-          titleId="services-title"
-          titleLines={[
-            "Five services,",
-            <>
-              <Marker delay={420}>one set</Marker> of numbers.
-            </>,
-          ]}
-          lede={
-            <p>
-              Each service lists what you can try in the live demo today and what is still planned. Prices are planned
-              too: Cashlytics is a concept prototype and is not on sale.
-            </p>
-          }
-          aside={
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-4 lg:justify-end">
-              <Stamp size="lg" rotate={-3} delay={300} subline="Not on sale">
-                Prices planned
-              </Stamp>
-              <MarginNote arrow="left" tone="signal" delay={300} className="max-sm:hidden">
-                the demo is free
-              </MarginNote>
-            </div>
-          }
-        />
+          id="services-title"
+          eyebrow="Services"
+          note="Manage · Plan · Learn"
+          title={["Five services,", <span key="f" className="text-faint">one set of numbers.</span>]}
+          lead="Each service lists what you can try in the live demo today and what is still planned. Prices are planned too: Cashlytics is a concept prototype and is not on sale."
+          tags={["Concept prototype", "Prices planned"]}
+          figure={<HeroFigure state="sorted" n={1} caption="Sorted by category" />}
+        >
+          <ButtonLink href="/demo" size="lg">
+            Try the live demo
+          </ButtonLink>
+          <DashLink href="/pricing">See planned pricing</DashLink>
+        </PageHero>
 
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:grid grid-cols-[minmax(0,1fr)] lg:grid-cols-12 lg:gap-6 lg:px-12">
-          <aside className="mb-12 lg:col-span-3 lg:mb-0">
-            <div className="lg:sticky lg:top-24 lg:pl-4">
-              <ServicesIndex items={[...services.map(({ id, title }) => ({ id, title })), { id: "bundle", title: "All five together" }]} />
-            </div>
-          </aside>
-
-          <div className="lg:col-span-9">
-            {services.map((service, index) => (
-              <ServiceChapter key={service.id} service={service} index={index} />
-            ))}
-          </div>
-        </div>
+        <Container className="pb-section">
+          <Grid className="gap-y-16">
+            <Col className="lg:hidden">
+              <MobileIndex />
+            </Col>
+            <Col span={3} className="max-lg:hidden">
+              <div className="sticky top-28">
+                <ServicesIndex items={indexItems} />
+              </div>
+            </Col>
+            <Col span={9} start={4}>
+              {services.map((service, i) => (
+                <Module key={service.id} service={service} index={i} />
+              ))}
+            </Col>
+          </Grid>
+        </Container>
 
         <Bundle />
-        <CTA />
       </main>
       <Footer />
     </>
   )
 }
 
-type Service = (typeof services)[number]
+function MobileIndex() {
+  return (
+    <nav aria-label="Services on this page">
+      <p className="t-label border-t border-border pt-5 pb-3 text-muted-foreground">Index</p>
+      <ol className="grid grid-cols-2 gap-x-4 sm:grid-cols-3 sm:gap-x-6">
+        {indexItems.map((item) => (
+          <li key={item.id}>
+            <a
+              href={`#${item.id}`}
+              className="flex min-h-11 items-baseline gap-3 border-t border-border py-3 text-[15px] leading-snug tracking-[-0.01em] text-foreground transition-colors hover:text-brand"
+            >
+              <span className="t-label text-muted-foreground">{item.n}</span>
+              {item.title}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
 
-function ServiceChapter({ service, index }: { service: Service; index: number }) {
-  const n = String(index + 1).padStart(2, "0")
-  const Preview = service.Preview
+const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties
+
+function Module({ service, index }: { service: Service; index: number }) {
+  const { Preview } = service
   return (
     <article
       id={service.id}
       aria-labelledby={`${service.id}-title`}
-      className="scroll-mt-20 border-t-2 border-foreground pt-6 pb-20 lg:pb-28"
+      className="scroll-mt-28 not-first:pt-section"
     >
-      <div className="flex items-start gap-5 sm:gap-8">
-        <span
-          aria-hidden="true"
-          className="font-display text-[clamp(4rem,9vw,8.5rem)] leading-[0.78] font-extrabold tracking-[-0.06em] text-foreground"
-        >
-          {n}
-        </span>
-        <div className="min-w-0 pt-1">
-          <p className="font-mono text-[11px] font-medium tracking-[0.18em] text-muted-foreground uppercase">
-            Service {n} of {String(services.length).padStart(2, "0")}
-          </p>
-          <RevealLines
-            id={`${service.id}-title`}
-            className="mt-2 font-display text-[clamp(2rem,4vw,3.75rem)] leading-[0.95] font-bold tracking-[-0.035em] text-balance"
-            lines={[service.title]}
-          />
-        </div>
+      <Rule draw />
+      <div data-animate="" className="flex items-baseline justify-between gap-6 pt-5">
+        <Eyebrow index={index + 1}>{service.group}</Eyebrow>
+        <p className="t-label reveal text-right text-muted-foreground" style={d(120)}>
+          {service.demo.length} in the demo · {service.planned.length} planned
+        </p>
       </div>
-      <p data-animate="" className="reveal mt-6 max-w-2xl text-[1.0625rem] leading-relaxed text-pretty text-muted-foreground">
-        {service.description}
-      </p>
 
-      <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] xl:gap-10">
-        <div>
-          <section aria-labelledby={`${service.id}-demo`}>
-            <h3 id={`${service.id}-demo`} className="flex items-end justify-between gap-4 border-b-2 border-foreground pb-3">
-              <Stamp tone="success" size="sm" rotate={-2} delay={150}>
-                In the demo
-              </Stamp>
-              <span className="font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase tabular-nums">
-                {service.demo.length} working
-              </span>
-            </h3>
-            <ul className="text-[0.95rem]">
-              {service.demo.map((item, i) => (
-                <LedgerRow
-                  key={item}
-                  as="li"
-                  delay={i * 70}
-                  label={item}
-                  value="in demo"
-                  tone="positive"
-                  className="border-b border-border py-2.5"
-                  valueClassName="text-[11px] tracking-[0.12em] uppercase"
-                />
-              ))}
-            </ul>
-          </section>
+      <RevealLines
+        id={`${service.id}-title`}
+        className="t-display-2 mt-10 sm:mt-14"
+        lines={[service.title, <span key="g" className="text-faint">{service.gist}</span>]}
+      />
 
-          <section aria-labelledby={`${service.id}-planned`} className="mt-10">
-            <h3 id={`${service.id}-planned`} className="flex items-end justify-between gap-4 border-b-2 border-foreground pb-3">
-              <Stamp tone="ink" size="sm" rotate={2} delay={250}>
-                Planned
-              </Stamp>
-              <span className="font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase tabular-nums">
-                not built yet
-              </span>
-            </h3>
-            <ul className="text-[0.95rem] text-muted-foreground">
-              {service.planned.map((item, i) => (
-                <LedgerRow
-                  key={item}
-                  as="li"
-                  delay={i * 70}
-                  label={item}
-                  value="planned"
-                  tone="muted"
-                  className="border-b border-border py-2.5"
-                  valueClassName="text-[11px] tracking-[0.12em] uppercase"
-                />
-              ))}
-            </ul>
-          </section>
+      <div className="mt-12 grid grid-cols-1 gap-y-14 sm:mt-16 xl:grid-cols-9 xl:gap-x-6">
+        <div data-animate="" className="reveal xl:col-span-4" style={d(120)}>
+          <p className="t-body max-w-[46ch]">{service.description}</p>
 
-          <div className="mt-10 font-mono text-sm">
-            <LedgerRow total label="Planned price" value={`$${service.price} / month`} />
-          </div>
-          <Link href={service.href} className="btn-ink mt-6 h-12 px-6 text-[0.95rem]">
-            Try it in the demo <span aria-hidden="true">→</span>
-          </Link>
+          <h3 className="t-label mt-10 flex items-baseline justify-between border-b border-border-strong pb-3">
+            <span>In the demo</span>
+            <span className="text-muted-foreground">{pad(service.demo.length)}</span>
+          </h3>
+          <ul>
+            {service.demo.map((item) => (
+              <li key={item} className="flex min-h-11 items-center gap-3 border-b border-border py-2">
+                <span aria-hidden="true" className="h-[2px] w-3 shrink-0 bg-foreground" />
+                {item}
+              </li>
+            ))}
+          </ul>
+
+          <h3 className="t-label mt-10 flex items-baseline justify-between border-b border-border-strong pb-3">
+            <span>Planned, not built</span>
+            <span className="text-muted-foreground">{pad(service.planned.length)}</span>
+          </h3>
+          <ul>
+            {service.planned.map((item) => (
+              <li key={item} className="flex min-h-11 items-center gap-3 border-b border-border py-2 text-muted-foreground">
+                <span aria-hidden="true" className="h-px w-3 shrink-0 bg-faint" />
+                <span className="min-w-0 flex-1">{item}</span>
+                <Tag size="sm" className="text-muted-foreground">
+                  Planned
+                </Tag>
+              </li>
+            ))}
+          </ul>
+
+          <LedgerRow
+            total
+            className="mt-10"
+            label="Planned price"
+            note="Not on sale"
+            value={`$${service.price} / month`}
+            still
+          />
+          <DashLink href={service.href} className="mt-6">
+            Open {service.screen.split(",")[0].toLowerCase()} in the demo
+          </DashLink>
         </div>
 
-        <Parallax offset={70} rotate={index % 2 === 0 ? -1.4 : 1.4} className="xl:pt-6">
-          <figure className="paper px-4 pt-6 pb-7 sm:px-6">
-            <figcaption className="mb-4 flex items-baseline justify-between gap-3 border-b border-foreground/80 pb-2 font-mono text-[10.5px] tracking-[0.14em] text-muted-foreground uppercase">
-              <span>
-                Fig. {n} · {service.title}
-              </span>
-              <span className="shrink-0">Illustrative data</span>
-            </figcaption>
+        <div data-animate="" className="reveal self-start xl:sticky xl:top-28 xl:col-span-5" style={d(220)}>
+          <Fig n={index + 2} caption={`${service.screen} screen`} note="Illustrative">
             <Preview />
-            <Link
-              href={service.href}
-              className="mt-5 inline-flex items-center gap-1.5 font-mono text-[11px] font-medium tracking-[0.14em] uppercase underline decoration-1 underline-offset-4 hover:decoration-2"
-            >
-              Open the real screen <span aria-hidden="true">↗</span>
-            </Link>
-          </figure>
-        </Parallax>
+          </Fig>
+        </div>
       </div>
     </article>
   )
@@ -259,71 +275,56 @@ function ServiceChapter({ service, index }: { service: Service; index: number })
 
 function Bundle() {
   return (
-    <section id="bundle" aria-labelledby="bundle-title" className="scroll-mt-20 border-t border-border py-20 lg:py-28">
-      <div className="mx-auto grid grid-cols-[minmax(0,1fr)] max-w-[1440px] gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-6 lg:px-12">
-        <div className="lg:col-span-5">
-          <p className="font-mono text-[11px] font-medium tracking-[0.18em] text-muted-foreground uppercase">Planned bundle</p>
-          <RevealLines
-            id="bundle-title"
-            className="mt-4 font-display text-[clamp(2.25rem,4.4vw,4.25rem)] leading-[0.96] font-bold tracking-[-0.035em]"
-            lines={["All five", "together."]}
-          />
-          <p data-animate="" className="reveal mt-6 max-w-md leading-relaxed text-pretty text-muted-foreground">
-            A bundle price for all five services, because they are most useful when they share the same data. Like
-            every price on this site, it is planned and not on sale.
-          </p>
-          <div className="mt-8">
-            <Stamp size="lg" rotate={-3} subline="Not on sale">
-              Planned
-            </Stamp>
-          </div>
-          <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-4">
-            <Link href="/demo" className="btn-ink h-12 px-6">
-              Try the demo <span aria-hidden="true">→</span>
-            </Link>
-            <Link href="/pricing" className="py-2 font-medium underline decoration-1 underline-offset-[6px] hover:decoration-2">
-              See planned pricing
-            </Link>
-          </div>
-        </div>
+    <section id="bundle" aria-labelledby="bundle-title" className="scroll-mt-28">
+      <Container className="pb-section">
+        <SectionHeading
+          id="bundle-title"
+          index={services.length + 1}
+          eyebrow="Planned bundle"
+          note="Not on sale"
+          title="All five together,"
+          titleFaint="on one set of numbers."
+          lead="A bundle price for all five services, because they are most useful when they share the same data. Like every price on this site, it is planned and not on sale."
+        />
 
-        <div className="lg:col-span-5 lg:col-start-8">
-          <div aria-hidden="true" className="relative z-10 mx-[-10px] h-2.5 rounded-[2px] bg-foreground" />
-          <Receipt edge="bottom" printMs={1400} className="pt-6 text-[12.5px]">
-            <div className="flex justify-between text-[10.5px] tracking-[0.16em] text-muted-foreground uppercase">
-              <span>Cashlytics</span>
-              <span>Bundle · planned</span>
-            </div>
-            <ReceiptRule className="mt-4" />
-            <ul className="space-y-1.5">
-              {services.map((s) => (
-                <LedgerRow key={s.id} as="li" still label={s.title} value={`$${s.price}`} />
-              ))}
-            </ul>
-            <ReceiptRule />
-            <LedgerRow
-              still
-              label="Separately"
+        <Grid className="mt-16 gap-y-14 lg:mt-24">
+          <Col smSpan={8} span={5}>
+            <Stat
+              size="xl"
+              label="All five · planned"
               value={
-                <Marker variant="strike" delay={1300}>
-                  ${bundle.separately} / mo
-                </Marker>
+                <>
+                  <Figure value={bundlePrice} prefix="$" />
+                  <span className="ml-3 text-[1rem] tracking-normal text-muted-foreground">/ month</span>
+                </>
               }
-              tone="muted"
+              note={`Instead of $${separately} a month for the five separately.`}
             />
-            <p className="mt-3 flex items-baseline justify-between gap-3">
-              <span className="tracking-[0.12em] uppercase">All five</span>
-              <span className="text-[2.25rem] leading-none font-medium tracking-[-0.04em] tabular-nums">
-                ${bundle.price}
-                <span className="ml-1 text-sm tracking-normal text-muted-foreground">/ month</span>
-              </span>
-            </p>
-            <ReceiptRule />
-            <LedgerRow still label="Due today" value="$0.00" />
-            <p className="mt-1 text-[11px] text-muted-foreground">Nothing is charged anywhere on this site.</p>
-          </Receipt>
-        </div>
-      </div>
+            <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <ButtonLink href="/demo" size="lg">
+                Try the demo
+              </ButtonLink>
+              <DashLink href="/pricing">See planned pricing</DashLink>
+            </div>
+          </Col>
+
+          <Col smSpan={8} span={6} start={7}>
+            <div className="border-t border-border">
+              {services.map((s) => (
+                <LedgerRow key={s.id} still label={s.title.replace(/,$/, "")} value={`$${s.price}`} />
+              ))}
+              <LedgerRow
+                still
+                tone="muted"
+                label="Separately"
+                value={<s className="decoration-1">${separately} / month</s>}
+              />
+              <LedgerRow still total label="All five" value={`$${bundlePrice} / month`} className="mt-6" />
+              <LedgerRow still label="Due today" value="$0.00" hint="Nothing is charged anywhere on this site." />
+            </div>
+          </Col>
+        </Grid>
+      </Container>
     </section>
   )
 }

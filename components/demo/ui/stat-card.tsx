@@ -19,21 +19,21 @@ export interface StatCardProps {
   className?: string
 }
 
-/** KPI tile: label, big mono figure, optional delta and hint. */
+/** A figure with its label: hairline above, mono label, large tabular figure, optional change and hint. */
 export function StatCard({ label, value, delta, deltaKind = 'pct', goodWhen = 'up', hint, className }: StatCardProps) {
   const hasDelta = delta !== null && delta !== undefined && Number.isFinite(delta)
-  const flat = hasDelta && Math.abs(delta) < (deltaKind === 'pct' ? 0.005 : 0.005)
+  const flat = hasDelta && Math.abs(delta) < 0.005
   const up = hasDelta && delta > 0
   const good = hasDelta && !flat && (goodWhen === 'up' ? up : !up)
   const Icon = flat ? Minus : up ? ArrowUpRight : ArrowDownRight
   return (
-    <div className={cn('flex min-w-0 flex-col gap-2 rounded-md border border-border bg-card p-4', className)}>
-      <p className="text-[13px] text-muted-foreground">{label}</p>
-      <div className="font-mono text-2xl font-medium tracking-tight tabular-nums sm:text-[1.75rem]">{value}</div>
+    <div className={cn('flex min-w-0 flex-col border-t border-border pt-4', className)}>
+      <p className="t-label text-muted-foreground">{label}</p>
+      <div className="t-figure mt-4 text-[2rem] sm:text-[2.5rem]">{value}</div>
       {(hasDelta || hint) && (
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+        <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground">
           {hasDelta && (
-            <span className={cn('inline-flex items-center gap-0.5 font-mono tabular-nums', good ? 'text-success' : 'text-foreground')}>
+            <span className={cn('inline-flex items-center gap-0.5 tabular-nums', good ? 'text-success' : 'text-foreground')}>
               <Icon aria-hidden="true" className="size-3.5" />
               <span className="sr-only">{flat ? 'No change' : up ? 'Up' : 'Down'}</span>
               {deltaKind === 'points' ? signedPoints(delta) : signedPct(delta)}

@@ -39,7 +39,7 @@ export function Donut({ slices, activeKey, onActiveChange, label, children, clas
   return (
     <div role="img" aria-label={described} className={cn('relative aspect-square w-40', className)}>
       <svg viewBox="0 0 100 100" className="absolute inset-0 size-full -rotate-90" onMouseLeave={() => onActiveChange?.(null)}>
-        {sum <= 0 && <circle cx="50" cy="50" r={R} fill="none" stroke="var(--muted)" strokeWidth={10} />}
+        {sum <= 0 && <circle cx="50" cy="50" r={R} fill="none" stroke="var(--border)" strokeWidth={8} />}
         {parts.map((p, i) => {
           const len = (p.value / sum) * CIRC
           const dash = Math.max(0.01, len - (parts.length > 1 ? GAP : 0))
@@ -53,10 +53,10 @@ export function Donut({ slices, activeKey, onActiveChange, label, children, clas
               r={R}
               fill="none"
               stroke={p.color}
-              strokeWidth={active ? 14 : 10}
+              strokeWidth={active ? 11 : 8}
               strokeDasharray={`${dash} ${CIRC}`}
               strokeDashoffset={-offsets[i]}
-              opacity={dim ? 0.35 : 1}
+              opacity={dim ? 0.3 : 1}
               onMouseEnter={() => onActiveChange?.(p.key)}
               className="transition-[stroke-width,opacity] duration-150 ease-out motion-reduce:transition-none"
             />

@@ -34,30 +34,36 @@ interface BulkBarProps {
 export function BulkBar({ count, net, linkedInvoices, allMatching, onSelectAll, onDone, onCategory, onDelete }: BulkBarProps) {
   return (
     <div className="sticky bottom-3 z-30 mx-auto w-full max-w-3xl px-1" role="region" aria-label="Bulk actions">
-      <div className="animate-in fade-in-0 slide-in-from-bottom-2 flex flex-wrap items-center gap-2 rounded-md border border-border-strong bg-primary px-3 py-2 text-primary-foreground shadow-[4px_4px_0_0_var(--lime)] duration-200">
-        <p className="mr-auto text-xs tabular-nums">
-          {count === 0 ? 'Tick the transactions you want to change' : <>{count} selected <span className="opacity-70">· {signedMoney(net)}</span></>}
+      <div className="animate-in fade-in-0 slide-in-from-bottom-2 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md bg-primary py-2 pr-2 pl-4 sm:rounded-full sm:py-1.5 sm:pr-1.5 sm:pl-5 text-primary-foreground shadow-elevated duration-200 ease-out">
+        <p className="mr-auto flex min-h-9 flex-wrap items-center gap-x-3 text-[13px] tabular-nums">
+          {count === 0 ? (
+            'Tick the transactions you want to change'
+          ) : (
+            <span>
+              {count} selected <span className="opacity-60">· {signedMoney(net)}</span>
+            </span>
+          )}
           {count > 0 && count < allMatching && (
-            <button type="button" onClick={onSelectAll} className="ml-2 underline underline-offset-4 hover:no-underline">
+            <button type="button" onClick={onSelectAll} className="underline decoration-primary-foreground/40 underline-offset-4 hover:decoration-primary-foreground">
               Select all {allMatching}
             </button>
           )}
         </p>
         {count > 0 && (
           <>
-        <CategoryPicker onSelect={onCategory} className="h-8 border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground dark:bg-transparent" align="end" aria-label="Set category for selected">
+        <CategoryPicker onSelect={onCategory} className="h-9 border-primary-foreground/30 bg-transparent text-primary-foreground hover:border-primary-foreground hover:bg-transparent hover:text-primary-foreground" align="end" aria-label="Set category for selected">
           <span className="flex items-center gap-1.5">
             <Tags aria-hidden="true" className="size-3.5" /> Set category
           </span>
         </CategoryPicker>
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button size="sm" variant="ghost" className="gap-1.5 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
+            <Button variant="ghost" className="gap-1.5 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
               <Trash2 aria-hidden="true" className="size-3.5" /> Delete
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
-            <AlertDialogHeader>
+            <AlertDialogHeader className="text-left">
               <AlertDialogTitle>Delete {count} transaction{count === 1 ? '' : 's'}?</AlertDialogTitle>
               <AlertDialogDescription>
                 Totals, balances and the tax estimate are recalculated without them.
@@ -67,7 +73,7 @@ export function BulkBar({ count, net, linkedInvoices, allMatching, onSelectAll, 
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={onDelete}>
+              <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90 hover:text-destructive-foreground" onClick={onDelete}>
                 Delete {count}
               </AlertDialogAction>
             </AlertDialogFooter>
@@ -75,7 +81,7 @@ export function BulkBar({ count, net, linkedInvoices, allMatching, onSelectAll, 
         </AlertDialog>
           </>
         )}
-        <Button size="sm" variant="ghost" onClick={onDone} className="text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
+        <Button onClick={onDone} className="bg-primary-foreground text-primary hover:bg-brand hover:text-brand-foreground">
           Done
         </Button>
       </div>

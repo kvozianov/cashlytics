@@ -51,23 +51,25 @@ function ShellFrame({ children }: { children: ReactNode }) {
     <DemoShellContext.Provider value={shell}>
       <a
         href="#demo-main"
-        className="sr-only z-50 rounded-md bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+        className="sr-only z-50 rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >
         Skip to content
       </a>
-      {/* --demo-topbar-h: height of the sticky top bar, for anything that sticks below it. */}
-      <div className="flex min-h-dvh bg-background [--demo-topbar-h:6.625rem] sm:[--demo-topbar-h:3.5625rem]">
-        <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <DemoStrip />
-          <TopBar onOpenMenu={() => setMenuOpen(true)} onQuickAdd={shell.openQuickAdd} onCommandPalette={shell.openCommandPalette} />
-          <main id="demo-main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
-            {children}
-          </main>
+      {/* --demo-topbar-h: everything sticky at the top (the strip on wide screens, then the top bar), for anything that sticks below it. */}
+      <div className="min-h-dvh bg-background [--demo-topbar-h:4rem] lg:[--demo-topbar-h:6.25rem]">
+        <DemoStrip className="lg:sticky lg:top-0 lg:z-40" />
+        <div className="flex">
+          <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <TopBar onOpenMenu={() => setMenuOpen(true)} onQuickAdd={shell.openQuickAdd} onCommandPalette={shell.openCommandPalette} />
+            <main id="demo-main" className="mx-auto w-full max-w-[76rem] flex-1 px-5 pt-10 pb-24 sm:px-8 sm:pt-14 lg:px-10 lg:pt-16">
+              {children}
+            </main>
+          </div>
         </div>
       </div>
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-        <SheetContent side="left" className="w-72 p-0">
+        <SheetContent side="left" className="w-[18.5rem] max-w-[85vw] p-0">
           <SheetHeader className="sr-only">
             <SheetTitle>Navigation</SheetTitle>
             <SheetDescription>Demo sections</SheetDescription>

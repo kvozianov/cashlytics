@@ -35,7 +35,7 @@ function LivePreview({ description, amount, categoryId }: { description: string;
           <CategoryBadge categoryId={categoryId} size="sm" />
           <ConfidenceMeter value={1} />
         </div>
-        <p className="text-right font-mono text-[11px] text-muted-foreground">Chosen by you</p>
+        <p className="text-right text-xs text-muted-foreground">Chosen by you</p>
       </div>
     )
   }
@@ -139,14 +139,14 @@ function FullForm({ initial, onSave }: { initial: FormState; onSave: (f: FormSta
         <Textarea id={`${ids}-note`} rows={2} value={form.note} onChange={(e) => set({ note: e.target.value })} placeholder="Optional" />
       </div>
       <div className="rounded-md border border-border bg-card p-3">
-        <p className="mb-1.5 text-sm text-muted-foreground">Category, as you type</p>
+        <p className="t-label mb-2 text-muted-foreground">Category, as you type</p>
         {form.description.trim() ? (
           <LivePreview description={form.description} amount={signed} categoryId={form.categoryId} />
         ) : (
           <p className="text-xs text-muted-foreground">Start typing a description to see which rule sorts it.</p>
         )}
       </div>
-      <Button type="submit" disabled={!ok} className="w-full sm:w-auto">
+      <Button type="submit" disabled={!ok} className="h-11 w-full sm:h-9 sm:w-auto">
         Add transaction
       </Button>
     </form>
@@ -191,7 +191,7 @@ export function QuickAddDialog({ open, onOpenChange, initialText = '' }: { open:
     <Dialog open={open} onOpenChange={change}>
       <DialogContent className="max-h-[92dvh] gap-0 overflow-y-auto p-0 sm:max-w-lg">
         <DialogHeader className="px-5 pt-5 pb-3 text-left sm:px-6">
-          <DialogTitle className="font-display text-xl tracking-tight">Add a transaction</DialogTitle>
+          <DialogTitle className="text-xl font-medium tracking-[-0.02em]">Add a transaction</DialogTitle>
           <DialogDescription>Type it the way you would say it. Enter adds it.</DialogDescription>
         </DialogHeader>
 
@@ -226,7 +226,7 @@ export function QuickAddDialog({ open, onOpenChange, initialText = '' }: { open:
                     setText(ex)
                     inputRef.current?.focus()
                   }}
-                  className="rounded-sm border border-border px-2 py-0.5 font-mono text-[11px] text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
+                  className="t-label h-10 rounded-full border sm:h-7 border-border px-3 text-[10.5px] text-muted-foreground normal-case transition-colors duration-150 hover:border-foreground/40 hover:text-foreground"
                 >
                   {ex}
                 </button>
@@ -247,7 +247,7 @@ export function QuickAddDialog({ open, onOpenChange, initialText = '' }: { open:
                       type="button"
                       onClick={() => setWhy((w) => !w)}
                       aria-expanded={why}
-                      className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                      className="text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-brand"
                     >
                       {why ? 'hide' : 'why?'}
                     </button>
@@ -266,14 +266,14 @@ export function QuickAddDialog({ open, onOpenChange, initialText = '' }: { open:
                 </p>
               )}
             </div>
-            <Button type="submit" disabled={!parsed} className="w-full">
+            <Button type="submit" disabled={!parsed} className="h-11 w-full sm:h-10">
               Add
             </Button>
           </form>
 
           {added.length > 0 && (
             <div className="space-y-1">
-              <p className="text-sm text-muted-foreground">Added just now</p>
+              <p className="t-label text-muted-foreground">Added just now</p>
               <ul className="divide-y divide-border rounded-md border border-border">
                 {added.map((t) => {
                   const gone = !live.has(t.id)
@@ -301,7 +301,7 @@ export function QuickAddDialog({ open, onOpenChange, initialText = '' }: { open:
           )}
 
           <div className="border-t border-border pt-3">
-            <Button type="button" variant="ghost" size="sm" className="-ml-2 gap-1.5" aria-expanded={full} onClick={() => setFull((f) => !f)}>
+            <Button type="button" variant="ghost" className="-ml-3 h-11 gap-1.5 sm:h-9" aria-expanded={full} onClick={() => setFull((f) => !f)}>
               <ChevronDown aria-hidden="true" className={cn('size-4 transition-transform duration-200', full && 'rotate-180')} />
               {full ? 'Fewer options' : 'More options'}
             </Button>

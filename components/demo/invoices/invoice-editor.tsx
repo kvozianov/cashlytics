@@ -170,8 +170,8 @@ function EditorBody({ mode, onClose, onSaved }: { mode: EditorMode; onClose: () 
     <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
       <form id={`${uid}-form`} onSubmit={onSubmit} noValidate className="flex min-w-0 flex-col gap-5 p-5 sm:p-6">
         <DialogHeader className="text-left">
-          <p className="font-mono text-[11px] tracking-[0.18em] text-muted-foreground uppercase">{preview.number}</p>
-          <DialogTitle className="font-display text-xl">{editing ? 'Edit invoice' : mode.kind === 'sample' ? 'A sample invoice' : mode.kind === 'duplicate' ? `Copy of ${mode.invoice.number}` : 'New invoice'}</DialogTitle>
+          <p className="t-label text-muted-foreground">{preview.number}</p>
+          <DialogTitle className="t-title">{editing ? 'Edit invoice' : mode.kind === 'sample' ? 'A sample invoice' : mode.kind === 'duplicate' ? `Copy of ${mode.invoice.number}` : 'New invoice'}</DialogTitle>
           <DialogDescription>
             {mode.kind === 'sample'
               ? 'Filled in with example work so you can see the whole flow. Change anything, then save it.'
@@ -209,7 +209,7 @@ function EditorBody({ mode, onClose, onSaved }: { mode: EditorMode; onClose: () 
                 </SelectContent>
               </Select>
             </div>
-            <Button type="button" variant="outline" onClick={() => setAddingClient((v) => !v)} aria-expanded={addingClient} aria-label="New client" className="shrink-0">
+            <Button type="button" variant="outline" onClick={() => setAddingClient((v) => !v)} aria-expanded={addingClient} aria-label="New client" className="shrink-0 max-sm:size-11 max-sm:px-0">
               <UserPlus aria-hidden="true" />
               <span className="hidden sm:inline">New client</span>
             </Button>
@@ -220,7 +220,7 @@ function EditorBody({ mode, onClose, onSaved }: { mode: EditorMode; onClose: () 
             </p>
           )}
           {addingClient && (
-            <div className="grid gap-3 rounded-md border border-dashed border-border p-3 sm:grid-cols-[1fr_1fr_auto]">
+            <div className="animate-in fade-in-0 grid gap-3 rounded-md border border-border bg-muted/50 p-3 duration-200 sm:grid-cols-[1fr_1fr_auto]">
               <div className="space-y-1">
                 <Label htmlFor={`${uid}-cname`} className="text-xs">
                   Client name
@@ -286,7 +286,7 @@ function EditorBody({ mode, onClose, onSaved }: { mode: EditorMode; onClose: () 
               onChange={(e) => set('issueDate', e.target.value)}
               aria-invalid={!!show(errors.issueDate)}
               aria-describedby={`${uid}-issue-err`}
-              className="font-mono"
+              className="tabular-nums"
             />
             <p id={`${uid}-issue-err`} className="text-[12px] text-destructive">
               {show(errors.issueDate)}
@@ -306,7 +306,7 @@ function EditorBody({ mode, onClose, onSaved }: { mode: EditorMode; onClose: () 
                 ))}
               </SelectContent>
             </Select>
-            <p id={`${uid}-terms-hint`} className="font-mono text-[12px] text-muted-foreground">
+            <p id={`${uid}-terms-hint`} className="text-[12px] text-muted-foreground tabular-nums">
               Due {issueValid ? formatDate(dueDate) : '—'}
             </p>
           </div>
@@ -314,8 +314,8 @@ function EditorBody({ mode, onClose, onSaved }: { mode: EditorMode; onClose: () 
 
         {/* Line items */}
         <fieldset className="space-y-2">
-          <legend className="text-sm font-medium">Line items</legend>
-          <div className="hidden grid-cols-[minmax(0,1fr)_4.5rem_6.5rem_2.25rem] gap-2 font-mono text-[11px] tracking-wider text-muted-foreground uppercase sm:grid">
+          <legend className="mb-1 text-sm font-medium">Line items</legend>
+          <div className="t-label hidden grid-cols-[minmax(0,1fr)_4.5rem_6.5rem_2.25rem] gap-2 text-muted-foreground sm:grid">
             <span>Description</span>
             <span>Qty</span>
             <span>Rate, $</span>
@@ -353,7 +353,7 @@ function EditorBody({ mode, onClose, onSaved }: { mode: EditorMode; onClose: () 
                       onChange={(ev) => setLine(line.key, { quantity: ev.target.value })}
                       aria-invalid={!!show(e.quantity)}
                       aria-describedby={`${uid}-e${line.key}`}
-                      className="text-right font-mono"
+                      className="text-right tabular-nums"
                     />
                   </div>
                   <div>
@@ -369,7 +369,7 @@ function EditorBody({ mode, onClose, onSaved }: { mode: EditorMode; onClose: () 
                       onChange={(ev) => setLine(line.key, { unitPrice: ev.target.value })}
                       aria-invalid={!!show(e.unitPrice)}
                       aria-describedby={`${uid}-e${line.key}`}
-                      className="text-right font-mono"
+                      className="text-right tabular-nums"
                     />
                   </div>
                   <Button
@@ -416,7 +416,7 @@ function EditorBody({ mode, onClose, onSaved }: { mode: EditorMode; onClose: () 
               onChange={(e) => set('taxPct', e.target.value)}
               aria-invalid={!!show(errors.taxPct)}
               aria-describedby={`${uid}-tax-err`}
-              className="text-right font-mono"
+              className="text-right tabular-nums"
             />
             <p id={`${uid}-tax-err`} className="text-[12px] text-destructive">
               {show(errors.taxPct)}
@@ -429,8 +429,9 @@ function EditorBody({ mode, onClose, onSaved }: { mode: EditorMode; onClose: () 
         </div>
 
         <DialogFooter className="mt-auto flex-col-reverse items-stretch gap-2 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-mono text-sm tabular-nums">
-            Total <span className="font-medium">{money(total)}</span>
+          <p className="flex items-baseline gap-3">
+            <span className="t-label text-muted-foreground">Total</span>
+            <span className="text-xl font-medium tracking-[-0.02em] tabular-nums">{money(total)}</span>
           </p>
           <div className="flex flex-col-reverse gap-2 sm:flex-row">
             <Button type="button" variant="ghost" onClick={onClose}>
@@ -448,9 +449,9 @@ function EditorBody({ mode, onClose, onSaved }: { mode: EditorMode; onClose: () 
         </DialogFooter>
       </form>
 
-      <div className="min-w-0 border-t border-border bg-muted/50 p-4 sm:p-6 lg:border-t-0 lg:border-l" aria-label="Live preview">
-        <p className="mb-3 font-mono text-[11px] tracking-[0.18em] text-muted-foreground uppercase">Live preview</p>
-        <InvoicePaper invoice={preview} client={selectedClient} from={persona} status={editing ? (editing.status === 'draft' ? 'draft' : 'none') : 'draft'} stampKey="preview" />
+      <div className="min-w-0 border-t border-border bg-muted p-4 sm:p-6 lg:border-t-0 lg:border-l" aria-label="Live preview">
+        <p className="t-label mb-3 text-muted-foreground">Live preview</p>
+        <InvoicePaper invoice={preview} client={selectedClient} from={persona} status={editing ? (editing.status === 'draft' ? 'draft' : 'none') : 'draft'} />
       </div>
     </div>
   )

@@ -3,7 +3,7 @@
 import { useMemo } from 'react'
 import { Bar, BarChart, CartesianGrid, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts'
 
-import { ChartLegendKeys, ChartSummary, MoneyTooltip, SegmentBar, axisTick, gridProps } from '@/components/demo/charts'
+import { ChartLegendKeys, ChartSummary, MoneyTooltip, SegmentBar, axisTick, chartColors, gridProps } from '@/components/demo/charts'
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart'
 import { flowOf } from '@/lib/demo/analytics'
 import { getCategory } from '@/lib/demo/categories'
@@ -12,7 +12,7 @@ import { formatMonth, money, moneyCompact, pct } from '@/lib/demo/format'
 import { useDemoState, useMonthlySeries, useToday } from '@/lib/demo/hooks'
 import { invoiceTotal } from '@/lib/demo/invoices'
 
-const config: ChartConfig = { income: { label: 'Income', color: 'var(--success)' } }
+const config: ChartConfig = { income: { label: 'Income', color: chartColors.ink } }
 const SOURCE_COLORS = ['var(--cat-3)', 'var(--cat-1)', 'var(--cat-4)', 'var(--cat-5)', 'var(--cat-6)', 'var(--muted-foreground)']
 
 /** How much income swings from month to month, and how much depends on one source. */
@@ -61,23 +61,23 @@ export function IncomeStability({ className }: { className?: string }) {
         {top &&
           `${top.label} brought in ${pct(topShare)} of the last year's income${topShare >= 0.5 ? ', so losing that one source would hurt.' : topShare >= 0.3 ? ', a big share worth keeping an eye on.' : '.'}`}
       </p>
-      <div className="mt-6 grid gap-10 md:grid-cols-2">
+      <div className="mt-8 grid gap-12 md:grid-cols-2">
         <div className="min-w-0">
           <ChartLegendKeys
-            className="mb-2"
+            className="mb-4"
             items={[
-              { label: 'Income per month', color: 'var(--success)' },
-              { label: 'Average', color: 'var(--foreground)', line: true },
+              { label: 'Income per month', color: chartColors.ink },
+              { label: 'Average', color: chartColors.emphasis, line: true },
             ]}
           />
           <ChartContainer config={config} className="aspect-auto h-44 w-full">
             <BarChart data={series} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
               <CartesianGrid {...gridProps} />
-              <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: 'var(--border-strong)' }} tick={axisTick} interval="preserveEnd" minTickGap={4} tickMargin={6} />
+              <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: chartColors.axis }} tick={axisTick} interval="preserveEnd" minTickGap={10} tickMargin={10} />
               <YAxis tickLine={false} axisLine={false} tick={axisTick} width={44} tickFormatter={(v: number) => moneyCompact(v)} />
-              <ReferenceLine y={avg} stroke="var(--foreground)" strokeWidth={1} />
-              <Bar dataKey="income" fill="var(--color-income)" radius={[3, 3, 0, 0]} maxBarSize={14} isAnimationActive={false} />
-              <Tooltip cursor={{ fill: 'var(--muted)' }} content={<MoneyTooltip format={(n) => money(n, { whole: true })} series={{ income: { label: 'Income', color: 'var(--success)' } }} />} />
+              <ReferenceLine y={avg} stroke={chartColors.emphasis} strokeWidth={1.5} />
+              <Bar dataKey="income" fill="var(--color-income)" radius={0} maxBarSize={14} isAnimationActive={false} />
+              <Tooltip cursor={{ fill: 'var(--muted)' }} content={<MoneyTooltip format={(n) => money(n, { whole: true })} series={{ income: { label: 'Income', color: chartColors.ink } }} />} />
             </BarChart>
           </ChartContainer>
           <ChartSummary>
@@ -86,16 +86,15 @@ export function IncomeStability({ className }: { className?: string }) {
           </ChartSummary>
         </div>
         {sources.list.length > 0 && (
-          <div className="min-w-0 space-y-3">
-            <p className="text-sm text-muted-foreground">Where it came from, last 12 months</p>
-            <SegmentBar segments={sources.list} label="Income by source, last 12 months" heightClassName="h-3" format={(n) => money(n, { whole: true })} />
-            <ul className="space-y-1">
+          <div className="min-w-0 space-y-4">
+            <p className="t-label text-muted-foreground">Where it came from · last 12 months</p>
+            <SegmentBar segments={sources.list} label="Income by source, last 12 months" heightClassName="h-2" format={(n) => money(n, { whole: true })} />
+            <ul className="divide-y divide-border border-t border-border">
               {sources.list.slice(0, 4).map((s) => (
-                <li key={s.key} className="flex items-baseline gap-2 text-sm">
-                  <span aria-hidden="true" className="size-2.5 shrink-0 self-center rounded-[2px]" style={{ backgroundColor: s.color }} />
-                  <span className="min-w-0 truncate">{s.label}</span>
-                  <span aria-hidden="true" className="ldr-leader min-w-3" />
-                  <span className="font-mono tabular-nums">{pct(s.value / sources.total)}</span>
+                <li key={s.key} className="flex items-center gap-3 py-2.5 text-sm">
+                  <span aria-hidden="true" className="h-[3px] w-3 shrink-0" style={{ backgroundColor: s.color }} />
+                  <span className="min-w-0 flex-1 truncate">{s.label}</span>
+                  <span className="tabular-nums">{pct(s.value / sources.total)}</span>
                 </li>
               ))}
             </ul>

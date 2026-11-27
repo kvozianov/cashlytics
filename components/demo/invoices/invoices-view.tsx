@@ -60,13 +60,13 @@ export function InvoicesView() {
   const [detail, setDetail] = useState<string | null>(null)
 
   return (
-    <div className="space-y-12 sm:space-y-14">
+    <div className="space-y-14 lg:space-y-18">
       <PageHeader
         eyebrow="03 — Manage"
         title="Invoices"
         description="Bill clients and mark payments in. A paid invoice flows straight into income, tax and your health score."
         actions={
-          <Button onClick={() => setParams({ new: '1', invoice: null })} className="btn-ink">
+          <Button onClick={() => setParams({ new: '1', invoice: null })} className="max-sm:h-11 max-sm:px-5">
             <FilePlus2 aria-hidden="true" />
             New invoice
           </Button>
@@ -78,7 +78,7 @@ export function InvoicesView() {
           <p className="text-[15px] text-pretty text-muted-foreground">
             Daniel&apos;s salary needs no invoice, but his side work for a local bakery does. Paid invoices count as taxable side income.
           </p>
-          <Button variant="outline" className="shrink-0" onClick={() => setLocalEditor({ kind: 'sample' })}>
+          <Button variant="outline" className="shrink-0 max-sm:h-11" onClick={() => setLocalEditor({ kind: 'sample' })}>
             Create a sample invoice
           </Button>
         </div>
@@ -86,7 +86,7 @@ export function InvoicesView() {
 
       <InvoiceSummary />
 
-      <div className="max-w-4xl">
+      <div>
         <InvoiceList
           filter={filter}
           onFilter={(f) => setParams({ status: f === 'all' ? null : f })}
@@ -97,7 +97,6 @@ export function InvoicesView() {
       </div>
 
       <DetailSwitcher
-        className="max-w-4xl"
         label="More"
         value={detail}
         onChange={setDetail}

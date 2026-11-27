@@ -58,14 +58,14 @@ export function SettingsPanel({ settings, onDraft, onCommit }: SettingsPanelProp
   }
 
   return (
-    <section aria-labelledby={`${uid}-title`} className="rounded-md border border-border bg-card">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border px-4 py-3 sm:px-6">
-        <h2 id={`${uid}-title`} className="text-sm font-semibold tracking-tight">
-          Settings
+    <section aria-labelledby={`${uid}-title`}>
+      <div className="mb-6 space-y-1">
+        <h2 id={`${uid}-title`} className="text-lg font-medium tracking-[-0.01em]">
+          Rate & settings
         </h2>
-        <p className="text-[12.5px] text-muted-foreground">Method: profit-based (taxable income minus deductible costs)</p>
+        <p className="text-[14px] text-muted-foreground">Method: profit-based (taxable income minus deductible costs)</p>
       </div>
-      <div className="grid gap-x-8 gap-y-6 p-4 sm:p-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+      <div className="grid gap-x-12 gap-y-8 border-t border-border-strong pt-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className="space-y-5">
           <div className="flex items-center justify-between gap-4">
             <div>
@@ -96,9 +96,9 @@ export function SettingsPanel({ settings, onDraft, onCommit }: SettingsPanelProp
                     onKeyDown={(e) => e.key === 'Enter' && commitRate()}
                     aria-invalid={!!rateError}
                     aria-describedby={`${uid}-rate-err`}
-                    className="h-8 w-20 text-right font-mono"
+                    className="h-11 w-20 text-right tabular-nums sm:h-9"
                   />
-                  <span className="font-mono text-sm text-muted-foreground">%</span>
+                  <span className="text-sm text-muted-foreground">%</span>
                 </div>
               </div>
               <Slider
@@ -111,7 +111,7 @@ export function SettingsPanel({ settings, onDraft, onCommit }: SettingsPanelProp
                 onValueChange={([v]) => onDraft({ rate: v / 100 })}
                 onValueCommit={([v]) => onCommit({ rate: v / 100 })}
               />
-              <div className="flex justify-between font-mono text-[11px] text-muted-foreground tabular-nums" aria-hidden="true">
+              <div className="t-label flex justify-between text-muted-foreground" aria-hidden="true">
                 <span>0%</span>
                 <span>25%</span>
                 <span>50%</span>
@@ -129,7 +129,7 @@ export function SettingsPanel({ settings, onDraft, onCommit }: SettingsPanelProp
           <div className="space-y-1.5">
             <Label htmlFor={`${uid}-allow`}>Tax-free allowance</Label>
             <div className="flex items-center gap-1.5">
-              <span className="font-mono text-sm text-muted-foreground">$</span>
+              <span className="text-sm text-muted-foreground">$</span>
               <Input
                 id={`${uid}-allow`}
                 inputMode="decimal"
@@ -139,7 +139,7 @@ export function SettingsPanel({ settings, onDraft, onCommit }: SettingsPanelProp
                 onKeyDown={(e) => e.key === 'Enter' && commitAllowance()}
                 aria-invalid={!!allowanceError}
                 aria-describedby={`${uid}-allow-hint`}
-                className="h-8 w-32 text-right font-mono"
+                className="h-11 w-32 text-right tabular-nums sm:h-9"
               />
             </div>
             <p id={`${uid}-allow-hint`} className={allowanceError ? 'text-[12px] text-destructive' : 'text-[12px] text-muted-foreground'}>
@@ -149,17 +149,16 @@ export function SettingsPanel({ settings, onDraft, onCommit }: SettingsPanelProp
           <div className="space-y-1.5">
             <p className="text-sm font-medium">Set-aside account</p>
             {reserve ? (
-              <p className="flex items-baseline gap-2 text-[13px]">
+              <p className="flex items-baseline justify-between gap-3 border-b border-border pb-2 text-[14px]">
                 <span>
-                  {reserve.name} ··{reserve.last4}
+                  {reserve.name} <span className="text-muted-foreground tabular-nums">··{reserve.last4}</span>
                 </span>
-                <span aria-hidden="true" className="ldr-leader" />
-                <span className="font-mono tabular-nums">{money(reserveBalance)}</span>
+                <span className="font-medium tabular-nums">{money(reserveBalance)}</span>
               </p>
             ) : (
               <div className="space-y-2">
                 <p className="text-[12.5px] text-muted-foreground">No separate account yet, so nothing counts as set aside.</p>
-                <Button size="sm" variant="outline" onClick={() => actions.openTaxReserve()}>
+                <Button size="sm" variant="outline" className="max-sm:h-11" onClick={() => actions.openTaxReserve()}>
                   Open a tax reserve
                 </Button>
               </div>
@@ -205,7 +204,7 @@ function BracketEditor({ brackets, onCommit }: { brackets: TaxBracket[]; onCommi
           const lower = i === 0 ? 0 : parse(rows[i - 1].upTo)
           return (
             <li key={i} className="grid grid-cols-[minmax(0,1fr)_5.5rem] items-center gap-3">
-              <div className="flex items-center gap-2 font-mono text-[13px] tabular-nums">
+              <div className="flex items-center gap-2 text-[14px] tabular-nums">
                 <span className="text-muted-foreground">{money(Number.isFinite(lower) ? lower : 0, { whole: true })} –</span>
                 {last ? (
                   <span>and above</span>
@@ -223,7 +222,7 @@ function BracketEditor({ brackets, onCommit }: { brackets: TaxBracket[]; onCommi
                       onKeyDown={(e) => e.key === 'Enter' && commit()}
                       aria-invalid={!!errors[i] && errors[i] !== 'Rate 0–60%'}
                       aria-describedby={`${uid}-e${i}`}
-                      className="h-8 w-28 text-right font-mono"
+                      className="h-11 w-28 text-right tabular-nums sm:h-9"
                     />
                   </>
                 )}
@@ -241,9 +240,9 @@ function BracketEditor({ brackets, onCommit }: { brackets: TaxBracket[]; onCommi
                   onKeyDown={(e) => e.key === 'Enter' && commit()}
                   aria-invalid={errors[i] === 'Rate 0–60%'}
                   aria-describedby={`${uid}-e${i}`}
-                  className="h-8 w-16 text-right font-mono"
+                  className="h-11 w-16 text-right tabular-nums sm:h-9"
                 />
-                <span className="font-mono text-sm text-muted-foreground">%</span>
+                <span className="text-sm text-muted-foreground">%</span>
               </div>
               <p id={`${uid}-e${i}`} className="col-span-2 -mt-1 text-[12px] text-destructive empty:hidden">
                 {errors[i]}

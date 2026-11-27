@@ -3,8 +3,8 @@
 import { SkipForward, Undo2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import { MarginNote, Odometer, Stamp } from '@/components/brand'
-import { CategoryIcon, Money } from '@/components/demo/ui'
+import { CategoryIcon, DashNote, Money } from '@/components/demo/ui'
+import { Odometer, Tag } from '@/components/system'
 import { Button } from '@/components/ui/button'
 import { Kbd } from '@/components/ui/kbd'
 import { Label } from '@/components/ui/label'
@@ -124,7 +124,7 @@ export function ReviewQueue({ onDone, onShowRules }: { onDone: () => void; onSho
     healthDelta !== 0 ? (
       <p className="text-sm text-muted-foreground">
         Health score{' '}
-        <span className="font-mono tabular-nums">
+        <span className="font-medium text-foreground tabular-nums">
           {startHealth} → <Odometer value={health.score} rollOnMount={false} />
         </span>
       </p>
@@ -132,12 +132,10 @@ export function ReviewQueue({ onDone, onShowRules }: { onDone: () => void; onSho
 
   if (!tx) {
     return (
-      <div className="flex max-w-2xl flex-col items-start gap-6 py-6">
-        <Stamp size="lg" tone="success" rotate={-4}>
-          All clear
-        </Stamp>
+      <div className="flex max-w-2xl flex-col items-start gap-6 border-t border-border-strong pt-8">
+        <Tag tone="success">All clear</Tag>
         <div className="space-y-2">
-          <h2 className="font-display text-2xl font-semibold tracking-tight">Nothing waiting for review</h2>
+          <h2 className="t-title">Nothing waiting for review</h2>
           <p className="text-pretty text-muted-foreground">
             {done > 0
               ? `You sorted ${done} transaction${done === 1 ? '' : 's'}${rulesSaved ? `, and the ${rulesSaved === 1 ? 'rule you saved sorts' : `${rulesSaved} rules you saved sort`} those merchants from now on` : ''}.`
@@ -166,44 +164,43 @@ export function ReviewQueue({ onDone, onShowRules }: { onDone: () => void; onSho
         <p className="text-sm text-muted-foreground">
           <span className="text-foreground">{done}</span> of {total} sorted
         </p>
-        <div className="h-1 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label="Review progress">
+        <div className="h-[3px] overflow-hidden bg-border" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label="Review progress">
           <div className="h-full bg-foreground transition-[width] duration-300 ease-out" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
         </div>
         {healthLine}
       </div>
 
-      <article key={tx.id} className="animate-in fade-in-0 slide-in-from-bottom-1 rounded-md border border-border bg-card duration-200" aria-label={`Review ${tx.merchant}`}>
-        <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-1 px-5 pt-5 pb-4 sm:px-6">
-          <div className="min-w-0 space-y-1">
-            <p className="text-sm text-muted-foreground">{formatDate(tx.date, { weekday: true })}</p>
-            <h2 className="font-display text-2xl font-semibold tracking-tight break-words">{tx.merchant}</h2>
+      <article key={tx.id} className="animate-in fade-in-0 slide-in-from-bottom-1 rounded-md border border-border bg-card duration-200 ease-out motion-reduce:animate-none" aria-label={`Review ${tx.merchant}`}>
+        <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 px-5 pt-6 pb-4 sm:px-6">
+          <div className="min-w-0 space-y-2">
+            <p className="t-label text-muted-foreground">{formatDate(tx.date, { weekday: true })}</p>
+            <h2 className="t-title break-words">{tx.merchant}</h2>
           </div>
-          <Money value={tx.amount} className="text-2xl font-medium" />
+          <Money value={tx.amount} className="t-figure text-[2rem]" />
         </header>
         <div className="space-y-2 px-5 pb-5 sm:px-6">
           <p className="text-sm text-pretty text-muted-foreground">
-            Best guess <span className="text-foreground">{getCategory(tx.categoryId).label}</span>, only {Math.round(tx.confidence * 100)}% sure.{' '}
-            <span className="font-mono text-xs">{tx.reason}</span>
+            Best guess <span className="text-foreground">{getCategory(tx.categoryId).label}</span>, only {Math.round(tx.confidence * 100)}% sure. {tx.reason}
           </p>
           {sameMerchant > 0 && (
-            <MarginNote still arrow="none" tone="signal" size="sm" rotate={-1.5}>
+            <DashNote tone="brand">
               {sameMerchant} more from {tx.merchant} {sameMerchant === 1 ? 'is' : 'are'} waiting too
-            </MarginNote>
+            </DashNote>
           )}
         </div>
 
         <div className="space-y-4 border-t border-border px-5 py-5 sm:px-6">
-          <p className="text-sm font-medium">Which category is it?</p>
+          <p className="t-label text-muted-foreground">Which category is it?</p>
           <ol className="grid gap-2 sm:grid-cols-2">
             {suggestions.map((id, i) => (
               <li key={id}>
                 <button
                   type="button"
                   onClick={() => pick(id)}
-                  className="flex w-full items-center gap-3 rounded-md border border-border bg-background px-3 py-2.5 text-left text-sm transition-colors hover:border-foreground/50 hover:bg-accent/30 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+                  className="flex min-h-11 w-full items-center gap-3 rounded-full border border-foreground/20 px-4 py-2 text-left text-sm transition-[border-color,background-color,scale] duration-200 ease-out hover:border-foreground active:scale-[0.98]"
                 >
-                  <Kbd className="hidden bg-card font-mono sm:inline-flex">{i + 1}</Kbd>
-                  <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ backgroundColor: categoryColor(id) }} />
+                  <Kbd className="hidden sm:inline-flex">{i + 1}</Kbd>
+                  <span aria-hidden="true" className="h-[2px] w-3 shrink-0" style={{ backgroundColor: categoryColor(id) }} />
                   <CategoryIcon categoryId={id} className="size-3.5 shrink-0 text-muted-foreground" />
                   <span className="min-w-0 flex-1 truncate">{getCategory(id).label}</span>
                 </button>
@@ -211,7 +208,7 @@ export function ReviewQueue({ onDone, onShowRules }: { onDone: () => void; onSho
             ))}
           </ol>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <CategoryPicker onSelect={pick} className="h-9" aria-label="Choose another category">
+            <CategoryPicker onSelect={pick} className="h-11 sm:h-9" aria-label="Choose another category">
               <span>Something else…</span>
             </CategoryPicker>
             <div className="flex items-center gap-2">
@@ -224,10 +221,10 @@ export function ReviewQueue({ onDone, onShowRules }: { onDone: () => void; onSho
         </div>
 
         <footer className="flex flex-wrap items-center gap-2 border-t border-border px-5 py-3 sm:px-6">
-          <Button variant="ghost" size="sm" onClick={skip} disabled={ordered.length < 2} className="gap-1.5">
+          <Button variant="ghost" size="sm" onClick={skip} disabled={ordered.length < 2} className="gap-1.5 max-sm:h-11">
             <SkipForward aria-hidden="true" className="size-3.5" /> Skip
           </Button>
-          <Button variant="ghost" size="sm" onClick={undo} disabled={history.length === 0} className="gap-1.5">
+          <Button variant="ghost" size="sm" onClick={undo} disabled={history.length === 0} className="gap-1.5 max-sm:h-11">
             <Undo2 aria-hidden="true" className="size-3.5" /> Undo
           </Button>
           <p className="ml-auto hidden text-xs text-muted-foreground sm:block">
@@ -239,9 +236,9 @@ export function ReviewQueue({ onDone, onShowRules }: { onDone: () => void; onSho
       <div className="flex min-h-14 items-center gap-4" aria-live="polite">
         {result && (
           <>
-            <Stamp key={result.key} size="sm" tone={result.rule ? 'success' : 'ink'} rotate={-3}>
-              {result.rule ? 'Rule saved' : 'Sorted'}
-            </Stamp>
+            <span key={result.key} className="animate-in fade-in-0 duration-200 ease-out motion-reduce:animate-none">
+              <Tag tone={result.rule ? 'success' : 'neutral'}>{result.rule ? 'Rule saved' : 'Sorted'}</Tag>
+            </span>
             <p className="text-sm text-pretty text-muted-foreground">
               {result.merchant} → {getCategory(result.categoryId).label}
               {result.rule && result.others ? `, plus ${result.others} earlier ${result.others === 1 ? 'one' : 'ones'} re-sorted.` : '.'}

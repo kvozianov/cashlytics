@@ -2,20 +2,21 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowRight } from 'lucide-react'
 import { useState, type KeyboardEvent } from 'react'
 import { Bar, CartesianGrid, ComposedChart, Line, ReferenceArea, ReferenceLine, XAxis, YAxis } from 'recharts'
 
-import { ChartLegendKeys, ChartSummary, axisTick, gridProps } from '@/components/demo/charts'
+import { ChartLegendKeys, ChartSummary, axisTick, chartColors, gridProps } from '@/components/demo/charts'
+import { SectionHeader } from '@/components/demo/ui'
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart'
 import { useMonthlySeries } from '@/lib/demo/hooks'
 import { formatMonth, money, moneyCompact, signedMoney } from '@/lib/demo/format'
 import { cn } from '@/lib/utils'
 
+// In is the main series, out the quiet comparison; the net line (brand) appears for the month you point at.
 const config: ChartConfig = {
-  income: { label: 'Money in', color: 'var(--success)' },
-  expenses: { label: 'Money out', color: 'var(--muted-foreground)' },
-  net: { label: 'Net', color: 'var(--foreground)' },
+  income: { label: 'Money in', color: chartColors.ink },
+  expenses: { label: 'Money out', color: chartColors.quiet },
+  net: { label: 'Net', color: chartColors.emphasis },
 }
 
 interface ChartState {
@@ -52,18 +53,19 @@ export function CashFlow({ className }: { className?: string }) {
 
   return (
     <section aria-labelledby="cashflow-title" className={cn('min-w-0', className)}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-        <h2 id="cashflow-title" className="font-display text-xl font-semibold tracking-tight">
-          Money in and out, month by month
-        </h2>
-        <ChartLegendKeys
-          items={[
-            { label: 'In', color: 'var(--success)' },
-            { label: 'Out', color: 'var(--muted-foreground)' },
-            ...(point ? [{ label: 'Net', color: 'var(--foreground)', line: true }] : []),
-          ]}
-        />
-      </div>
+      <SectionHeader
+        id="cashflow-title"
+        title="Money in and out"
+        actions={
+          <ChartLegendKeys
+            items={[
+              { label: 'In', color: chartColors.ink },
+              { label: 'Out', color: chartColors.quiet },
+              ...(point ? [{ label: 'Net', color: chartColors.emphasis, line: true }] : []),
+            ]}
+          />
+        }
+      />
       <div
         role="group"
         tabIndex={0}
@@ -71,13 +73,14 @@ export function CashFlow({ className }: { className?: string }) {
         onKeyDown={onKey}
         onFocus={() => setActive((a) => a ?? last)}
         onBlur={() => setActive(null)}
-        className="mt-4 rounded-sm [--cf-sel:color-mix(in_oklab,var(--lime)_50%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-4 dark:[--cf-sel:color-mix(in_oklab,var(--lime)_20%,transparent)]"
+        className="mt-8 rounded-md focus-visible:outline-offset-4"
       >
-        <ChartContainer config={config} className="aspect-auto h-56 w-full sm:h-64 [&_.recharts-surface]:cursor-pointer">
+        <ChartContainer config={config} className="aspect-auto h-60 w-full sm:h-72 [&_.recharts-surface]:cursor-pointer">
           <ComposedChart
             data={series}
-            margin={{ top: 8, right: 4, bottom: 0, left: 0 }}
-            barGap={2}
+            margin={{ top: 8, right: 0, bottom: 0, left: 0 }}
+            barGap={3}
+            barCategoryGap="28%"
             onMouseMove={(s: ChartState) => {
               if (typeof s?.activeTooltipIndex === 'number') setActive(s.activeTooltipIndex)
             }}
@@ -87,47 +90,47 @@ export function CashFlow({ className }: { className?: string }) {
             }}
           >
             <CartesianGrid {...gridProps} />
-            {point && <ReferenceArea x1={point.label} x2={point.label} fill="var(--cf-sel)" fillOpacity={1} ifOverflow="visible" />}
+            {point && <ReferenceArea x1={point.label} x2={point.label} fill={chartColors.band} fillOpacity={1} ifOverflow="visible" />}
             <XAxis
               dataKey="label"
               tickLine={false}
-              axisLine={{ stroke: 'var(--border-strong)' }}
+              axisLine={{ stroke: chartColors.axis }}
               tick={axisTick}
               interval="preserveEnd"
               minTickGap={4}
-              tickMargin={6}
+              tickMargin={10}
               tickFormatter={(v: string, i: number) => (i === last ? `${v}*` : v)}
             />
-            <YAxis tickLine={false} axisLine={false} tick={axisTick} width={46} tickFormatter={(v: number) => moneyCompact(v)} />
-            <ReferenceLine y={0} stroke="var(--border-strong)" strokeOpacity={0.5} />
-            <Bar dataKey="income" fill="var(--color-income)" radius={[3, 3, 0, 0]} maxBarSize={16} isAnimationActive={false} />
-            <Bar dataKey="expenses" fill="var(--color-expenses)" radius={[3, 3, 0, 0]} maxBarSize={16} isAnimationActive={false} />
+            <YAxis tickLine={false} axisLine={false} tick={axisTick} width={44} tickMargin={4} tickFormatter={(v: number) => moneyCompact(v)} />
+            <ReferenceLine y={0} stroke={chartColors.axis} />
+            <Bar dataKey="income" fill="var(--color-income)" radius={0} maxBarSize={14} isAnimationActive={false} />
+            <Bar dataKey="expenses" fill="var(--color-expenses)" radius={0} maxBarSize={14} isAnimationActive={false} />
             {/* Always in the chart so the scale does not jump; only visible once a month is picked. */}
             <Line
               dataKey="net"
               type="linear"
               stroke={point ? 'var(--color-net)' : 'transparent'}
-              strokeWidth={2}
-              dot={point ? { r: 3, fill: 'var(--foreground)', stroke: 'var(--background)', strokeWidth: 2 } : false}
+              strokeWidth={1.5}
+              dot={point ? { r: 2.5, fill: 'var(--brand)', stroke: 'var(--background)', strokeWidth: 2 } : false}
               activeDot={false}
               isAnimationActive={false}
             />
           </ComposedChart>
         </ChartContainer>
       </div>
-      <p aria-live="polite" className="mt-3 min-h-6 text-sm text-pretty">
+      <p aria-live="polite" className="mt-4 min-h-6 text-sm text-pretty">
         {point ? (
           <>
             <span className="font-medium">{formatMonth(point.month, { long: true, year: false })}</span>
-            {point.month === series[last].month && ' so far'}: in <span className="font-mono tabular-nums">{money(point.income, { whole: true })}</span>, out{' '}
-            <span className="font-mono tabular-nums">{money(point.expenses, { whole: true })}</span>, net{' '}
-            <span className={cn('font-mono tabular-nums', point.net < 0 && 'text-destructive')}>{signedMoney(point.net, { whole: true })}</span>.{' '}
-            <Link href={`/demo/transactions?month=${point.month}`} className="inline-flex items-center gap-1 font-medium underline-offset-4 hover:underline">
-              See its transactions <ArrowRight aria-hidden="true" className="size-3.5" />
+            {point.month === series[last].month && ' so far'}: in <span className="tabular-nums">{money(point.income, { whole: true })}</span>, out{' '}
+            <span className="tabular-nums">{money(point.expenses, { whole: true })}</span>, net{' '}
+            <span className={cn('tabular-nums', point.net < 0 && 'text-destructive')}>{signedMoney(point.net, { whole: true })}</span>.{' '}
+            <Link href={`/demo/transactions?month=${point.month}`} className="font-medium underline underline-offset-4 transition-colors hover:text-brand">
+              See its transactions
             </Link>
           </>
         ) : (
-          <span className="text-muted-foreground">Point at a month to see its numbers; click it to open its transactions. * this month so far.</span>
+          <span className="text-muted-foreground">Point at a month to see its numbers; click it to open its transactions. * This month so far.</span>
         )}
       </p>
       <ChartSummary>

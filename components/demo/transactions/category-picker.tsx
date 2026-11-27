@@ -64,7 +64,7 @@ export function CategoryPicker({
           {children ??
             (value ? (
               <span className="flex min-w-0 items-center gap-2">
-                <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ backgroundColor: categoryColor(value) }} />
+                <span aria-hidden="true" className="h-[3px] w-3 shrink-0" style={{ backgroundColor: categoryColor(value) }} />
                 <CategoryIcon categoryId={value} className="size-3.5 shrink-0 text-muted-foreground" />
                 <span className="truncate">{getCategory(value).label}</span>
               </span>
@@ -91,7 +91,7 @@ export function CategoryPicker({
                     }}
                     className="gap-2"
                   >
-                    <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ backgroundColor: categoryColor(c.id) }} />
+                    <span aria-hidden="true" className="h-[3px] w-3 shrink-0" style={{ backgroundColor: categoryColor(c.id) }} />
                     <CategoryIcon categoryId={c.id} className="size-3.5 shrink-0 text-muted-foreground" />
                     <span className="flex-1 truncate">{c.label}</span>
                     <Check aria-hidden="true" className={cn('size-3.5', selected(c.id) ? 'opacity-100' : 'opacity-0')} />

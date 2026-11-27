@@ -46,15 +46,14 @@ export function TaxView() {
   }
 
   return (
-    <div className="space-y-12 sm:space-y-14">
-      <div className="space-y-4">
-        <PageHeader eyebrow="04 — Plan" title="Tax" description="What you owe so far, whether it is covered, and what to do next." />
-        <div className="sticky top-(--demo-topbar-h) z-20 -mx-4 bg-background/95 px-4 py-1.5 sm:-mx-6 sm:px-6 sm:py-2">
-          <TaxNote />
-        </div>
+    <div className="space-y-14 lg:space-y-18">
+      <PageHeader className="mb-3" eyebrow="04 — Plan" title="Tax" description="What you owe so far, whether it is covered, and what to do next." />
+      {/* Stays in view under the top bar: every figure on this page is illustrative. */}
+      <div className="sticky top-(--demo-topbar-h) z-20 -mx-5 bg-background px-5 py-2 sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10">
+        <TaxNote />
       </div>
 
-      <div data-tour="tax-estimate" className="grid grid-cols-[minmax(0,1fr)] items-center gap-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div data-tour="tax-estimate" className="grid grid-cols-[minmax(0,1fr)] items-end gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-0">
         <EstimateHero estimate={estimate} settings={settings} />
         <CoverCard estimate={estimate} />
       </div>

@@ -4,10 +4,10 @@ import { Attention, CashFlow, HealthCompact, MoreDetails, Situation } from '@/co
 
 export default function OverviewPage() {
   return (
-    <div className="space-y-14 sm:space-y-16">
+    <div className="space-y-16 lg:space-y-20">
       <Situation />
       <CashFlow />
-      <HealthCompact className="lg:hidden" />
+      <HealthCompact className="border-t border-border pt-4 lg:hidden" />
       <Attention />
       <MoreDetails />
     </div>

@@ -33,9 +33,9 @@ const TxRow = memo(function TxRow({ tx, selecting, selected, active, showBankTex
   return (
     <li
       className={cn(
-        'group relative flex items-center gap-3 px-4 py-3 transition-colors duration-150 sm:px-5',
-        'hover:bg-muted/50',
-        selected && 'bg-accent/20 hover:bg-accent/25 dark:bg-accent/10',
+        'group relative flex items-center gap-3 py-3 pr-1 pl-3 transition-colors duration-150 sm:pl-4',
+        'hover:bg-muted/60',
+        selected && 'bg-brand/[0.07] hover:bg-brand/10 dark:bg-brand/[0.12] dark:hover:bg-brand/15',
         active && 'bg-muted',
       )}
     >
@@ -50,27 +50,31 @@ const TxRow = memo(function TxRow({ tx, selecting, selected, active, showBankTex
           className="relative z-10 size-4"
         />
       )}
-      <div className="flex min-w-0 flex-1 flex-col gap-1 md:flex-row md:items-center md:gap-4">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 md:flex-row md:items-center md:gap-4">
         <div className="min-w-0 md:flex-1">
           <button
             type="button"
             onClick={(e) => (selecting ? onToggle(tx.id, e.shiftKey) : onOpen(tx.id))}
-            className="block max-w-full truncate text-left text-[15px] after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring"
+            className="block max-w-full truncate text-left text-[15px] leading-snug after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring"
           >
             {tx.merchant}
           </button>
-          {showBankText && <p className="truncate font-mono text-[11px] text-muted-foreground">{tx.description}</p>}
+          {showBankText && <p className="t-label mt-0.5 truncate normal-case text-muted-foreground">{tx.description}</p>}
         </div>
-        <div className="flex min-w-0 items-center gap-2 md:w-60 md:shrink-0">
+        <div className="flex min-w-0 items-center gap-2 md:w-64 md:shrink-0">
           <CategoryBadge categoryId={tx.categoryId} size="sm" className="min-w-0" />
-          {review && <span className="shrink-0 text-xs text-warning">needs review</span>}
+          {review && (
+            <span className="t-label shrink-0 text-warning" title="Waiting in To review">
+              Review
+            </span>
+          )}
         </div>
       </div>
       <Money
         value={tx.amount}
         signed
         tone={tx.categoryId === 'transfer' ? 'plain' : 'auto'}
-        className="shrink-0 self-start text-right text-[15px] md:w-28 md:self-center"
+        className="shrink-0 self-start text-right text-[15px] leading-snug md:w-28 md:self-center"
       />
     </li>
   )
@@ -156,28 +160,29 @@ export function Ledger({ rows, page, onPage, grouped, selecting, showBankText, s
   }
 
   return (
-    <div data-tour="ledger" className="min-w-0 rounded-md border border-border bg-card">
+    <div data-tour="ledger" className="min-w-0 border-t border-border">
       <div id="ledger-top" className="scroll-mt-[calc(var(--ledger-top)+1rem)]" />
       {grouped ? (
         groups.map((mg) => {
           const mt = monthTotals.get(mg.month)!
           return (
-            <section key={mg.month} aria-label={formatMonth(mg.month, { long: true })} className="border-b border-border last:border-b-0">
+            <section key={mg.month} aria-label={formatMonth(mg.month, { long: true })}>
               <header
-                className="sticky top-[var(--ledger-top)] z-20 flex h-11 items-center justify-between gap-3 border-b border-border bg-card/95 px-4 supports-[backdrop-filter]:backdrop-blur-sm sm:px-5"
+                className="sticky top-[var(--ledger-top)] z-20 flex h-11 items-center justify-between gap-3 border-b border-border bg-background"
                 title={`Money in ${signedMoney(mt.income)} · money out ${signedMoney(-mt.expenses)}`}
               >
-                <h3 className="font-display text-[15px] font-semibold tracking-tight">{formatMonth(mg.month, { long: true })}</h3>
-                <span className="text-sm text-muted-foreground">
-                  net <Money value={mt.net} signed tone={mt.net > 0 ? 'auto' : 'plain'} className="text-foreground" />
+                <h3 className="t-label text-muted-foreground">{formatMonth(mg.month, { long: true })}</h3>
+                <span className="flex items-baseline gap-2">
+                  <span className="t-label text-muted-foreground">Net</span>
+                  <Money value={mt.net} signed tone={mt.net > 0 ? 'auto' : 'plain'} className="text-[14px] font-medium" />
                 </span>
               </header>
               {mg.days.map((dg) => (
-                <div key={dg.date} className="grid grid-cols-[3rem_minmax(0,1fr)] border-b border-border last:border-b-0 sm:grid-cols-[4rem_minmax(0,1fr)]">
-                  <div className="border-r border-border">
-                    <div className="sticky top-[calc(var(--ledger-top)+2.75rem)] flex flex-col items-center py-3 font-mono tabular-nums">
-                      <span className="text-[15px] leading-tight">{Number(dg.date.slice(8, 10))}</span>
-                      <span className="text-[10px] tracking-[0.12em] text-muted-foreground uppercase">{WEEKDAYS[weekday(dg.date)]}</span>
+                <div key={dg.date} className="grid grid-cols-[2.75rem_minmax(0,1fr)] border-b border-border sm:grid-cols-[3.5rem_minmax(0,1fr)]">
+                  <div>
+                    <div className="sticky top-[calc(var(--ledger-top)+2.75rem)] flex flex-col items-start py-3 tabular-nums">
+                      <span className="text-[15px] leading-snug font-medium">{Number(dg.date.slice(8, 10))}</span>
+                      <span className="t-label text-[10px] text-muted-foreground">{WEEKDAYS[weekday(dg.date)]}</span>
                     </div>
                   </div>
                   <ul className="min-w-0 divide-y divide-border" aria-label={formatDate(dg.date, { weekday: true })}>
@@ -189,12 +194,12 @@ export function Ledger({ rows, page, onPage, grouped, selecting, showBankText, s
           )
         })
       ) : (
-        <div className="divide-y divide-border">
+        <div>
           {slice.map((t) => (
-            <div key={t.id} className="grid grid-cols-[3rem_minmax(0,1fr)] sm:grid-cols-[4rem_minmax(0,1fr)]">
-              <div className="flex flex-col items-center border-r border-border py-3 font-mono tabular-nums">
-                <span className="text-[15px] leading-tight">{Number(t.date.slice(8, 10))}</span>
-                <span className="text-[10px] tracking-[0.12em] text-muted-foreground uppercase">{MONTHS[Number(t.date.slice(5, 7)) - 1]}</span>
+            <div key={t.id} className="grid grid-cols-[2.75rem_minmax(0,1fr)] border-b border-border sm:grid-cols-[3.5rem_minmax(0,1fr)]">
+              <div className="flex flex-col items-start py-3 tabular-nums">
+                <span className="text-[15px] leading-snug font-medium">{Number(t.date.slice(8, 10))}</span>
+                <span className="t-label text-[10px] text-muted-foreground">{MONTHS[Number(t.date.slice(5, 7)) - 1]}</span>
               </div>
               <ul className="min-w-0">{row(t)}</ul>
             </div>
@@ -202,23 +207,25 @@ export function Ledger({ rows, page, onPage, grouped, selecting, showBankText, s
         </div>
       )}
 
-      <footer className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-border px-4 py-4 sm:px-5">
+      <footer className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-border-strong py-4">
         <p
-          className="text-sm text-muted-foreground"
+          className="flex flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground"
           title={`Money in ${signedMoney(sum.income)} · money out ${signedMoney(-sum.expenses)}. Transfers between your own accounts are not counted.`}
         >
-          {rows.length.toLocaleString('en-US')} {rows.length === 1 ? 'transaction' : 'transactions'}, net{' '}
-          <Money value={sum.net} signed tone={sum.net > 0 ? 'auto' : 'plain'} className="text-foreground" />
+          <span className="tabular-nums">
+            {rows.length.toLocaleString('en-US')} {rows.length === 1 ? 'transaction' : 'transactions'}, net
+          </span>
+          <Money value={sum.net} signed tone={sum.net > 0 ? 'auto' : 'plain'} className="text-[15px] font-medium" />
         </p>
         {pages > 1 && (
           <nav aria-label="Pages" className="flex items-center gap-1">
-            <Button variant="ghost" size="sm" disabled={current <= 1} onClick={() => go(current - 1)}>
+            <Button variant="outline" size="sm" className="max-sm:h-11 max-sm:px-4" disabled={current <= 1} onClick={() => go(current - 1)}>
               Previous
             </Button>
-            <span className="px-2 text-sm text-muted-foreground tabular-nums" aria-live="polite">
+            <span className="px-3 text-sm text-muted-foreground tabular-nums" aria-live="polite">
               {current} of {pages}
             </span>
-            <Button variant="ghost" size="sm" disabled={current >= pages} onClick={() => go(current + 1)}>
+            <Button variant="outline" size="sm" className="max-sm:h-11 max-sm:px-4" disabled={current >= pages} onClick={() => go(current + 1)}>
               Next
             </Button>
           </nav>

@@ -9,25 +9,23 @@ export function Accounts({ className }: { className?: string }) {
   const { accounts, total } = useAccountBalances()
   return (
     <section aria-labelledby="accounts-title" className={cn('min-w-0', className)}>
-      <h3 id="accounts-title" className="font-semibold tracking-tight">
+      <h3 id="accounts-title" className="t-label text-muted-foreground">
         Accounts
       </h3>
-      <ul className="mt-3">
+      <ul className="mt-4 divide-y divide-border border-t border-border">
         {accounts.map(({ account, balance }) => (
-          <li key={account.id} className="flex items-baseline gap-2 py-1.5 text-sm">
+          <li key={account.id} className="flex items-baseline justify-between gap-4 py-2.5 text-sm">
             <span className="min-w-0 truncate">
               {account.name}
               {account.purpose === 'tax' && <span className="text-muted-foreground"> · not spendable</span>}
             </span>
-            <span aria-hidden="true" className="ldr-leader min-w-3" />
-            <span className="shrink-0 font-mono tabular-nums">{money(balance, { whole: true })}</span>
+            <span className="shrink-0 tabular-nums">{money(balance, { whole: true })}</span>
           </li>
         ))}
       </ul>
-      <div className="mt-1 flex items-baseline gap-2 border-t border-border pt-2 text-sm font-medium">
+      <div className="flex items-baseline justify-between gap-4 border-t border-border-strong pt-2.5 text-sm font-medium">
         <span>Total</span>
-        <span aria-hidden="true" className="ldr-leader min-w-3" />
-        <span className="font-mono tabular-nums">{money(total, { whole: true })}</span>
+        <span className="tabular-nums">{money(total, { whole: true })}</span>
       </div>
     </section>
   )

@@ -11,23 +11,31 @@ type LogoProps = {
 }
 
 /**
- * Three rising ink bars and a lime coin landing on the tallest one. Drawn on a
- * 2-unit grid so it stays crisp at 16 px. Bars follow the text colour.
+ * Geometry of the mark on a 32-unit square: three dashes, square ends,
+ * left-aligned, each longer than the one above. Units are even so the mark
+ * lands on whole pixels at 16 px. Shared with the icons and the share image.
  */
+export const MARK_DASHES = [
+  { x: 2, y: 6, w: 12, h: 4 },
+  { x: 2, y: 14, w: 20, h: 4 },
+  { x: 2, y: 22, w: 28, h: 4 },
+] as const
+
+/** The three-dash mark. Follows the text colour. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 32 32"
-      fill="none"
+      fill="currentColor"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
       focusable="false"
+      shapeRendering="crispEdges"
       className={cn("h-8 w-8 shrink-0 text-foreground", className)}
     >
-      <path d="M2 30V21.5L8 19V30Z" fill="currentColor" />
-      <path d="M12 30V15.5L18 13V30Z" fill="currentColor" />
-      <path d="M22 30V11.5L28 9V30Z" fill="currentColor" />
-      <circle cx="25.5" cy="7" r="4.75" fill="#D6F84C" stroke="#14130F" strokeWidth="2" />
+      {MARK_DASHES.map((d) => (
+        <rect key={d.y} x={d.x} y={d.y} width={d.w} height={d.h} />
+      ))}
     </svg>
   )
 }
@@ -35,11 +43,11 @@ export function LogoMark({ className }: { className?: string }) {
 export function Logo({ className, href = "/", markOnly = false, markClassName }: LogoProps) {
   const content = (
     <>
-      <LogoMark className={markClassName} />
+      <LogoMark className={cn("h-7 w-7", markClassName)} />
       {markOnly ? (
         <span className="sr-only">Cashlytics</span>
       ) : (
-        <span className="font-display text-[1.375rem] leading-none font-bold tracking-[-0.035em] text-foreground">
+        <span className="text-[1.3125rem] leading-none font-semibold tracking-[-0.035em] text-foreground">
           Cashlytics
         </span>
       )}
@@ -47,14 +55,11 @@ export function Logo({ className, href = "/", markOnly = false, markClassName }:
   )
 
   if (href === null) {
-    return <span className={cn("flex items-center gap-2", className)}>{content}</span>
+    return <span className={cn("inline-flex items-center gap-1.5", className)}>{content}</span>
   }
 
   return (
-    <Link
-      href={href}
-      className={cn("flex items-center gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4", className)}
-    >
+    <Link href={href} className={cn("inline-flex items-center gap-1.5 rounded-[2px]", className)}>
       {content}
     </Link>
   )

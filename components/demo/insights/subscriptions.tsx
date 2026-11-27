@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import { DashNote } from '@/components/demo/ui'
 import { Switch } from '@/components/ui/switch'
 import { money, pct } from '@/lib/demo/format'
 import { useKpis, usePersona, useSubscriptions } from '@/lib/demo/hooks'
@@ -32,24 +33,24 @@ export function SubscriptionsAudit() {
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_17rem]">
       <div className="min-w-0">
-        <p className="text-lg text-pretty">
-          {active.length} recurring charges cost <span className="font-mono tabular-nums">{money(monthly * 12, { whole: true })}</span> a year.
+        <p className="max-w-2xl text-lg text-pretty">
+          {active.length} recurring charges cost <span className="font-medium tabular-nums">{money(monthly * 12, { whole: true })}</span> a year.
         </p>
-        <ul className="mt-4 divide-y divide-border border-y border-border">
+        <ul className="mt-6 divide-y divide-border border-y border-border">
           {rows.map((s) => {
             const isCancelled = picked.includes(s.merchant)
             const id = `cancel-${s.merchant.replace(/\W+/g, '-').toLowerCase()}`
             return (
-              <li key={s.merchant} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-4 py-3">
+              <li key={s.merchant} className="grid min-h-14 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-4 py-3">
                 <div className="min-w-0">
-                  <p className={cn('truncate', isCancelled && 'text-muted-foreground line-through decoration-destructive decoration-2')}>{s.merchant}</p>
+                  <p className={cn('truncate text-[15px] transition-colors duration-200', isCancelled && 'text-muted-foreground line-through decoration-1')}>{s.merchant}</p>
                   {s.priceChange && (
-                    <p className="text-xs text-destructive">
+                    <p className="mt-0.5 text-xs text-destructive">
                       price up from {money(s.priceChange.from)}
                     </p>
                   )}
                 </div>
-                <span className="text-right font-mono text-sm tabular-nums">
+                <span className="text-right text-sm tabular-nums">
                   {money(s.amount)}
                   <span className="text-muted-foreground">/{s.cadence === 'monthly' ? 'mo' : 'yr'}</span>
                 </span>
@@ -64,28 +65,28 @@ export function SubscriptionsAudit() {
           })}
         </ul>
         {active.length > 8 && (
-          <button type="button" onClick={() => setShowAll((v) => !v)} className="mt-3 text-sm font-medium underline underline-offset-4">
+          <button type="button" onClick={() => setShowAll((v) => !v)} className="mt-3 min-h-11 text-sm font-medium underline underline-offset-4 hover:text-brand">
             {showAll ? 'Show fewer' : `Show all ${active.length}`}
           </button>
         )}
       </div>
 
-      <aside aria-live="polite" className="h-fit space-y-2 lg:sticky lg:top-24">
-        <p className="text-sm text-muted-foreground">What if you cancelled them?</p>
+      <aside aria-live="polite" className="h-fit space-y-3 border-t border-border pt-4 lg:sticky lg:top-[calc(var(--demo-topbar-h)+1.5rem)]">
+        <p className="t-label text-muted-foreground">What if you cancelled them?</p>
         {picked.length ? (
           <>
-            <p className="font-mono text-3xl font-medium text-success tabular-nums">+{money(saving, { whole: true })}</p>
+            <p className="t-figure text-[2.5rem] text-success">+{money(saving, { whole: true })}</p>
             <p className="text-sm text-pretty">
               a year back.{year.income > 0 && <> You would keep {pct(rateAfter)} of your income instead of {pct(year.savingsRate)}.</>}
             </p>
-            <button type="button" onClick={() => setCancelled({ persona: persona.id, set: [] })} className="text-sm underline underline-offset-4">
+            <button type="button" onClick={() => setCancelled({ persona: persona.id, set: [] })} className="min-h-11 text-sm underline underline-offset-4 hover:text-brand sm:min-h-0">
               Clear
             </button>
           </>
         ) : (
           <p className="text-sm text-pretty">Flip “Cancel” on a row to see what it frees up in a year.</p>
         )}
-        <p className="pt-2 text-xs text-muted-foreground">What-if only: nothing is cancelled.</p>
+        <DashNote className="pt-2">What-if only: nothing is cancelled</DashNote>
       </aside>
     </div>
   )

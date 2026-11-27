@@ -31,7 +31,7 @@ export function ProgressRing({ value, tone = 'ink', thickness = 3.5, label, chil
       className={cn('relative inline-flex size-10 shrink-0 items-center justify-center', className)}
     >
       <svg viewBox="0 0 36 36" className="absolute inset-0 size-full -rotate-90" aria-hidden="true">
-        <circle cx="18" cy="18" r={R} fill="none" stroke="var(--muted)" strokeWidth={thickness} />
+        <circle cx="18" cy="18" r={R} fill="none" stroke="var(--border)" strokeWidth={thickness} />
         <circle
           cx="18"
           cy="18"
@@ -43,7 +43,7 @@ export function ProgressRing({ value, tone = 'ink', thickness = 3.5, label, chil
           className="transition-[stroke-dasharray] duration-500 ease-out motion-reduce:transition-none"
         />
       </svg>
-      {children && <span className="relative font-mono text-[11px] tabular-nums">{children}</span>}
+      {children && <span className="relative text-[11px] font-medium tabular-nums">{children}</span>}
     </span>
   )
 }

@@ -1,11 +1,10 @@
 'use client'
 
 import Link from 'next/link'
-import { Check, Copy, PencilLine, Printer, Send, Stamp as StampIcon, Trash2 } from 'lucide-react'
-import { motion, useAnimationControls, useReducedMotion } from 'motion/react'
+import { Check, Copy, PencilLine, Printer, Send, Trash2 } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 
-import { MarginNote } from '@/components/brand'
+import { DashNote } from '@/components/demo/ui'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -73,35 +72,43 @@ function DetailBody({ invoice, onClose, onEdit, onDuplicate }: { invoice: Invoic
 
   const [paying, setPaying] = useState(false)
   const [moment, setMoment] = useState<PaidMoment | null>(null)
-  const paper = useAnimationControls()
-  const paperRef = useRef<HTMLDivElement>(null)
-  const reduce = useReducedMotion()
+  // The status tag fills with its tone for a beat after the payment lands.
+  const [flash, setFlash] = useState(false)
+  const movedRef = useRef<HTMLDivElement>(null)
 
-  function stampPaid(date: string, accountId: string) {
+  function markPaid(date: string, accountId: string) {
     const before = takeSnapshot(state, today)
     actions.markInvoicePaid(invoice.id, date, { accountId })
     setPaying(false)
     setMoment({ before, amount: total })
+    setFlash(true)
   }
 
-  // Bring the stamp into view, then the paper takes the hit a beat after it starts falling.
+  useEffect(() => {
+    if (!flash) return
+    const t = window.setTimeout(() => setFlash(false), 1400)
+    return () => window.clearTimeout(t)
+  }, [flash])
+
+  // The knock-on list takes the form's place; make sure it is in view.
   useEffect(() => {
     if (!moment) return
-    paperRef.current?.querySelector('.stamp')?.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' })
-    if (reduce) return
-    const t = window.setTimeout(() => {
-      void paper.start({ y: [0, 3, -1, 0], rotate: [0, 0.25, -0.1, 0], transition: { duration: 0.32, ease: 'easeOut' } })
-    }, 420)
-    return () => window.clearTimeout(t)
-  }, [moment, paper, reduce])
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    movedRef.current?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })
+  }, [moment])
+
+  const justPaid = !!moment && status === 'paid'
+  const action = 'max-sm:h-11 max-sm:px-4'
 
   return (
     <>
-      <SheetHeader className="gap-3 border-b border-border px-5 pt-5 pb-4 text-left sm:px-7">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pr-8">
-          <SheetTitle className="font-mono text-lg font-medium tabular-nums">{invoice.number}</SheetTitle>
-          <StatusChip status={status} />
-          <span className="font-mono text-lg tabular-nums">{money(total)}</span>
+      <SheetHeader className="gap-4 border-b border-border px-5 pt-6 pb-5 text-left sm:px-8">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pr-8">
+          <SheetTitle className="text-xl font-medium tracking-[-0.02em] tabular-nums">{invoice.number}</SheetTitle>
+          <span key={status} className="animate-in fade-in-0 duration-200 ease-out motion-reduce:animate-none" aria-live="polite">
+            <StatusChip status={status} filled={justPaid && flash} />
+          </span>
+          <span className="ml-auto text-xl font-medium tracking-[-0.02em] tabular-nums">{money(total)}</span>
         </div>
         <SheetDescription className="text-left">
           {client?.name ?? 'Unknown client'} · issued {formatDate(invoice.issueDate)} ·{' '}
@@ -113,41 +120,41 @@ function DetailBody({ invoice, onClose, onEdit, onDuplicate }: { invoice: Invoic
         </SheetDescription>
         <div className="flex flex-wrap gap-2">
           {status === 'draft' && (
-            <Button size="sm" onClick={() => actions.markInvoiceSent(invoice.id)}>
+            <Button size="sm" className={action} onClick={() => actions.markInvoiceSent(invoice.id)}>
               <Send aria-hidden="true" />
               Mark sent
             </Button>
           )}
           {(status === 'sent' || status === 'overdue') && !paying && (
-            <Button size="sm" onClick={() => setPaying(true)} className={cn(status === 'overdue' && 'btn-ink')}>
-              <StampIcon aria-hidden="true" />
+            <Button size="sm" className={action} onClick={() => setPaying(true)}>
+              <Check aria-hidden="true" />
               Mark paid
             </Button>
           )}
           {status !== 'paid' && (
-            <Button size="sm" variant="outline" onClick={() => onEdit(invoice)}>
+            <Button size="sm" variant="outline" className={action} onClick={() => onEdit(invoice)}>
               <PencilLine aria-hidden="true" />
               Edit
             </Button>
           )}
-          <Button size="sm" variant="outline" onClick={() => onDuplicate(invoice)}>
+          <Button size="sm" variant="outline" className={action} onClick={() => onDuplicate(invoice)}>
             <Copy aria-hidden="true" />
             Duplicate
           </Button>
-          <Button size="sm" variant="outline" onClick={() => window.print()}>
+          <Button size="sm" variant="outline" className={action} onClick={() => window.print()}>
             <Printer aria-hidden="true" />
             Print or save as PDF
           </Button>
           {status !== 'paid' && (
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive">
+                <Button size="sm" variant="ghost" className={cn('text-destructive hover:text-destructive', action)}>
                   <Trash2 aria-hidden="true" />
                   Delete
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
-                <AlertDialogHeader>
+                <AlertDialogHeader className="text-left">
                   <AlertDialogTitle>Delete {invoice.number}?</AlertDialogTitle>
                   <AlertDialogDescription>
                     The {STATUS_LABEL[status].toLowerCase()} invoice to {client?.name ?? 'this client'} for {money(total)} will be removed from this demo. Reset the
@@ -171,23 +178,23 @@ function DetailBody({ invoice, onClose, onEdit, onDuplicate }: { invoice: Invoic
         </div>
       </SheetHeader>
 
-      <div className="space-y-6 px-5 py-6 sm:px-7">
-        {paying && <MarkPaidForm uid={uid} invoice={invoice} onCancel={() => setPaying(false)} onConfirm={stampPaid} />}
+      <div className="space-y-8 px-5 py-7 sm:px-8">
+        {paying && <MarkPaidForm uid={uid} invoice={invoice} onCancel={() => setPaying(false)} onConfirm={markPaid} />}
 
-        <div className="relative">
+        {justPaid && (
+          <div ref={movedRef} className="scroll-mt-4">
+            <KnockOn moment={moment} onMoved={(amount) => setMoment((m) => (m ? { ...m, movedToReserve: amount } : m))} />
+          </div>
+        )}
+
+        <div className="space-y-3">
           {status === 'overdue' && (
-            <div className="mb-1 flex justify-end pr-4">
-              <MarginNote arrow="down" tone="signal" rotate={-2} size="sm">
-                {late} days late. Nudge {client?.name.split(' ')[0] ?? 'them'}?
-              </MarginNote>
-            </div>
+            <DashNote className="text-destructive">
+              {late} days late. Nudge {client?.name.split(' ')[0] ?? 'them'}?
+            </DashNote>
           )}
-          <motion.div ref={paperRef} animate={paper} className="origin-bottom-left">
-            <InvoicePaper invoice={invoice} client={client} from={persona} status={status} stampKey={`${invoice.id}-${status}`} />
-          </motion.div>
+          <InvoicePaper invoice={invoice} client={client} from={persona} status={status} highlight={justPaid && flash} />
         </div>
-
-        {moment && status === 'paid' && <KnockOn moment={moment} onMoved={(amount) => setMoment((m) => (m ? { ...m, movedToReserve: amount } : m))} />}
 
         <Timeline invoice={invoice} />
       </div>
@@ -223,14 +230,14 @@ function MarkPaidForm({ uid, invoice, onCancel, onConfirm }: { uid: string; invo
         if (!dateError) onConfirm(date, accountId)
       }}
       noValidate
-      className="space-y-4 rounded-md border border-foreground/80 bg-card p-4"
+      className="animate-in fade-in-0 slide-in-from-top-1 space-y-5 rounded-md border border-border-strong bg-card p-5 duration-200 ease-out motion-reduce:animate-none"
       aria-labelledby={`${uid}-paid-title`}
     >
-      <div>
-        <h3 id={`${uid}-paid-title`} className="font-medium">
+      <div className="space-y-1">
+        <h3 id={`${uid}-paid-title`} className="text-[17px] font-medium tracking-[-0.01em]">
           Record the payment
         </h3>
-        <p className="text-[13px] text-muted-foreground">Creates one income transaction of {money(invoiceTotal(invoice))} linked to this invoice.</p>
+        <p className="text-[13.5px] text-muted-foreground">Creates one income transaction of {money(invoiceTotal(invoice))} linked to this invoice.</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
@@ -243,7 +250,7 @@ function MarkPaidForm({ uid, invoice, onCancel, onConfirm }: { uid: string; invo
             onChange={(e) => setDate(e.target.value)}
             aria-invalid={!!dateError}
             aria-describedby={`${uid}-paid-date-err`}
-            className="font-mono"
+            className="tabular-nums max-sm:h-11"
             autoFocus
           />
           <p id={`${uid}-paid-date-err`} className="text-[12px] text-destructive">
@@ -253,7 +260,7 @@ function MarkPaidForm({ uid, invoice, onCancel, onConfirm }: { uid: string; invo
         <div className="space-y-1.5">
           <Label htmlFor={`${uid}-paid-acct`}>Paid into</Label>
           <Select value={accountId} onValueChange={setAccountId}>
-            <SelectTrigger id={`${uid}-paid-acct`} className="w-full">
+            <SelectTrigger id={`${uid}-paid-acct`} className="w-full max-sm:data-[size=default]:h-11">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -267,17 +274,22 @@ function MarkPaidForm({ uid, invoice, onCancel, onConfirm }: { uid: string; invo
         </div>
       </div>
       {preview && (
-        <p className="font-mono text-[12.5px] text-muted-foreground tabular-nums">
-          Will add <span className="text-success">{signedMoney(invoiceTotal(invoice))}</span> to income
-          {Math.abs(preview.taxDelta) >= 1 && <> · tax estimate {signedMoney(preview.taxDelta, { whole: true })}</>}
+        <p className="text-[13.5px] text-muted-foreground tabular-nums">
+          Will add <span className="font-medium text-success">{signedMoney(invoiceTotal(invoice))}</span> to income
+          {Math.abs(preview.taxDelta) >= 1 && (
+            <>
+              {' '}
+              · tax estimate <span className="text-foreground">{signedMoney(preview.taxDelta, { whole: true })}</span>
+            </>
+          )}
         </p>
       )}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" className="btn-ink" disabled={!!dateError}>
-          <StampIcon aria-hidden="true" />
-          Stamp it paid
+        <Button type="submit" className="max-sm:h-11 max-sm:px-5" disabled={!!dateError}>
+          <Check aria-hidden="true" />
+          Mark as paid
         </Button>
-        <Button type="button" variant="ghost" onClick={onCancel}>
+        <Button type="button" variant="ghost" className="max-sm:h-11" onClick={onCancel}>
           Cancel
         </Button>
       </div>
@@ -303,37 +315,43 @@ function KnockOn({ moment, onMoved }: { moment: PaidMoment; onMoved: (amount: nu
   }
 
   return (
-    <section aria-labelledby="knock-on-title" className="paper px-5 py-6 sm:px-6" data-edge="bottom">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 id="knock-on-title" className="font-mono text-[11px] tracking-[0.18em] text-muted-foreground uppercase">
-          What moved
+    <section
+      aria-labelledby="knock-on-title"
+      className="animate-in fade-in-0 slide-in-from-bottom-2 rounded-md border border-border bg-card px-5 pt-5 pb-4 duration-200 ease-out motion-reduce:animate-none sm:px-6"
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h3 id="knock-on-title" className="text-[17px] font-medium tracking-[-0.01em]">
+          Paid. Here is what moved.
         </h3>
-        <p className="text-[13px] text-muted-foreground">Payment recorded</p>
+        <p className="t-label text-success">{money(moment.amount)} in</p>
       </div>
       <ChangeList
-        className="mt-2"
+        className="mt-3 border-t border-border"
         changes={[
           { label: `Income · ${after.periodLabel.toLowerCase()}`, before: before.income, after: after.income, href: '/demo', hrefLabel: 'open the overview' },
           { label: 'Tax estimate, this year', before: before.estimatedTax, after: after.estimatedTax, goodWhen: 'neutral', href: '/demo/tax', hrefLabel: 'open tax' },
           { label: 'Health score', before: before.health, after: after.health, kind: 'number', href: '/demo/insights', hrefLabel: 'open insights' },
         ]}
       />
-      <div className="mt-4 flex flex-col gap-3 border-t border-dashed border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
         {moment.movedToReserve ? (
-          <p className="flex items-center gap-2 text-[13px]">
+          <p className="animate-in fade-in-0 flex min-h-9 items-center gap-2 text-[13.5px] duration-200" role="status">
             <Check aria-hidden="true" className="size-4 text-success" />
             {money(moment.movedToReserve, { whole: true })} is now in the tax reserve.
           </p>
         ) : toReserve > 0 ? (
           <>
-            <p className="text-[13px] text-pretty">Put part of this payment aside for the tax it adds.</p>
-            <Button size="sm" onClick={move} disabled={!canMove} className="shrink-0">
+            <p className="text-[13.5px] text-pretty">Put part of this payment aside for the tax it adds.</p>
+            <Button size="sm" variant="outline" onClick={move} disabled={!canMove} className="shrink-0 max-sm:h-11">
               Move {money(toReserve, { whole: true })} to tax reserve
             </Button>
           </>
         ) : (
-          <p className="text-[13px] text-muted-foreground">
-            No extra set-aside needed for this one. <Link href="/demo/tax#set-aside" className="underline underline-offset-4">See why</Link>
+          <p className="text-[13.5px] text-muted-foreground">
+            No extra set-aside needed for this one.{' '}
+            <Link href="/demo/tax#set-aside" className="text-foreground underline decoration-foreground/25 underline-offset-4 hover:text-brand hover:decoration-brand">
+              See why
+            </Link>
           </p>
         )}
       </div>
@@ -352,22 +370,12 @@ function Timeline({ invoice }: { invoice: Invoice }) {
   ]
   return (
     <section aria-label="Invoice timeline">
-      <h3 className="mb-3 font-mono text-[11px] tracking-[0.18em] text-muted-foreground uppercase">Timeline</h3>
-      <ol className="grid grid-cols-4">
-        {steps.map((s, i) => (
-          <li key={s.label} className="relative pr-2">
-            <div className="flex items-center">
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'z-10 size-3 shrink-0 rounded-full border-2',
-                  s.late ? 'border-destructive bg-destructive' : s.done ? 'border-foreground bg-foreground' : 'border-border bg-card',
-                )}
-              />
-              {i < steps.length - 1 && <span aria-hidden="true" className={cn('h-px flex-1', steps[i + 1].done ? 'bg-foreground' : 'border-t border-dashed border-border')} />}
-            </div>
-            <p className={cn('mt-2 text-[13px] font-medium', s.late && 'text-destructive')}>{s.label}</p>
-            <p className="font-mono text-[12px] text-muted-foreground tabular-nums">
+      <h3 className="t-label mb-3 text-muted-foreground">Timeline</h3>
+      <ol className="grid grid-cols-4 gap-x-2 sm:gap-x-3">
+        {steps.map((s) => (
+          <li key={s.label} className={cn('border-t-2 pt-2.5 transition-colors duration-200', s.late ? 'border-destructive' : s.done ? 'border-foreground' : 'border-border')}>
+            <p className={cn('text-[13px] font-medium', s.late ? 'text-destructive' : !s.done && 'text-muted-foreground')}>{s.label}</p>
+            <p className="text-[12.5px] text-muted-foreground tabular-nums">
               {s.date ? formatDate(s.date, { year: false }) : '—'}
               <span className="sr-only">{s.done ? ' (done)' : ' (not yet)'}</span>
             </p>

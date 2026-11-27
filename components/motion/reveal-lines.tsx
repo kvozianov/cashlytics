@@ -10,7 +10,7 @@ type RevealLinesProps = {
   lineClassName?: string
   /** ms before the first line moves */
   delay?: number
-  /** ms between lines */
+  /** ms between lines (60 by default) */
   stagger?: number
 }
 
@@ -25,7 +25,7 @@ export function RevealLines({
   className,
   lineClassName,
   delay = 0,
-  stagger = 110,
+  stagger = 60,
 }: RevealLinesProps) {
   return (
     <Tag

@@ -7,54 +7,79 @@ import { useReceivables } from '@/lib/demo/hooks'
 import { useDemo } from '@/lib/demo/store'
 import { cn } from '@/lib/utils'
 
-import { DEMO_NAV, isActive } from './nav'
+import { DEMO_NAV, isActive, type NavItem } from './nav'
 import { QueryLink } from './navigate'
 
-/** The list of demo sections, with small counters for things that need attention. */
+const PILLARS: NavItem['pillar'][] = ['Manage', 'Plan', 'Learn']
+
+/** The demo sections under the three pillars, with small counters for things that need attention. */
 export function SidebarNav({ collapsed = false, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
   const pathname = usePathname()
   const { state } = useDemo()
   const receivables = useReceivables()
   const reviewCount = state.transactions.filter(needsReview).length
-  // Quiet hooks into the review queue and overdue invoices: a plain number, a small dot when something is late.
+  // Quiet hooks into the review queue and overdue invoices: a plain number, red when something is late.
   const counters: Record<string, { value: number; label: string; urgent?: boolean } | undefined> = {
     '/demo/transactions': reviewCount ? { value: reviewCount, label: `${reviewCount} to review` } : undefined,
     '/demo/invoices': receivables.overdueCount ? { value: receivables.overdueCount, label: `${receivables.overdueCount} overdue`, urgent: true } : undefined,
   }
 
   return (
-    <nav aria-label="Demo sections">
-      <ul className="space-y-0.5">
-        {DEMO_NAV.map((item) => {
-          const active = isActive(pathname, item.href)
-          const counter = counters[item.href]
-          return (
-            <li key={item.href}>
-              <QueryLink
-                href={item.href}
-                onClick={onNavigate}
-                aria-current={active ? 'page' : undefined}
-                title={collapsed ? item.label : undefined}
-                className={cn(
-                  'flex h-9 items-center gap-3 rounded-md px-3 text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
-                  active ? 'bg-accent font-medium text-accent-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                  collapsed && 'justify-center px-0',
-                )}
-              >
-                <item.icon aria-hidden="true" className="size-4 shrink-0" />
-                <span className={cn('flex-1 truncate', collapsed && 'sr-only')}>{item.label}</span>
-                {counter && (
-                  <span className={cn('flex items-center gap-1.5 font-mono text-[11px] leading-5 tabular-nums', !active && 'text-muted-foreground', collapsed && 'sr-only')}>
-                    {counter.urgent && <span aria-hidden="true" className="size-1.5 rounded-full bg-destructive" />}
-                    {counter.value}
-                    <span className="sr-only"> {counter.label}</span>
-                  </span>
-                )}
-              </QueryLink>
-            </li>
-          )
-        })}
-      </ul>
+    <nav aria-label="Demo sections" className="space-y-6">
+      {PILLARS.map((pillar) => {
+        const items = DEMO_NAV.filter((n) => n.pillar === pillar)
+        const headingId = `demo-nav-${pillar.toLowerCase()}`
+        return (
+          <div key={pillar}>
+            <p id={headingId} className={cn('t-label px-3 pb-2 text-muted-foreground', collapsed && 'sr-only')}>
+              {pillar}
+            </p>
+            <ul aria-labelledby={headingId}>
+              {items.map((item) => {
+                const active = isActive(pathname, item.href)
+                const counter = counters[item.href]
+                return (
+                  <li key={item.href}>
+                    <QueryLink
+                      href={item.href}
+                      onClick={onNavigate}
+                      aria-current={active ? 'page' : undefined}
+                      title={collapsed ? item.label : undefined}
+                      className={cn(
+                        'group relative flex h-11 items-center gap-3 rounded-md px-3 text-[15px] transition-colors duration-150 lg:h-9 lg:text-sm',
+                        active ? 'font-medium text-foreground' : 'text-muted-foreground hover:text-foreground',
+                        collapsed && 'justify-center px-0',
+                      )}
+                    >
+                      {collapsed ? (
+                        <>
+                          <item.icon aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.75} />
+                          {active && <span aria-hidden="true" className="absolute bottom-1 left-1/2 h-[2px] w-3 -translate-x-1/2 bg-brand" />}
+                        </>
+                      ) : (
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            'h-[2px] w-3 shrink-0 origin-left transition-[transform,background-color] duration-200 ease-out motion-reduce:transition-none',
+                            active ? 'scale-x-100 bg-brand' : 'scale-x-0 bg-foreground group-hover:scale-x-50',
+                          )}
+                        />
+                      )}
+                      <span className={cn('flex-1 truncate', collapsed && 'sr-only')}>{item.label}</span>
+                      {counter && (
+                        <span className={cn('t-label', counter.urgent ? 'text-destructive' : 'text-muted-foreground', collapsed && 'sr-only')}>
+                          {counter.value}
+                          <span className="sr-only"> {counter.label}</span>
+                        </span>
+                      )}
+                    </QueryLink>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        )
+      })}
     </nav>
   )
 }

@@ -17,14 +17,12 @@ export interface EmptyStateProps {
   className?: string
 }
 
-/** Designed empty state: icon, one sentence, one action. */
+/** Empty state between two hairlines: a small icon, what is missing, one sentence, one action. */
 export function EmptyState({ icon: Icon = Inbox, title, description, action, className }: EmptyStateProps) {
   return (
-    <div className={cn('flex flex-col items-center justify-center gap-3 rounded-md border border-dashed border-border px-6 py-12 text-center', className)}>
-      <span className="flex size-10 items-center justify-center rounded-md border border-border bg-card">
-        <Icon aria-hidden="true" className="size-5 text-muted-foreground" />
-      </span>
-      <div className="max-w-sm space-y-1">
+    <div className={cn('flex flex-col items-start gap-4 border-y border-border py-10', className)}>
+      <Icon aria-hidden="true" className="size-5 text-muted-foreground" strokeWidth={1.5} />
+      <div className="max-w-md space-y-1">
         <p className="font-medium">{title}</p>
         {description && <p className="text-sm text-pretty text-muted-foreground">{description}</p>}
       </div>

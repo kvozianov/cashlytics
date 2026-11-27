@@ -6,7 +6,8 @@ import { useId, useMemo, useState } from 'react'
 import { ChangeList, type Change } from '@/components/demo/invoices/knock-on'
 import { Slider } from '@/components/ui/slider'
 import { ShowDetails } from '@/components/demo/tax/quiet'
-import { Ring } from '@/components/demo/tax/ring'
+import { SectionHeader } from '@/components/demo/ui'
+import { Label } from '@/components/system'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { accountBalances } from '@/lib/demo/analytics'
@@ -27,33 +28,36 @@ export function Goals() {
   const savings = state.accounts.find((a) => a.purpose === 'savings')
 
   return (
-    <section id="goals" aria-labelledby="goals-title" className="scroll-mt-40 sm:scroll-mt-20 space-y-5 data-[flash]:outline-2 data-[flash]:outline-offset-4 data-[flash]:outline-lime">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 id="goals-title" className="font-display text-xl font-semibold tracking-tight">
-            Savings goals
-          </h2>
-          <p className="text-[15px] text-muted-foreground">When you will get there at your monthly amount.</p>
-        </div>
-        <Button variant="outline" onClick={() => setDialog({ kind: 'new' })}>
-          <Plus aria-hidden="true" />
-          New goal
-        </Button>
-      </div>
+    <section
+      id="goals"
+      aria-labelledby="goals-title"
+      className="scroll-mt-40 rounded-md outline-offset-8 transition-[outline-color] duration-300 data-[flash]:outline-2 data-[flash]:outline-brand sm:scroll-mt-20"
+    >
+      <SectionHeader
+        id="goals-title"
+        title="Savings goals"
+        actions={
+          <Button variant="outline" size="sm" className="max-sm:h-11 max-sm:px-4" onClick={() => setDialog({ kind: 'new' })}>
+            <Plus aria-hidden="true" />
+            New goal
+          </Button>
+        }
+      />
+      <p className="mt-3 text-[15px] text-muted-foreground">When you will get there at your monthly amount.</p>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
         {suggestBuffer && (
-          <div className="flex flex-col justify-between gap-4 rounded-md border-2 border-dashed border-border p-4 sm:p-5">
+          <div className="flex flex-col justify-between gap-5 rounded-md border border-dashed border-foreground/25 p-5 sm:p-6">
             <div className="space-y-2">
-              <p className="font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">Suggested</p>
-              <p className="font-medium">{persona.kind === 'business' ? 'Cash reserve' : 'Emergency buffer'}</p>
+              <Label>Suggested</Label>
+              <p className="text-[17px] font-medium tracking-[-0.01em]">{persona.kind === 'business' ? 'Cash reserve' : 'Emergency buffer'}</p>
               <p className="text-[13px] text-pretty text-muted-foreground">
                 You spend about {money(avgSpend, { whole: true })} a month. {bufferMonths} months of that, {money(Math.ceil((avgSpend * bufferMonths) / 100) * 100, { whole: true })}, would absorb a
                 lost {persona.kind === 'business' ? 'month of sales' : 'job or a big repair'} without debt.
               </p>
             </div>
             <Button
-              className="self-start"
+              className="self-start max-sm:h-11 max-sm:px-5"
               onClick={() =>
                 setDialog({
                   kind: 'new',
@@ -74,7 +78,7 @@ export function Goals() {
           <GoalCard key={g.id} goal={g} onEdit={() => setDialog({ kind: 'edit', goal: g })} />
         ))}
         {state.goals.length === 0 && !suggestBuffer && (
-          <p className="rounded-md border border-dashed border-border p-6 text-sm text-muted-foreground">No goals yet. Add one to see when you will reach it.</p>
+          <p className="border-y border-border py-6 text-sm text-muted-foreground">No goals yet. Add one to see when you will reach it.</p>
         )}
       </div>
 
@@ -97,7 +101,7 @@ function GoalCard({ goal, onEdit }: { goal: Goal; onEdit: () => void }) {
   const account = goal.accountId ? state.accounts.find((a) => a.id === goal.accountId) : undefined
   const late = plan.slipMonths !== null && plan.slipMonths > 0
   const sooner = plan.months !== null && whatIf.months !== null ? plan.months - whatIf.months : null
-  const tone = done ? 'success' : late || (plan.needed && monthly === 0) ? 'warning' : 'ink'
+  const tone = done ? 'bg-success' : late || (plan.needed && monthly === 0) ? 'bg-warning' : 'bg-foreground'
 
   function contribute(amount: number) {
     const everyday = state.accounts.find((a) => a.purpose === 'everyday') ?? state.accounts[0]
@@ -124,19 +128,25 @@ function GoalCard({ goal, onEdit }: { goal: Goal; onEdit: () => void }) {
 
   return (
     <article className="flex flex-col gap-5 rounded-md border border-border bg-card p-5 sm:p-6" aria-labelledby={`goal-${goal.id}`}>
-      <div className="flex items-start gap-5">
-        <Ring value={progress} size={72} stroke={6} tone={tone} label={`${pct(Math.min(progress, 1))} saved`} />
-        <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex items-start justify-between gap-2">
-            <h3 id={`goal-${goal.id}`} className="text-[17px] font-medium text-balance">
-              {goal.name}
-            </h3>
-            <Button size="icon-sm" variant="ghost" aria-label={`Edit ${goal.name}`} onClick={onEdit}>
-              <PencilLine aria-hidden="true" />
-            </Button>
+      <div className="space-y-4">
+        <div className="flex items-start justify-between gap-2">
+          <h3 id={`goal-${goal.id}`} className="text-[17px] leading-snug font-medium tracking-[-0.01em] text-balance">
+            {goal.name}
+          </h3>
+          <Button size="icon-sm" variant="ghost" className="-mt-1 -mr-2 text-muted-foreground max-sm:size-11" aria-label={`Edit ${goal.name}`} onClick={onEdit}>
+            <PencilLine aria-hidden="true" />
+          </Button>
+        </div>
+        <p className="flex flex-wrap items-baseline gap-x-2">
+          <span className="t-figure text-[2rem]">{money(goal.saved, { whole: true })}</span>
+          <span className="text-[14px] text-muted-foreground tabular-nums">of {money(goal.target, { whole: true })}</span>
+        </p>
+        <div className="space-y-1.5">
+          <div className="relative h-[3px] bg-border" role="img" aria-label={`${pct(Math.min(progress, 1))} saved`}>
+            <div className={cn('absolute inset-y-0 left-0 transition-[width] duration-500 ease-out motion-reduce:transition-none', tone)} style={{ width: `${Math.min(1, Math.max(0, progress)) * 100}%` }} />
           </div>
-          <p className="font-mono text-xl tabular-nums">
-            {money(goal.saved, { whole: true })} <span className="text-[14px] text-muted-foreground">of {money(goal.target, { whole: true })}</span>
+          <p className="t-label text-muted-foreground" aria-hidden="true">
+            {pct(Math.min(progress, 1))} saved
           </p>
         </div>
       </div>
@@ -144,19 +154,19 @@ function GoalCard({ goal, onEdit }: { goal: Goal; onEdit: () => void }) {
       <p className={cn('text-[15px] text-pretty', late && 'text-warning')}>{sentence}</p>
 
       {moved && (
-        <div className="space-y-1">
-          <p className="flex items-center gap-1.5 text-[13px] font-medium">
+        <div className="animate-in fade-in-0 space-y-1 duration-200 ease-out motion-reduce:animate-none">
+          <p className="flex items-center gap-1.5 text-[13.5px] font-medium">
             <Check aria-hidden="true" className="size-4 text-success" />
             Moved
           </p>
-          <ChangeList changes={moved} />
+          <ChangeList changes={moved} className="border-t border-border" />
         </div>
       )}
 
       <div className="mt-auto flex flex-wrap items-center gap-2">
         {!done && <ContributeButton goal={goal} suggested={monthly || plan.needed || 100} onContribute={contribute} />}
         {!done && monthly === 0 && planned > 0 && (
-          <Button size="sm" variant="outline" onClick={() => actions.updateGoal(goal.id, { monthlyContribution: planned })}>
+          <Button size="sm" variant="outline" className="max-sm:h-11" onClick={() => actions.updateGoal(goal.id, { monthlyContribution: planned })}>
             Plan {money(planned, { whole: true })} a month
           </Button>
         )}
@@ -165,26 +175,24 @@ function GoalCard({ goal, onEdit }: { goal: Goal; onEdit: () => void }) {
       {!done && (
         <ShowDetails label="What if I add more?" openLabel="Hide">
           <div className="space-y-3">
-            <dl className="space-y-1 text-[13px]">
-              <div className="flex items-baseline gap-2">
+            <dl className="divide-y divide-border border-y border-border text-[13.5px]">
+              <div className="flex items-baseline justify-between gap-3 py-2">
                 <dt className="text-muted-foreground">{account ? `Held in ${account.name}` : 'Not linked to an account'}</dt>
-                <span aria-hidden="true" className="ldr-leader" />
-                <dd>{goal.targetDate ? `target ${formatDate(goal.targetDate)}` : 'no target date'}</dd>
+                <dd className="tabular-nums">{goal.targetDate ? `target ${formatDate(goal.targetDate)}` : 'no target date'}</dd>
               </div>
               {plan.needed !== null && (
-                <div className="flex items-baseline gap-2">
+                <div className="flex items-baseline justify-between gap-3 py-2">
                   <dt className="text-muted-foreground">Needed per month for the target date</dt>
-                  <span aria-hidden="true" className="ldr-leader" />
-                  <dd className="font-mono tabular-nums">{money(plan.needed, { whole: true })}</dd>
+                  <dd className="tabular-nums">{money(plan.needed, { whole: true })}</dd>
                 </div>
               )}
-              {derived && <p className="text-[12px] text-muted-foreground">The monthly amount is your pace over the last 3 months.</p>}
             </dl>
-            <div className="flex items-baseline justify-between gap-3 text-[13px]">
+            {derived && <p className="text-[12.5px] text-muted-foreground">The monthly amount is your pace over the last 3 months.</p>}
+            <div className="flex items-baseline justify-between gap-3 pt-2 text-[13.5px]">
               <p>
-                Add <span className="font-mono font-medium tabular-nums">{money(extra, { whole: true })}</span> a month
+                Add <span className="font-medium tabular-nums">{money(extra, { whole: true })}</span> a month
               </p>
-              <p className="font-mono text-[12.5px] tabular-nums">{whatIf.projectedDate ? formatDate(whatIf.projectedDate) : '—'}</p>
+              <p className="tabular-nums">{whatIf.projectedDate ? formatDate(whatIf.projectedDate) : '—'}</p>
             </div>
             <Slider
               aria-label={`Extra per month for ${goal.name}`}
@@ -195,7 +203,7 @@ function GoalCard({ goal, onEdit }: { goal: Goal; onEdit: () => void }) {
               value={[extra]}
               onValueChange={([v]) => setExtra(v)}
             />
-            <p className="text-[12px] text-muted-foreground" aria-live="polite">
+            <p className="text-[12.5px] text-muted-foreground" aria-live="polite">
               {extra === 0
                 ? 'Drag to see how much sooner.'
                 : sooner !== null && sooner > 0
@@ -204,7 +212,7 @@ function GoalCard({ goal, onEdit }: { goal: Goal; onEdit: () => void }) {
                     ? `Reached in ${whatIf.months} months.`
                     : 'About the same month.'}
               {extra > 0 && (
-                <button type="button" className="ml-2 underline underline-offset-4" onClick={() => actions.updateGoal(goal.id, { monthlyContribution: monthly + extra })}>
+                <button type="button" className="ml-2 text-foreground underline decoration-foreground/25 underline-offset-4 hover:text-brand hover:decoration-brand" onClick={() => actions.updateGoal(goal.id, { monthlyContribution: monthly + extra })}>
                   Make it {money(monthly + extra, { whole: true })} a month
                 </button>
               )}
@@ -237,7 +245,7 @@ function ContributeButton({ goal, suggested, onContribute }: { goal: Goal; sugge
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button size="sm">
+        <Button size="sm" className="max-sm:h-11 max-sm:px-4">
           <PiggyBank aria-hidden="true" />
           Contribute
         </Button>
@@ -256,7 +264,7 @@ function ContributeButton({ goal, suggested, onContribute }: { goal: Goal; sugge
               Add to {goal.name}
             </label>
             <div className="flex items-center gap-1.5">
-              <span className="font-mono text-sm text-muted-foreground">$</span>
+              <span className="text-sm text-muted-foreground">$</span>
               <input
                 id={`${uid}-amt`}
                 inputMode="decimal"
@@ -265,7 +273,7 @@ function ContributeButton({ goal, suggested, onContribute }: { goal: Goal; sugge
                 onChange={(e) => setText(e.target.value)}
                 aria-invalid={!!error}
                 aria-describedby={`${uid}-hint`}
-                className="h-8 w-full rounded-md border border-input bg-transparent px-2 text-right font-mono text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50 aria-invalid:border-destructive"
+                className="h-9 w-full rounded-md border border-input bg-card px-2.5 text-right text-sm tabular-nums transition-[border-color] duration-150 hover:border-foreground/40 focus-visible:border-foreground/40 aria-invalid:border-destructive"
               />
             </div>
             <p id={`${uid}-hint`} className={cn('text-[12px]', error ? 'text-destructive' : 'text-muted-foreground')}>
@@ -274,7 +282,7 @@ function ContributeButton({ goal, suggested, onContribute }: { goal: Goal; sugge
           </div>
           <div className="flex flex-wrap gap-1.5">
             {chips.map((c) => (
-              <Button key={c} type="button" size="sm" variant="outline" className="font-mono" onClick={() => setText(String(c))}>
+              <Button key={c} type="button" size="sm" variant="outline" className="tabular-nums" onClick={() => setText(String(c))}>
                 {money(c, { whole: true })}
               </Button>
             ))}

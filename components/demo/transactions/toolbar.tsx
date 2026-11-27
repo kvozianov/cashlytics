@@ -1,7 +1,7 @@
 'use client'
 
 import { ListFilter, Search, Tags, X } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -25,7 +25,12 @@ const SORT_LABEL: Record<SortKey, string> = {
   smallest: 'Smallest amount',
 }
 
-const ON = '[&>[data-state=on]]:bg-primary! [&>[data-state=on]]:text-primary-foreground!'
+// Toolbar controls: 44px on phones, 36px from sm.
+const CONTROL = 'h-11 sm:h-9'
+
+function Badge({ n }: { n: number }) {
+  return <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-foreground px-1.5 font-mono text-[10.5px] text-background tabular-nums [font-stretch:88%]">{n}</span>
+}
 
 interface ToolbarProps {
   filters: LedgerFilters
@@ -37,17 +42,19 @@ interface ToolbarProps {
   count: number
   showBankText: boolean
   setShowBankText: (v: boolean) => void
+  /** Pushed to the right end of the toolbar row. */
+  trailing?: ReactNode
 }
 
 function Chip({ label, onRemove }: { label: string; onRemove: () => void }) {
   return (
-    <span className="inline-flex h-7 items-center gap-1 rounded-sm border border-border bg-card pr-0.5 pl-2 text-xs">
+    <span className="inline-flex h-8 items-center gap-0.5 rounded-full border border-foreground/20 pr-1 pl-3 text-[13px]">
       {label}
       <button
         type="button"
         onClick={onRemove}
         aria-label={`Remove filter: ${label}`}
-        className="inline-flex size-6 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+        className="relative inline-flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors duration-150 after:absolute after:-inset-2 hover:bg-muted hover:text-foreground"
       >
         <X aria-hidden="true" className="size-3" />
       </button>
@@ -56,7 +63,7 @@ function Chip({ label, onRemove }: { label: string; onRemove: () => void }) {
 }
 
 /** Search, period and category up front; everything else behind one Filters button. */
-export function Toolbar({ filters, setFilters, resetFilters, period, months, accounts, count, showBankText, setShowBankText }: ToolbarProps) {
+export function Toolbar({ filters, setFilters, resetFilters, period, months, accounts, count, showBankText, setShowBankText, trailing }: ToolbarProps) {
   const searchRef = useRef<HTMLInputElement>(null)
   const periodLabel = PERIODS.find((p) => p.id === period)?.label ?? 'Period'
   const extra =
@@ -102,7 +109,7 @@ export function Toolbar({ filters, setFilters, resetFilters, period, months, acc
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="relative min-w-0 basis-full sm:basis-auto sm:flex-[1_1_16rem]">
+        <div className="relative min-w-0 basis-full sm:basis-auto sm:flex-[1_1_16rem] lg:max-w-md">
           <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             ref={searchRef}
@@ -111,12 +118,12 @@ export function Toolbar({ filters, setFilters, resetFilters, period, months, acc
             onChange={(e) => setFilters({ q: e.target.value })}
             placeholder="Search"
             aria-label="Search transactions by merchant, bank text or amount"
-            className="h-9 bg-card pl-9"
+            className={`${CONTROL} pl-9`}
           />
         </div>
 
         <Select value={filters.range} onValueChange={(v) => setFilters({ range: v })}>
-          <SelectTrigger className="h-9 min-w-0 flex-1 sm:flex-none bg-card sm:w-44" aria-label="Period">
+          <SelectTrigger className="min-w-0 flex-[1.4] data-[size=default]:h-11 sm:w-44 sm:flex-none sm:data-[size=default]:h-9" aria-label="Period">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -137,42 +144,42 @@ export function Toolbar({ filters, setFilters, resetFilters, period, months, acc
         <CategoryPicker
           values={filters.categories}
           onSelect={toggleCategory}
-          className="h-9 min-w-0 flex-1 sm:flex-none bg-card sm:w-auto"
+          className={`${CONTROL} min-w-0 flex-1 sm:w-auto sm:flex-none`}
           includeUncategorised
           aria-label="Filter by category"
         >
           <span className="flex min-w-0 items-center gap-2">
-            <Tags aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+            <Tags aria-hidden="true" className="size-4 shrink-0 text-muted-foreground max-sm:hidden" />
             <span className="truncate">Category</span>
-            {filters.categories.length > 0 && <span className="rounded-sm bg-primary px-1.5 font-mono text-[11px] text-primary-foreground">{filters.categories.length}</span>}
+            {filters.categories.length > 0 && <Badge n={filters.categories.length} />}
           </span>
         </CategoryPicker>
 
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="outline" aria-label="Filters" className="h-9 shrink-0 gap-2 bg-card">
+            <Button variant="outline" aria-label="Filters" className={`${CONTROL} shrink-0 gap-2 max-sm:w-11 max-sm:px-0`}>
               <ListFilter aria-hidden="true" className="size-4 text-muted-foreground" />
               <span className="hidden sm:inline">Filters</span>
-              {extra > 0 && <span className="rounded-sm bg-primary px-1.5 font-mono text-[11px] text-primary-foreground">{extra}</span>}
+              {extra > 0 && <Badge n={extra} />}
             </Button>
           </PopoverTrigger>
           <PopoverContent align="end" className="w-[min(20rem,calc(100vw-2rem))] space-y-4">
             <div className="space-y-1.5">
-              <p className="text-xs font-medium text-muted-foreground">Direction</p>
-              <ToggleGroup type="single" variant="outline" value={filters.type} onValueChange={(v) => v && setFilters({ type: v as FlowType })} className={`w-full ${ON}`}>
+              <p className="t-label text-muted-foreground">Direction</p>
+              <ToggleGroup type="single" variant="outline" value={filters.type} onValueChange={(v) => v && setFilters({ type: v as FlowType })} className="w-full">
                 <ToggleGroupItem value="all" className="flex-1">All</ToggleGroupItem>
                 <ToggleGroupItem value="in" className="flex-1">Money in</ToggleGroupItem>
                 <ToggleGroupItem value="out" className="flex-1">Money out</ToggleGroupItem>
               </ToggleGroup>
             </div>
             <div className="space-y-1.5">
-              <p className="text-xs font-medium text-muted-foreground">Category group</p>
+              <p className="t-label text-muted-foreground">Category group</p>
               <ToggleGroup
                 type="single"
                 variant="outline"
                 value={filters.group ?? 'any'}
                 onValueChange={(v) => v && setFilters({ group: v === 'any' ? null : (v as 'business' | 'personal') })}
-                className={`w-full ${ON}`}
+                className="w-full"
               >
                 <ToggleGroupItem value="any" className="flex-1">Any</ToggleGroupItem>
                 <ToggleGroupItem value="business" className="flex-1">Business</ToggleGroupItem>
@@ -181,7 +188,7 @@ export function Toolbar({ filters, setFilters, resetFilters, period, months, acc
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1.5">
-                <Label htmlFor="filter-account" className="text-xs font-medium text-muted-foreground">
+                <Label htmlFor="filter-account" className="t-label text-[11px] font-[450] text-muted-foreground">
                   Account
                 </Label>
                 <Select value={filters.account ?? 'any'} onValueChange={(v) => setFilters({ account: v === 'any' ? null : v })}>
@@ -199,7 +206,7 @@ export function Toolbar({ filters, setFilters, resetFilters, period, months, acc
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="filter-sort" className="text-xs font-medium text-muted-foreground">
+                <Label htmlFor="filter-sort" className="t-label text-[11px] font-[450] text-muted-foreground">
                   Sort
                 </Label>
                 <Select value={filters.sort} onValueChange={(v) => setFilters({ sort: v as SortKey })}>
@@ -217,7 +224,7 @@ export function Toolbar({ filters, setFilters, resetFilters, period, months, acc
               </div>
             </div>
             <fieldset className="space-y-1.5">
-              <legend className="text-xs font-medium text-muted-foreground">Amount, either direction</legend>
+              <legend className="t-label mb-1.5 text-muted-foreground">Amount, either direction</legend>
               <div className="flex items-center gap-2">
                 <Input
                   inputMode="decimal"
@@ -225,7 +232,7 @@ export function Toolbar({ filters, setFilters, resetFilters, period, months, acc
                   placeholder="Min $"
                   value={filters.min ?? ''}
                   onChange={(e) => setFilters({ min: e.target.value === '' || Number.isNaN(Number(e.target.value)) ? null : Math.abs(Number(e.target.value)) })}
-                  className="font-mono"
+                  className="tabular-nums"
                 />
                 <span aria-hidden="true" className="text-muted-foreground">
                   –
@@ -236,7 +243,7 @@ export function Toolbar({ filters, setFilters, resetFilters, period, months, acc
                   placeholder="Max $"
                   value={filters.max ?? ''}
                   onChange={(e) => setFilters({ max: e.target.value === '' || Number.isNaN(Number(e.target.value)) ? null : Math.abs(Number(e.target.value)) })}
-                  className="font-mono"
+                  className="tabular-nums"
                 />
               </div>
             </fieldset>
@@ -257,17 +264,18 @@ export function Toolbar({ filters, setFilters, resetFilters, period, months, acc
             </div>
           </PopoverContent>
         </Popover>
+        {trailing && <div className="flex basis-full justify-end sm:ml-auto sm:basis-auto">{trailing}</div>}
       </div>
 
       {(chips.length > 0 || searching) && (
         <div className="flex flex-wrap items-center gap-1.5" aria-live="polite">
-          <span className="mr-1 text-sm text-muted-foreground">
+          <span className="mr-2 text-sm text-muted-foreground tabular-nums">
             {count.toLocaleString('en-US')} {count === 1 ? 'match' : 'matches'}
           </span>
           {chips.map((c) => (
             <Chip key={c.key} label={c.label} onRemove={c.remove} />
           ))}
-          <Button variant="link" size="sm" className="h-7 px-1.5 text-xs" onClick={resetFilters}>
+          <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={resetFilters}>
             Clear all
           </Button>
         </div>

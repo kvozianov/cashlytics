@@ -94,7 +94,7 @@ function GoalForm({ mode, onClose }: { mode: GoalDialogMode; onClose: () => void
       }}
       className="grid gap-3"
     >
-      <DialogHeader>
+      <DialogHeader className="text-left">
         <DialogTitle>{mode.kind === 'edit' ? 'Edit goal' : 'New goal'}</DialogTitle>
         <DialogDescription>Saved only in this browser, like everything in the demo.</DialogDescription>
       </DialogHeader>
@@ -108,7 +108,7 @@ function GoalForm({ mode, onClose }: { mode: GoalDialogMode; onClose: () => void
         {field(
           'target',
           'Target, $',
-          <Input id={`${uid}-target`} inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} aria-invalid={!!show('target')} aria-describedby={`${uid}-target-msg`} className="font-mono" />,
+          <Input id={`${uid}-target`} inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} aria-invalid={!!show('target')} aria-describedby={`${uid}-target-msg`} className="tabular-nums" />,
           show('target'),
         )}
         {field(
@@ -122,7 +122,7 @@ function GoalForm({ mode, onClose }: { mode: GoalDialogMode; onClose: () => void
             disabled={mode.kind === 'edit' && linked}
             aria-invalid={!!show('saved')}
             aria-describedby={`${uid}-saved-msg`}
-            className="font-mono"
+            className="tabular-nums"
           />,
           show('saved'),
           mode.kind === 'edit' && linked ? 'Changes when you contribute.' : undefined,
@@ -130,13 +130,13 @@ function GoalForm({ mode, onClose }: { mode: GoalDialogMode; onClose: () => void
         {field(
           'date',
           'Target date (optional)',
-          <Input id={`${uid}-date`} type="date" value={date} min={today} onChange={(e) => setDate(e.target.value)} aria-invalid={!!show('date')} aria-describedby={`${uid}-date-msg`} className="font-mono" />,
+          <Input id={`${uid}-date`} type="date" value={date} min={today} onChange={(e) => setDate(e.target.value)} aria-invalid={!!show('date')} aria-describedby={`${uid}-date-msg`} className="tabular-nums" />,
           show('date'),
         )}
         {field(
           'monthly',
           'Monthly amount, $ (optional)',
-          <Input id={`${uid}-monthly`} inputMode="decimal" value={monthly} onChange={(e) => setMonthly(e.target.value)} aria-invalid={!!show('monthly')} aria-describedby={`${uid}-monthly-msg`} className="font-mono" />,
+          <Input id={`${uid}-monthly`} inputMode="decimal" value={monthly} onChange={(e) => setMonthly(e.target.value)} aria-invalid={!!show('monthly')} aria-describedby={`${uid}-monthly-msg`} className="tabular-nums" />,
           show('monthly'),
         )}
       </div>
@@ -166,7 +166,7 @@ function GoalForm({ mode, onClose }: { mode: GoalDialogMode; onClose: () => void
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
-              <AlertDialogHeader>
+              <AlertDialogHeader className="text-left">
                 <AlertDialogTitle>Delete “{mode.goal.name}”?</AlertDialogTitle>
                 <AlertDialogDescription>The goal disappears from this demo. Money already moved stays in its account. Reset the demo to bring it back.</AlertDialogDescription>
               </AlertDialogHeader>

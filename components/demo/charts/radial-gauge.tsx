@@ -40,14 +40,14 @@ export function RadialGauge({ value, min = 0, max = 100, tone = 'auto', children
     >
       <svg viewBox="0 0 100 100" className="absolute inset-0 size-full" aria-hidden="true">
         <g transform="rotate(135 50 50)">
-          <circle cx="50" cy="50" r={R} fill="none" stroke="var(--muted)" strokeWidth={5} strokeDasharray={`${ARC} ${CIRC}`} strokeLinecap="butt" />
+          <circle cx="50" cy="50" r={R} fill="none" stroke="var(--border)" strokeWidth={3} strokeDasharray={`${ARC} ${CIRC}`} strokeLinecap="butt" />
           <circle
             cx="50"
             cy="50"
             r={R}
             fill="none"
             stroke={color}
-            strokeWidth={5}
+            strokeWidth={3}
             strokeDasharray={`${ARC * ratio} ${CIRC}`}
             strokeLinecap="butt"
             className="transition-[stroke-dasharray,stroke] duration-700 ease-out motion-reduce:transition-none"
@@ -71,13 +71,13 @@ export function RadialGauge({ value, min = 0, max = 100, tone = 'auto', children
             )
           })}
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">{children ?? <span className="font-mono text-3xl tabular-nums">{Math.round(value)}</span>}</div>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">{children ?? <span className="t-figure text-3xl">{Math.round(value)}</span>}</div>
       {ticks && (
         <>
-          <span aria-hidden="true" className="absolute bottom-[6%] left-[17%] font-mono text-[10px] text-muted-foreground">
+          <span aria-hidden="true" className="absolute bottom-[6%] left-[17%] t-label text-[10px] text-muted-foreground">
             {min}
           </span>
-          <span aria-hidden="true" className="absolute right-[15%] bottom-[6%] font-mono text-[10px] text-muted-foreground">
+          <span aria-hidden="true" className="absolute right-[15%] bottom-[6%] t-label text-[10px] text-muted-foreground">
             {max}
           </span>
         </>

@@ -1,27 +1,31 @@
+import { Tag, type TagTone } from '@/components/system'
 import type { InvoiceStatus } from '@/lib/demo/types'
 import { cn } from '@/lib/utils'
 
 import { STATUS_LABEL } from './format'
 
-const tone: Record<InvoiceStatus, string> = {
-  draft: 'text-muted-foreground border-dashed',
-  sent: 'text-foreground',
-  overdue: 'text-destructive border-double border-[3px] px-1',
-  paid: 'text-success',
+export const STATUS_TONE: Record<InvoiceStatus, TagTone> = {
+  draft: 'neutral',
+  sent: 'brand',
+  overdue: 'destructive',
+  paid: 'success',
 }
 
-/** A small rubber-stamp label for tables: mono caps in a ruled box, never colour alone. */
-export function StatusChip({ status, className }: { status: InvoiceStatus; className?: string }) {
+const FILL: Record<InvoiceStatus, string> = {
+  draft: 'border-foreground bg-foreground text-background',
+  sent: 'border-brand bg-brand text-brand-foreground',
+  overdue: 'border-destructive bg-destructive text-destructive-foreground',
+  paid: 'border-success bg-success text-success-foreground',
+}
+
+/**
+ * Invoice status as a mono outline pill with a tone; the word always carries the meaning.
+ * `filled` fills it with its tone, for the moment a status has just changed.
+ */
+export function StatusChip({ status, filled = false, size = 'md', className }: { status: InvoiceStatus; filled?: boolean; size?: 'sm' | 'md'; className?: string }) {
   return (
-    <span
-      className={cn(
-        'inline-flex items-center rounded-[2px] border border-current px-1.5 py-px font-mono text-[11px] leading-4 font-medium tracking-[0.12em] whitespace-nowrap uppercase',
-        status === 'overdue' && '-rotate-2',
-        tone[status],
-        className,
-      )}
-    >
+    <Tag tone={STATUS_TONE[status]} size={size} className={cn('transition-[background-color,color,border-color] duration-200 ease-out', filled && FILL[status], className)}>
       {STATUS_LABEL[status]}
-    </span>
+    </Tag>
   )
 }

@@ -17,14 +17,14 @@ export function ConfidenceMeter({
   const percent = Math.round(value * 100)
   return (
     <span
-      className={cn('inline-flex items-center gap-1.5 font-mono text-[11px] tabular-nums', low ? 'text-warning' : 'text-muted-foreground', className)}
+      className={cn('t-label inline-flex items-center gap-1.5', low ? 'text-warning' : 'text-muted-foreground', className)}
       title={`Confidence ${percent}%${low ? ', below the review threshold' : ''}`}
     >
       <span aria-hidden="true" className="flex h-3 items-end gap-[2px]">
         {STEPS.map((step, i) => (
           <span
             key={step}
-            className={cn('w-[3px] rounded-[1px]', value >= step ? 'bg-current' : 'bg-current/20')}
+            className={cn('w-[3px]', value >= step ? 'bg-current' : 'bg-current/20')}
             style={{ height: `${40 + i * 20}%` }}
           />
         ))}

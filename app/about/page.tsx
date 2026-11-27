@@ -1,13 +1,10 @@
 import type { Metadata } from "next"
 import type { CSSProperties } from "react"
-import Link from "next/link"
 import { Header } from "@/components/header"
 import { Footer, GITHUB_URL } from "@/components/footer"
-import { Eyebrow, MarginNote, Marker, Stamp } from "@/components/brand"
-import { RevealLines } from "@/components/motion/reveal-lines"
-import { SmoothScroll } from "@/components/motion/smooth-scroll"
-import { Tilt } from "@/components/motion/tilt"
-import { PageHero } from "@/components/sections/page-hero"
+import { HeroFigure } from "@/components/marketing/hero-figure"
+import { Figure, SmoothScroll } from "@/components/motion"
+import { ButtonLink, Col, Container, DashLink, Grid, PageHero, SectionHeading, Stat } from "@/components/system"
 import { RoadmapTimeline } from "./roadmap"
 
 export const metadata: Metadata = {
@@ -17,10 +14,13 @@ export const metadata: Metadata = {
 }
 
 const facts = [
-  { label: "Built", value: "April 2026" },
-  { label: "For", value: "TeenMBA final, De Montfort University Kazakhstan" },
+  { label: "Event", value: "Final of the TeenMBA programme, De Montfort University Kazakhstan" },
+  { label: "Date", value: "April 2026" },
   { label: "Team", value: "Two people" },
   { label: "Result", value: "1st place and a 35% tuition scholarship" },
+  { label: "Prototype", value: "Built by Kirill Vozianov, who also led the market and audience research" },
+  { label: "Strategy", value: "Strategy and financial model developed by the team together" },
+  { label: "Rebuilt", value: "Site and in-browser demo, November 2026" },
 ]
 
 const audience = [
@@ -39,7 +39,7 @@ const painPoints = [
   "Too many separate tools",
 ]
 
-const value = [
+const offers = [
   "Money management, tax calculation and education in one tool",
   "Finds the weak points in a user’s financial strategy",
   "Automates routine paperwork",
@@ -70,8 +70,39 @@ const notReal = [
   "Tax figures are illustrative, not advice for any country",
 ]
 
-const h2 = "font-display text-[clamp(2.25rem,4.4vw,4.25rem)] leading-[0.96] font-bold tracking-[-0.035em] text-balance"
-const tilts = [-2.2, 1.4, -0.8, 2]
+const engines = [
+  {
+    name: "Generator",
+    file: "generate.ts",
+    detail:
+      "Thirteen months of bank-style transactions, invoices, budgets and goals from a seeded generator. The same month always gives the same data, and it always ends today.",
+  },
+  {
+    name: "Categoriser",
+    file: "categorize.ts",
+    detail:
+      "A rule engine, not a model: your own rules first, then a merchant dictionary, then keyword patterns. Every result carries a confidence and a plain reason; anything under 70% sure waits for review.",
+  },
+  {
+    name: "Tax",
+    file: "tax.ts",
+    detail:
+      "A generic estimate on profit, flat rate or brackets, with quarterly payments, a suggested set-aside rate and a what-if. Illustrative; it follows no country’s law.",
+  },
+  {
+    name: "Insights",
+    file: "insights.ts",
+    detail:
+      "A health score from six weighted checks, and weak points sorted by impact, each with real numbers, an action and a lesson.",
+  },
+  {
+    name: "State",
+    file: "store.tsx",
+    detail: "One store per tab, saved to local storage. Nothing you do leaves the browser, and a reset brings the sample data back.",
+  },
+]
+
+const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties
 
 export default function AboutPage() {
   return (
@@ -80,200 +111,227 @@ export default function AboutPage() {
       <Header />
       <main id="main">
         <PageHero
-          meta={["Case file", "About the project", "Nº 001"]}
-          titleId="about-title"
-          titleLines={[
-            "A school competition idea,",
-            "turned into something",
-            <>
-              <Marker delay={420}>you can use.</Marker>
-            </>,
+          id="about-title"
+          eyebrow="About the project"
+          note="Concept prototype"
+          title={[
+            <span key="p" className="inline-flex items-center gap-[0.22em]">
+              <span className="inline-block rounded-full bg-foreground px-[0.36em] pt-[0.04em] pb-[0.1em] leading-[0.92] text-background">
+                1st place
+              </span>
+              <span className="text-faint">·</span>
+            </span>,
+            <span key="t" className={awardLine}>
+              <span className="whitespace-nowrap">TeenMBA final 2026 ·</span>
+            </span>,
+            <span key="u" className={`${awardLine} text-faint`}>
+              <span className="whitespace-nowrap">De Montfort University</span>{" "}
+              <span className="whitespace-nowrap">Kazakhstan</span>
+            </span>,
           ]}
-          lede={
-            <p>
-              Cashlytics is a concept for a financial-analytics service for individuals, freelancers and small
-              businesses, built around three ideas: manage, plan, learn.
-            </p>
-          }
-          aside={<Dossier />}
-        />
+          lead="Cashlytics is a concept for a financial-analytics service for individuals, freelancers and small businesses, built around three ideas: manage, plan, learn."
+          tags={["Concept prototype", "Fictional data"]}
+          figure={<HeroFigure state="mark" n={1} caption="Gathered into the mark" />}
+        >
+          <ButtonLink href="/demo" size="lg">
+            Open the live demo
+          </ButtonLink>
+          <DashLink href={GITHUB_URL}>Code on GitHub</DashLink>
+        </PageHero>
 
-        {/* Story */}
-        <section aria-labelledby="story-title" className="border-t border-border py-20 lg:py-28">
-          <div className="mx-auto grid grid-cols-[minmax(0,1fr)] max-w-[1440px] gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:gap-6 lg:px-12">
-            <div className="lg:col-span-3">
-              <Eyebrow index={1}>The story</Eyebrow>
-              <h2 id="story-title" className="sr-only">
-                The story
-              </h2>
-            </div>
-            <div className="space-y-6 text-[1.125rem] leading-relaxed text-pretty text-muted-foreground lg:col-span-6">
-              <p data-animate="" className="reveal text-foreground">
-                Cashlytics was built in April 2026 by a two-person school team for the TeenMBA final at De Montfort
-                University Kazakhstan. The project <Marker delay={300}>took 1st place</Marker>, and with it a 35% tuition
-                scholarship.
-              </p>
-              <p data-animate="" className="reveal">
-                Kirill Vozianov built the prototype and led the market and audience research. The team developed the
-                strategy and the financial model together.
-              </p>
-              <p data-animate="" className="reveal">
-                The research pointed to a gap. People who start earning on their own, from a first job, freelance work
-                or a small business, have to track money, plan for tax and make sensible decisions, often with little
-                financial knowledge and a handful of tools that do not talk to each other. Cashlytics puts those jobs
-                in one place and explains itself along the way.
-              </p>
-              <p data-animate="" className="reveal">
-                Since the final, the prototype has grown into a clickable demo that runs entirely in the browser on
-                fictional data, so anyone can try the product instead of reading about it.
-              </p>
-            </div>
-            <div className="hidden lg:col-span-3 lg:flex lg:flex-col lg:justify-end lg:pb-3">
-              <MarginNote arrow="left" tone="signal" rotate={-4} size="lg">
-                so you can try it, not just read about it
-              </MarginNote>
-            </div>
-          </div>
+        {/* 01 — the project */}
+        <section aria-labelledby="story-title">
+          <Container className="pb-section">
+            <SectionHeading
+              id="story-title"
+              index={1}
+              eyebrow="The project"
+              note="April 2026"
+              title="A school competition idea,"
+              titleFaint="turned into something you can use."
+            />
+            <Grid className="mt-16 gap-y-16 lg:mt-24">
+              <Col smSpan={7} span={6} className="space-y-6 border-t border-border pt-4">
+                <p className="t-label text-muted-foreground">The story</p>
+                <p data-animate="" className="t-lead reveal !mt-5">
+                  Cashlytics was built in April 2026 by a two-person school team for the final of the TeenMBA programme
+                  at De Montfort University Kazakhstan. The project took 1st place, and with it a 35% tuition
+                  scholarship.
+                </p>
+                <p data-animate="" className="t-body reveal max-w-[60ch] text-muted-foreground" style={d(80)}>
+                  Kirill Vozianov built the prototype and led the market and audience research. The team developed the
+                  strategy and the financial model together.
+                </p>
+                <p data-animate="" className="t-body reveal max-w-[60ch] text-muted-foreground" style={d(160)}>
+                  The research pointed to a gap. People who start earning on their own, from a first job, freelance
+                  work or a small business, have to track money, plan for tax and make sensible decisions, often with
+                  little financial knowledge and a handful of tools that do not talk to each other. Cashlytics puts
+                  those jobs in one place and explains itself along the way.
+                </p>
+                <p data-animate="" className="t-body reveal max-w-[60ch] text-muted-foreground" style={d(240)}>
+                  Since the final, the prototype has grown into a clickable demo that runs entirely in the browser on
+                  fictional data, so anyone can try the product instead of reading about it. The site and the demo
+                  were rebuilt in November 2026.
+                </p>
+              </Col>
+
+              <Col smSpan={8} span={5} start={8}>
+                <Stat
+                  size="xl"
+                  label="Tuition scholarship"
+                  value={<Figure value={35} suffix="%" duration={1100} />}
+                  note="Awarded with 1st place at the TeenMBA final."
+                />
+                <dl className="mt-12 border-t border-border-strong">
+                  {facts.map((fact) => (
+                    <div key={fact.label} className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-4 border-b border-border py-3.5 sm:grid-cols-[8rem_minmax(0,1fr)]">
+                      <dt className="t-label pt-[0.3em] text-muted-foreground">{fact.label}</dt>
+                      <dd className="text-[15px] leading-snug">{fact.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </Col>
+            </Grid>
+          </Container>
         </section>
 
-        {/* Research */}
-        <section aria-labelledby="research-title" className="overflow-x-clip border-t border-border py-20 lg:py-28">
-          <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-12 lg:gap-6">
-              <div className="lg:col-span-6">
-                <Eyebrow index={2}>Audience research</Eyebrow>
-                <RevealLines id="research-title" className={`mt-5 ${h2}`} lines={["Who we were", "designing for."]} />
-              </div>
-              <p data-animate="" className="reveal max-w-md leading-relaxed text-pretty text-muted-foreground lg:col-span-4 lg:col-start-9 lg:self-end">
-                A summary of the research presented in the pitch: four audience groups, the problems they share, and
-                what Cashlytics would do differently.
-              </p>
-            </div>
+        {/* 02 — research */}
+        <section aria-labelledby="research-title">
+          <Container className="pb-section">
+            <SectionHeading
+              id="research-title"
+              index={2}
+              eyebrow="Audience research"
+              note="From the pitch"
+              title="Who we were"
+              titleFaint="designing for."
+              lead="A summary of the research presented in the pitch: four audience groups, the problems they share, and what Cashlytics would do differently."
+            />
 
-            <ul className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <Grid as="ul" className="mt-16 gap-y-10 lg:mt-24">
               {audience.map((group, i) => (
-                <li key={group.title} data-animate="" className="reveal" style={{ "--d": `${i * 90}ms` } as CSSProperties}>
-                  <Tilt max={5} className="h-full">
-                    <div
-                      className="ruled relative flex h-full flex-col rounded-[4px] border border-foreground/60 bg-card px-5 pt-4 pb-6 shadow-[3px_3px_0_0_var(--foreground)] [--rule:1.75rem]"
-                      style={{ rotate: `${tilts[i]}deg` }}
-                    >
-                      <span aria-hidden="true" className="absolute inset-x-0 top-[2.6rem] h-px bg-signal/70" />
-                      <span className="font-mono text-[10.5px] font-medium tracking-[0.16em] text-muted-foreground uppercase">
-                        Group {String(i + 1).padStart(2, "0")}
-                      </span>
-                      <h3 className="mt-7 font-display text-[1.4rem] leading-[1.1] font-bold tracking-[-0.02em]">{group.title}</h3>
-                      <p className="mt-2 text-[0.95rem] leading-[1.75rem] text-muted-foreground">{group.detail}</p>
-                    </div>
-                  </Tilt>
-                </li>
+                <Col
+                  as="li"
+                  key={group.title}
+                  smSpan={4}
+                  span={3}
+                  className="border-t border-border-strong pt-5"
+                >
+                  <span className="t-label text-muted-foreground">Group {String(i + 1).padStart(2, "0")}</span>
+                  <h3 className="mt-6 text-[1.375rem] leading-[1.15] font-medium tracking-[-0.02em]">{group.title}</h3>
+                  <p className="t-small mt-3 max-w-[32ch] text-muted-foreground">{group.detail}</p>
+                </Col>
               ))}
-            </ul>
+            </Grid>
 
-            <div className="mt-20 grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-2 lg:gap-10">
-              <div>
-                <h3 className="flex items-baseline justify-between border-b-2 border-foreground pb-2 font-mono text-[11px] font-medium tracking-[0.18em] uppercase">
-                  Pain points they share
-                  <span className="text-muted-foreground tabular-nums">{painPoints.length}</span>
+            <Grid className="mt-20 gap-y-14 lg:mt-28">
+              <Col smSpan={8} span={6}>
+                <h3 className="t-label flex items-baseline justify-between border-b border-border-strong pb-3">
+                  <span>Pain points they share</span>
+                  <span className="text-muted-foreground">{String(painPoints.length).padStart(2, "0")}</span>
                 </h3>
                 <ol>
                   {painPoints.map((point, i) => (
-                    <li key={point} className="flex items-baseline gap-4 border-b border-border py-3">
-                      <span className="w-6 shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums">
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
-                      <span className="text-[1.05rem]">
-                        <Marker variant="strike" delay={200 + i * 90}>
-                          {point}
-                        </Marker>
-                      </span>
+                    <li key={point} className="flex min-h-13 items-baseline gap-4 border-b border-border py-3.5">
+                      <span className="t-label w-6 shrink-0 text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="text-[1.0625rem] text-muted-foreground">{point}</span>
                     </li>
                   ))}
                 </ol>
-              </div>
-              <div>
-                <h3 className="flex items-baseline justify-between border-b-2 border-foreground pb-2 font-mono text-[11px] font-medium tracking-[0.18em] uppercase">
-                  What Cashlytics offers instead
-                  <span className="text-muted-foreground tabular-nums">{value.length}</span>
+              </Col>
+              <Col smSpan={8} span={6} start={7}>
+                <h3 className="t-label flex items-baseline justify-between border-b border-border-strong pb-3">
+                  <span>What Cashlytics offers instead</span>
+                  <span className="text-muted-foreground">{String(offers.length).padStart(2, "0")}</span>
                 </h3>
-                <ol>
-                  {value.map((point, i) => (
-                    <li
-                      key={point}
-                      data-animate=""
-                      className="reveal flex items-baseline gap-4 border-b border-border py-3"
-                      style={{ "--d": `${300 + i * 90}ms` } as CSSProperties}
-                    >
-                      <span aria-hidden="true" className="w-6 shrink-0 font-mono text-success">
-                        →
-                      </span>
-                      <span className="text-[1.05rem]">{point}</span>
+                <ul>
+                  {offers.map((point) => (
+                    <li key={point} className="flex min-h-13 items-baseline gap-4 border-b border-border py-3.5">
+                      <span aria-hidden="true" className="h-[2px] w-6 shrink-0 translate-y-[-0.3em] bg-foreground" />
+                      <span className="text-[1.0625rem]">{point}</span>
                     </li>
                   ))}
-                </ol>
-              </div>
-            </div>
+                </ul>
+              </Col>
+            </Grid>
 
-            <p className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 text-muted-foreground">
+            <p className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-1 text-muted-foreground">
               The three demo personas are fictional people built from these groups.
-              <Link href="/#who-its-for" className="font-medium text-foreground underline decoration-1 underline-offset-[6px] hover:decoration-2">
-                Meet them
-              </Link>
+              <DashLink href="/#who-its-for">Meet them</DashLink>
             </p>
-          </div>
+          </Container>
         </section>
 
-        {/* Roadmap */}
-        <section aria-labelledby="roadmap-title" className="border-t border-border py-20 lg:py-28">
-          <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-12 lg:gap-6">
-              <div className="lg:col-span-7">
-                <Eyebrow index={3}>Roadmap</Eyebrow>
-                <RevealLines
-                  id="roadmap-title"
-                  className={`mt-5 ${h2}`}
-                  lines={["Five steps from the pitch,", "and where the project is now."]}
-                />
-              </div>
-              <p data-animate="" className="reveal max-w-md leading-relaxed text-pretty text-muted-foreground lg:col-span-4 lg:col-start-9 lg:self-end">
-                The roadmap from the pitch deck. None of the five steps has started: the project is a clickable
-                prototype.
-              </p>
-            </div>
-            <div className="mt-20">
+        {/* 03 — what is real */}
+        <section aria-labelledby="status-title">
+          <Container className="pb-section">
+            <SectionHeading
+              id="status-title"
+              index={3}
+              eyebrow="Status"
+              note="As of November 2026"
+              title="What is real today,"
+              titleFaint="and what is not."
+            />
+            <StatusLedger />
+          </Container>
+        </section>
+
+        {/* 04 — roadmap */}
+        <section aria-labelledby="roadmap-title">
+          <Container className="pb-section">
+            <SectionHeading
+              id="roadmap-title"
+              index={4}
+              eyebrow="Roadmap"
+              note="Every step planned"
+              title="Five steps from the pitch,"
+              titleFaint="and where the project is now."
+              lead="The roadmap from the pitch deck. None of the five steps has started: the project is a clickable prototype."
+            />
+            <div className="mt-16 lg:mt-24">
               <RoadmapTimeline steps={roadmap} />
             </div>
-          </div>
+          </Container>
         </section>
 
-        {/* Real vs not */}
-        <section aria-labelledby="status-title" className="border-t border-border py-20 lg:py-28">
-          <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-            <Eyebrow index={4}>Status</Eyebrow>
-            <RevealLines id="status-title" className={`mt-5 ${h2}`} lines={["What is real today,", "and what is not."]} />
-
-            <div className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-14 lg:grid-cols-2 lg:gap-10">
-              <StatusColumn tone="success" stamp="Real" items={realToday} mark="✓" />
-              <StatusColumn tone="signal" stamp="Not real (yet)" items={notReal} mark="✗" />
+        {/* 05 — how the demo works */}
+        <section aria-labelledby="engines-title">
+          <Container className="pb-section">
+            <SectionHeading
+              id="engines-title"
+              index={5}
+              eyebrow="How the demo works"
+              note="All client-side"
+              title="Rule engines,"
+              titleFaint="not a model."
+              lead="Everything runs in your browser. The code that matters is plain TypeScript, and the engines behind the demo have their own tests."
+            />
+            <ul className="mt-16 border-t border-border-strong lg:mt-24">
+              {engines.map((engine) => (
+                <li key={engine.name} className="border-b border-border py-6">
+                  <Grid className="gap-y-2">
+                    <Col smSpan={2} span={3}>
+                      <h3 className="text-[1.375rem] leading-[1.15] font-medium tracking-[-0.02em]">{engine.name}</h3>
+                    </Col>
+                    <Col smSpan={5} span={6} start={4}>
+                      <p className="t-body max-w-[62ch] text-muted-foreground">{engine.detail}</p>
+                    </Col>
+                    <Col smSpan={1} span={3} start={10} className="max-sm:hidden sm:text-right">
+                      <code className="t-label text-muted-foreground normal-case">{engine.file}</code>
+                    </Col>
+                  </Grid>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <ButtonLink href="/demo" size="lg">
+                Try the live demo
+              </ButtonLink>
+              <DashLink href="/demo/about">How the demo works</DashLink>
+              <DashLink href={GITHUB_URL}>View the code on GitHub</DashLink>
             </div>
-
-            <div className="mt-14 flex flex-wrap items-center gap-x-7 gap-y-4">
-              <Link href="/demo" className="btn-ink h-14 px-7 text-base">
-                Try the live demo <span aria-hidden="true">→</span>
-              </Link>
-              <Link href="/demo/about" className="py-2 font-medium underline decoration-1 underline-offset-[6px] hover:decoration-2">
-                How the demo works
-              </Link>
-              <a
-                href={GITHUB_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="py-2 font-medium underline decoration-1 underline-offset-[6px] hover:decoration-2"
-              >
-                View the code on GitHub ↗<span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            </div>
-          </div>
+          </Container>
         </section>
       </main>
       <Footer />
@@ -281,79 +339,58 @@ export default function AboutPage() {
   )
 }
 
-function Dossier() {
-  return (
-    <div className="paper px-5 pt-6 pb-7 sm:px-7" data-edge="top">
-      <div className="flex items-start justify-between gap-4 border-b-2 border-foreground pb-3">
-        <div>
-          <p className="font-mono text-[10.5px] tracking-[0.16em] text-muted-foreground uppercase">Dossier</p>
-          <p className="mt-1 font-display text-2xl font-bold tracking-[-0.02em]">Cashlytics</p>
-        </div>
-        <Stamp size="sm" rotate={3} delay={350} subline="TeenMBA final 2026">
-          1st place
-        </Stamp>
-      </div>
-      <dl className="text-[0.95rem]">
-        {facts.map((fact) => (
-          <div key={fact.label} className="grid grid-cols-[5.5rem_1fr] gap-3 border-b border-border py-2.5">
-            <dt className="pt-0.5 font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">{fact.label}</dt>
-            <dd className="text-foreground">{fact.value}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <Link href="/demo" className="btn-ink h-11 px-5 text-sm">
-          Open the live demo <span aria-hidden="true">→</span>
-        </Link>
-        <a
-          href={GITHUB_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="font-mono text-[11px] font-medium tracking-[0.14em] uppercase underline decoration-1 underline-offset-4 hover:decoration-2"
-        >
-          Code on GitHub ↗<span className="sr-only"> (opens in a new tab)</span>
-        </a>
-      </div>
-    </div>
-  )
-}
+const awardLine = "block text-[0.6em] leading-[1.02] tracking-[-0.035em]"
 
-function StatusColumn({
-  tone,
-  stamp,
-  items,
-  mark,
-}: {
-  tone: "success" | "signal"
-  stamp: string
-  items: string[]
-  mark: string
-}) {
+/**
+ * Two columns that share their hairlines: row n on the left and row n on the
+ * right always sit on the same rule, however long either line runs.
+ */
+function StatusLedger() {
+  const rows = Math.max(realToday.length, notReal.length)
+  const column = (items: string[], side: "real" | "not") => (
+    <>
+      {items.map((item, i) => (
+        <li
+          key={item}
+          className={side === "real" ? "lg:col-start-1 lg:row-start-(--r)" : "lg:col-start-2 lg:row-start-(--r)"}
+          style={{ "--r": i + 2 } as CSSProperties}
+        >
+          <span className="flex h-full items-baseline gap-4 border-b border-border py-4">
+            <span
+              aria-hidden="true"
+              className={side === "real" ? "h-[2px] w-4 shrink-0 translate-y-[-0.3em] bg-foreground" : "h-px w-4 shrink-0 translate-y-[-0.3em] bg-faint"}
+            />
+            <span className="text-[1.0625rem] leading-snug">{item}</span>
+          </span>
+        </li>
+      ))}
+      {Array.from({ length: rows - items.length }, (_, k) => (
+        <li
+          key={`empty-${k}`}
+          aria-hidden="true"
+          className={side === "real" ? "border-b border-border max-lg:hidden lg:col-start-1 lg:row-start-(--r)" : "border-b border-border max-lg:hidden lg:col-start-2 lg:row-start-(--r)"}
+          style={{ "--r": items.length + k + 2 } as CSSProperties}
+        />
+      ))}
+    </>
+  )
+  const head = (label: string, count: number, side: "real" | "not") => (
+    <h3
+      className={
+        "t-label flex items-baseline justify-between border-b border-border-strong pb-3 lg:row-start-1 " +
+        (side === "real" ? "lg:col-start-1" : "mt-14 lg:col-start-2 lg:mt-0")
+      }
+    >
+      <span>{label}</span>
+      <span className="text-muted-foreground">{String(count).padStart(2, "0")} lines</span>
+    </h3>
+  )
   return (
-    <div>
-      <h3 className="flex items-end justify-between border-b-2 border-foreground pb-3">
-        <Stamp tone={tone} size="md" rotate={tone === "success" ? -2 : 2}>
-          {stamp}
-        </Stamp>
-        <span className="font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase tabular-nums">
-          {items.length} lines
-        </span>
-      </h3>
-      <ol>
-        {items.map((item, i) => (
-          <li
-            key={item}
-            data-animate=""
-            className="reveal flex items-baseline gap-4 border-b border-border py-3.5"
-            style={{ "--d": `${i * 80}ms` } as CSSProperties}
-          >
-            <span aria-hidden="true" className={tone === "success" ? "w-5 shrink-0 font-mono text-success" : "w-5 shrink-0 font-mono text-destructive"}>
-              {mark}
-            </span>
-            <span className="leading-relaxed">{item}</span>
-          </li>
-        ))}
-      </ol>
+    <div className="mt-16 grid grid-cols-1 lg:mt-24 lg:grid-cols-2 lg:gap-x-6">
+      {head("Real", realToday.length, "real")}
+      <ul className="contents">{column(realToday, "real")}</ul>
+      {head("Not real (yet)", notReal.length, "not")}
+      <ul className="contents">{column(notReal, "not")}</ul>
     </div>
   )
 }

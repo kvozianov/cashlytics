@@ -3,7 +3,8 @@
 import { useMemo, useState } from 'react'
 import { CartesianGrid, Line, LineChart, ReferenceLine, XAxis, YAxis } from 'recharts'
 
-import { Odometer } from '@/components/brand'
+import { axisTick, ChartLegendKeys, chartColors, ChartTooltipCard, gridProps } from '@/components/demo/charts'
+import { Odometer } from '@/components/system'
 import { Button } from '@/components/ui/button'
 import { ChartContainer, ChartTooltip, type ChartConfig } from '@/components/ui/chart'
 import { money, moneyCompact, signedMoney, signedPct } from '@/lib/demo/format'
@@ -16,8 +17,8 @@ import { Slider } from '@/components/ui/slider'
 import { cumulativeSeries, type CumulativePoint } from './model'
 
 const config = {
-  tax: { label: 'Tax owed', color: 'var(--foreground)' },
-  covered: { label: 'Paid + reserve', color: 'var(--cat-6)' },
+  tax: { label: 'Tax owed', color: chartColors.ink },
+  covered: { label: 'Paid + reserve', color: chartColors.emphasis },
 } satisfies ChartConfig
 
 /** Sliders for the rest of the year, the new estimate, and tax owed vs covered month by month. */
@@ -38,13 +39,13 @@ export function WhatIf({ estimate, settings }: { estimate: TaxEstimate; settings
   )
 
   return (
-    <section aria-labelledby="whatif-title" className="@container rounded-md border border-border bg-card">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border px-4 py-3 sm:px-6">
-        <div>
-          <h2 id="whatif-title" className="text-sm font-semibold tracking-tight">
+    <section aria-labelledby="whatif-title" className="@container">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div className="space-y-1">
+          <h2 id="whatif-title" className="text-lg font-medium tracking-[-0.01em]">
             What if…
           </h2>
-          <p className="text-[13px] text-muted-foreground">Try a change for the rest of the year. Nothing here is saved.</p>
+          <p className="text-[14px] text-muted-foreground">Try a change for the rest of the year. Nothing here is saved.</p>
         </div>
         {changed && (
           <Button
@@ -59,15 +60,15 @@ export function WhatIf({ estimate, settings }: { estimate: TaxEstimate; settings
           </Button>
         )}
       </div>
-      <div className="grid gap-8 p-4 sm:p-6 @2xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+      <div className="grid gap-10 border-t border-border-strong pt-6 @2xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] @2xl:gap-12">
         <div className="space-y-6">
           <div className="space-y-3">
             <div className="flex items-baseline justify-between gap-3">
               <p className="text-sm font-medium">Income for the rest of the year</p>
-              <span className="font-mono text-sm tabular-nums">{signedPct(incomePct / 100)}</span>
+              <span className="text-[15px] font-medium tabular-nums">{signedPct(incomePct / 100)}</span>
             </div>
             <Slider aria-label="Income for the rest of the year, change" aria-valuetext={`${incomePct > 0 ? "plus " : incomePct < 0 ? "minus " : ""}${Math.abs(incomePct)} percent`} min={-50} max={50} step={5} value={[incomePct]} onValueChange={([v]) => setIncomePct(v)} />
-            <div className="flex justify-between font-mono text-[11px] text-muted-foreground" aria-hidden="true">
+            <div className="t-label flex justify-between text-muted-foreground" aria-hidden="true">
               <span>−50%</span>
               <span>0</span>
               <span>+50%</span>
@@ -76,32 +77,29 @@ export function WhatIf({ estimate, settings }: { estimate: TaxEstimate; settings
           <div className="space-y-3">
             <div className="flex items-baseline justify-between gap-3">
               <p className="text-sm font-medium">Extra deductible purchase</p>
-              <span className="font-mono text-sm tabular-nums">{money(extra, { whole: true })}</span>
+              <span className="text-[15px] font-medium tabular-nums">{money(extra, { whole: true })}</span>
             </div>
             <Slider aria-label="Extra deductible purchase" aria-valuetext={money(extra, { whole: true })} min={0} max={10_000} step={250} value={[extra]} onValueChange={([v]) => setExtra(v)} />
-            <div className="flex justify-between font-mono text-[11px] text-muted-foreground" aria-hidden="true">
+            <div className="t-label flex justify-between text-muted-foreground" aria-hidden="true">
               <span>$0</span>
               <span>$10,000</span>
             </div>
           </div>
 
-          <dl className="space-y-1.5 border-t border-foreground/70 pt-4 text-[13.5px]">
-            <div className="flex items-baseline gap-2">
-              <dt>Full-year tax, as things are</dt>
-              <span aria-hidden="true" className="ldr-leader" />
-              <dd className="font-mono tabular-nums">{money(estimate.projectedAnnualTax, { whole: true })}</dd>
+          <dl className="divide-y divide-border border-t border-border text-[14px] tabular-nums">
+            <div className="flex items-baseline justify-between gap-3 py-2.5">
+              <dt className="text-muted-foreground">Full-year tax, as things are</dt>
+              <dd>{money(estimate.projectedAnnualTax, { whole: true })}</dd>
             </div>
-            <div className="flex items-baseline gap-2 font-medium">
-              <dt>With your changes</dt>
-              <span aria-hidden="true" className="ldr-leader" />
-              <dd className="font-mono text-lg tabular-nums">
+            <div className="flex items-baseline justify-between gap-3 py-2.5">
+              <dt className="font-medium">With your changes</dt>
+              <dd className="text-xl font-medium tracking-[-0.02em]">
                 <Odometer value={Math.round(result.projectedAnnualTax)} format="usd" rollOnMount={false} />
               </dd>
             </div>
-            <div className="flex items-baseline gap-2">
+            <div className="flex items-baseline justify-between gap-3 py-2.5">
               <dt className="text-muted-foreground">Difference</dt>
-              <span aria-hidden="true" className="ldr-leader" />
-              <dd className={cn('font-mono tabular-nums', result.delta > 0.5 ? 'text-destructive' : result.delta < -0.5 ? 'text-success' : 'text-muted-foreground')}>
+              <dd className={cn(result.delta > 0.5 ? 'text-destructive' : result.delta < -0.5 ? 'text-success' : 'text-muted-foreground')}>
                 {Math.abs(result.delta) < 0.5 ? 'none' : signedMoney(result.delta, { whole: true })}
               </dd>
             </div>
@@ -115,31 +113,26 @@ export function WhatIf({ estimate, settings }: { estimate: TaxEstimate; settings
         </div>
 
         <figure className="min-w-0">
-          <figcaption className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px]">
-            <span className="flex items-center gap-1.5">
-              <span aria-hidden="true" className="h-0.5 w-4 bg-foreground" />
-              Tax owed so far
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span aria-hidden="true" className="h-0.5 w-4 bg-cat-6" />
-              Paid + in reserve
-            </span>
-            <span className="flex items-center gap-1.5 text-muted-foreground">
-              <span aria-hidden="true" className="w-4 border-t-2 border-dashed border-muted-foreground" />
-              projected
-            </span>
+          <figcaption className="mb-3">
+            <ChartLegendKeys
+              items={[
+                { label: 'Tax owed so far', color: chartColors.ink, line: true },
+                { label: 'Paid + in reserve', color: chartColors.emphasis, line: true },
+                { label: 'Projected', color: 'var(--muted-foreground)', line: true, dashed: true },
+              ]}
+            />
           </figcaption>
           <ChartContainer config={config} className="aspect-auto h-56 w-full">
             <LineChart data={series} margin={{ top: 8, right: 12, bottom: 0, left: 4 }} accessibilityLayer>
-              <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="0" />
-              <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} interval="preserveStartEnd" className="font-mono" fontSize={11} />
-              <YAxis tickLine={false} axisLine={false} width={44} tickFormatter={(v: number) => moneyCompact(v)} className="font-mono" fontSize={11} />
-              {currentLabel && <ReferenceLine x={currentLabel} stroke="var(--border-strong)" strokeDasharray="2 3" label={{ value: 'today', position: 'insideTopRight', fontSize: 10, fill: 'var(--muted-foreground)' }} />}
+              <CartesianGrid {...gridProps} />
+              <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: chartColors.axis }} tick={axisTick} tickMargin={8} interval="preserveStartEnd" />
+              <YAxis tickLine={false} axisLine={false} tick={axisTick} width={48} tickFormatter={(v: number) => moneyCompact(v)} />
+              {currentLabel && <ReferenceLine x={currentLabel} stroke="var(--muted-foreground)" strokeDasharray="2 3" label={{ value: 'TODAY', position: 'insideTopRight', ...axisTick }} />}
               <ChartTooltip cursor={{ stroke: 'var(--border-strong)', strokeWidth: 1 }} content={<SeriesTooltip />} />
-              <Line dataKey="taxActual" stroke="var(--color-tax)" strokeWidth={2} dot={false} isAnimationActive={false} connectNulls={false} />
-              <Line dataKey="taxProjected" stroke="var(--color-tax)" strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} />
-              <Line dataKey="coveredActual" stroke="var(--color-covered)" strokeWidth={2} dot={false} isAnimationActive={false} />
-              <Line dataKey="coveredProjected" stroke="var(--color-covered)" strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} />
+              <Line dataKey="taxActual" stroke="var(--color-tax)" strokeWidth={1.75} dot={false} isAnimationActive={false} connectNulls={false} />
+              <Line dataKey="taxProjected" stroke="var(--color-tax)" strokeWidth={1.75} strokeDasharray="4 4" dot={false} isAnimationActive={false} />
+              <Line dataKey="coveredActual" stroke="var(--color-covered)" strokeWidth={1.75} dot={false} isAnimationActive={false} />
+              <Line dataKey="coveredProjected" stroke="var(--color-covered)" strokeWidth={1.75} strokeDasharray="4 4" dot={false} isAnimationActive={false} />
             </LineChart>
           </ChartContainer>
           <p className={cn('mt-2 text-[12.5px]', yearEndGap < 0 ? 'text-destructive' : 'text-success')}>
@@ -179,21 +172,17 @@ function SeriesTooltip({ active, payload }: { active?: boolean; payload?: { payl
   const covered = p.coveredActual ?? p.coveredProjected ?? 0
   const projected = p.taxActual === null
   return (
-    <div className="rounded-[3px] border border-border bg-popover px-3 py-2 text-[12px] shadow-sm">
-      <p className="font-medium">
-        {p.label} {projected && <span className="font-normal text-muted-foreground">· projected</span>}
-      </p>
-      <p className="flex justify-between gap-4">
-        <span>Tax owed</span>
-        <span className="font-mono tabular-nums">{money(tax, { whole: true })}</span>
-      </p>
-      <p className="flex justify-between gap-4">
-        <span>Paid + reserve</span>
-        <span className="font-mono tabular-nums">{money(covered, { whole: true })}</span>
-      </p>
-      <p className={cn('mt-1 border-t border-border pt-1 font-mono tabular-nums', covered < tax ? 'text-destructive' : 'text-success')}>
-        {covered < tax ? `short ${money(tax - covered, { whole: true })}` : `covered +${money(covered - tax, { whole: true })}`}
-      </p>
-    </div>
+    <ChartTooltipCard
+      title={projected ? `${p.label} · projected` : p.label}
+      rows={[
+        { label: 'Tax owed', value: money(tax, { whole: true }), color: chartColors.ink, line: true },
+        { label: 'Paid + reserve', value: money(covered, { whole: true }), color: chartColors.emphasis, line: true },
+      ]}
+      footer={
+        <span className={cn('tabular-nums', covered < tax ? 'text-destructive' : 'text-success')}>
+          {covered < tax ? `Short ${money(tax - covered, { whole: true })}` : `Covered, ${money(covered - tax, { whole: true })} to spare`}
+        </span>
+      }
+    />
   )
 }

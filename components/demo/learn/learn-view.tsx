@@ -15,9 +15,9 @@ export function LearnView() {
   const lesson = id ? getLesson(id) : undefined
   if (lesson) return <LessonReader id={lesson.id} />
   return (
-    <div className="space-y-14">
+    <div className="space-y-16 lg:space-y-20">
       {id && (
-        <p role="status" className="rounded-md border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
+        <p role="status" className="border-y border-border py-3 text-sm text-muted-foreground">
           There is no lesson called “{id}”. Here are all of them.
         </p>
       )}

@@ -1,93 +1,115 @@
 import Link from "next/link"
-import { LogoMark } from "./logo"
+import { Logo } from "./logo"
+import { ArrowUpRight } from "./system/arrow"
+import { AWARD_LINE } from "./system/award-plate"
+import { cn } from "@/lib/utils"
 
 export const GITHUB_URL = "https://github.com/kvozianov/cashlytics"
 
-type FooterLink = { name: string; href: string; external?: boolean; note: string }
+type FooterLink = { name: string; href: string; external?: boolean }
 
-const links: FooterLink[] = [
-  { name: "Live demo", href: "/demo", note: "/demo" },
-  { name: "Services", href: "/services", note: "/services" },
-  { name: "Pricing", href: "/pricing", note: "planned" },
-  { name: "About", href: "/about", note: "the story" },
-  { name: "How the demo works", href: "/demo/about", note: "/demo/about" },
-  { name: "GitHub", href: GITHUB_URL, external: true, note: "source ↗" },
+const columns: { label: string; links: FooterLink[] }[] = [
+  {
+    label: "Site",
+    links: [
+      { name: "Home", href: "/" },
+      { name: "Services", href: "/services" },
+      { name: "Pricing", href: "/pricing" },
+      { name: "About", href: "/about" },
+    ],
+  },
+  {
+    label: "Demo",
+    links: [
+      { name: "Live demo", href: "/demo" },
+      { name: "How it works", href: "/demo/about" },
+    ],
+  },
+  {
+    label: "Source",
+    links: [{ name: "GitHub", href: GITHUB_URL, external: true }],
+  },
 ]
 
-export function Footer() {
+const linkClass =
+  "group inline-flex min-h-10 items-center gap-1.5 text-[15px] tracking-[-0.01em] text-foreground transition-colors duration-200 hover:text-brand"
+
+type FooterProps = {
+  /**
+   * Reserve an empty band above the wordmark, marked `data-field-anchor="mark"`,
+   * where the landing page's field gathers into the logo.
+   */
+  fieldAnchor?: boolean
+  className?: string
+}
+
+export function Footer({ fieldAnchor = false, className }: FooterProps) {
   const year = new Date().getFullYear()
   return (
-    <footer className="relative overflow-hidden border-t-2 border-foreground bg-background">
-      <div className="mx-auto max-w-[1440px] px-5 pt-14 sm:px-8 lg:px-12 lg:pt-20">
-        <div className="grid gap-12 lg:grid-cols-12 lg:gap-6">
-          <div className="lg:col-span-5">
-            <div className="flex items-center gap-3">
-              <LogoMark className="h-9 w-9" />
-              <p className="font-mono text-[11px] font-medium tracking-[0.18em] text-muted-foreground uppercase">
-                Manage · Plan · Learn
-              </p>
-            </div>
-            <p className="mt-6 max-w-md font-display text-2xl leading-[1.15] font-semibold tracking-[-0.02em] text-balance">
-              A concept for one place to track money, estimate tax as you earn and find the weak points in your
-              financial strategy.
-            </p>
-            <p className="mt-6 max-w-md text-sm leading-relaxed text-muted-foreground">
-              Concept prototype, not a financial service. All demo data is fictional and stays in your browser. Tax
-              figures are illustrative, not tax advice.
+    <footer className={cn("relative border-t border-border", className)}>
+      <div className="mx-auto w-full max-w-[1440px] px-page pt-16 sm:pt-20 lg:pt-24">
+        <div className="grid grid-cols-4 gap-x-4 gap-y-12 sm:grid-cols-8 sm:gap-x-6 lg:grid-cols-12">
+          <div className="col-span-full sm:col-span-8 lg:col-span-5">
+            <Logo className="-ml-px" />
+            <p className="mt-6 max-w-[34ch] text-[15px] leading-normal text-muted-foreground">
+              A concept for one place to sort income and expenses, estimate tax as you earn and find the weak points in
+              a money strategy.
             </p>
           </div>
 
-          <nav aria-label="Footer" className="lg:col-span-6 lg:col-start-7">
-            <p className="border-b-2 border-foreground pb-2 font-mono text-[10.5px] font-medium tracking-[0.18em] text-muted-foreground uppercase">
-              Index
-            </p>
-            <ul>
-              {links.map((link, i) => {
-                const inner = (
-                  <>
-                    <span className="w-7 shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span className="font-display text-lg font-semibold tracking-[-0.01em] sm:text-xl">{link.name}</span>
-                    <span aria-hidden="true" className="mx-2 min-w-6 flex-1 translate-y-[-0.35em] border-b-[1.5px] border-dotted border-current opacity-35" />
-                    <span className="shrink-0 font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase transition-colors group-hover:text-foreground">
-                      {link.note}
-                    </span>
-                  </>
-                )
-                const cls =
-                  "group flex items-baseline border-b border-border py-3 transition-[padding] duration-200 hover:pl-2 hover:bg-[linear-gradient(var(--lime),var(--lime))] hover:bg-[length:100%_100%] hover:text-ink"
-                return (
+          {columns.map((column, i) => (
+            <nav
+              key={column.label}
+              aria-label={column.label}
+              className={cn("col-span-2 sm:col-span-2 lg:col-span-2", i === 0 && "lg:col-start-7")}
+            >
+              <p className="t-label text-muted-foreground">{column.label}</p>
+              <ul className="mt-4">
+                {column.links.map((link) => (
                   <li key={link.name}>
                     {link.external ? (
-                      <a href={link.href} target="_blank" rel="noreferrer" className={cls}>
-                        {inner}
+                      <a href={link.href} target="_blank" rel="noreferrer" className={linkClass}>
+                        {link.name}
+                        <ArrowUpRight />
                         <span className="sr-only">(opens in a new tab)</span>
                       </a>
                     ) : (
-                      <Link href={link.href} className={cls}>
-                        {inner}
+                      <Link href={link.href} className={linkClass}>
+                        {link.name}
                       </Link>
                     )}
                   </li>
-                )
-              })}
-            </ul>
-          </nav>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
 
-        <div className="mt-16 flex flex-col gap-2 font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase sm:flex-row sm:justify-between">
-          <p>&copy; {year} Cashlytics · Prototype by Kirill Vozianov</p>
-          <p>1st place · TeenMBA final 2026</p>
+        <div className="mt-16 grid grid-cols-4 gap-x-4 gap-y-3 border-t border-border pt-6 sm:grid-cols-8 sm:gap-x-6 lg:mt-24 lg:grid-cols-12">
+          <p className="col-span-full text-sm text-muted-foreground sm:col-span-5 lg:col-span-6">
+            Concept prototype, not a financial service. Demo data is fictional and stays in your browser. Tax figures
+            are illustrative, not tax advice.
+          </p>
+          <p className="col-span-full text-sm text-foreground sm:col-span-3 sm:text-right lg:col-span-6">{AWARD_LINE}</p>
         </div>
       </div>
 
-      <p
-        aria-hidden="true"
-        className="pointer-events-none mt-4 -mb-[0.26em] px-2 text-center font-display text-[23.5vw] leading-[0.8] font-extrabold tracking-[-0.065em] whitespace-nowrap text-foreground select-none"
-      >
-        Cashlytics
-      </p>
+      {fieldAnchor && <div data-field-anchor="mark" aria-hidden="true" className="h-[clamp(16rem,40vw,36rem)]" />}
+
+      <div className="mx-auto w-full max-w-[1440px] px-page">
+        <div className="@container">
+          <p
+            aria-hidden="true"
+            className="mt-14 -ml-[0.035em] pb-[5cqw] text-[23.4cqw] leading-[0.8] font-semibold tracking-[-0.045em] whitespace-nowrap select-none sm:mt-20"
+          >
+            Cashlytics
+          </p>
+        </div>
+        <div className="t-label flex flex-col gap-1 border-t border-border py-5 text-muted-foreground sm:flex-row sm:justify-between">
+          <p>&copy; {year} Cashlytics · Prototype by Kirill Vozianov</p>
+          <p>Manage · Plan · Learn</p>
+        </div>
+      </div>
     </footer>
   )
 }

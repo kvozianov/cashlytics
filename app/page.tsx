@@ -1,18 +1,19 @@
 import type { Metadata } from "next"
-import { Header } from "@/components/header"
+import { FieldLabels } from "@/components/field"
 import { Footer } from "@/components/footer"
+import { Header } from "@/components/header"
+import { landingFacts } from "@/components/landing/facts"
+import { LandingField } from "@/components/landing/landing-field"
 import { SmoothScroll } from "@/components/motion/smooth-scroll"
+import { Closing } from "@/components/sections/closing"
+import { Handoff } from "@/components/sections/handoff"
 import { Hero } from "@/components/sections/hero"
-import { TickerBand } from "@/components/sections/ticker-band"
-import { StatementScene } from "@/components/sections/statement-scene"
-import { PreviewPlate } from "@/components/sections/preview-plate"
-import { ChapterManage } from "@/components/sections/chapter-manage"
-import { ChapterPlan } from "@/components/sections/chapter-plan"
-import { ChapterLearn } from "@/components/sections/chapter-learn"
+import { KineticBand } from "@/components/sections/kinetic-band"
 import { Personas } from "@/components/sections/personas"
-import { Problems } from "@/components/sections/problems"
 import { PricingPreview } from "@/components/sections/pricing-preview"
-import { CTA } from "@/components/sections/cta"
+import { Reality } from "@/components/sections/reality"
+import { Research } from "@/components/sections/research"
+import { Story } from "@/components/sections/story"
 
 export const metadata: Metadata = {
   title: "Cashlytics — Manage · Plan · Learn",
@@ -21,24 +22,27 @@ export const metadata: Metadata = {
 }
 
 export default function HomePage() {
+  const facts = landingFacts()
   return (
-    <>
+    <LandingField>
       <SmoothScroll />
       <Header />
-      <main id="main">
+      <main id="main" className="relative z-10">
         <Hero />
-        <TickerBand />
-        <StatementScene />
-        <PreviewPlate />
-        <ChapterManage />
-        <ChapterPlan />
-        <ChapterLearn />
-        <Personas />
-        <Problems />
-        <PricingPreview />
-        <CTA />
+        <Story facts={facts} />
+        <KineticBand />
+        <Handoff facts={facts} />
+        {/* the reading stretch sits on paper; the field carries on behind it */}
+        <div data-landing="reading" className="border-b border-border bg-background">
+          <Personas />
+          <Research />
+          <Reality />
+          <PricingPreview />
+        </div>
+        <Closing />
+        <FieldLabels />
       </main>
-      <Footer />
-    </>
+      <Footer fieldAnchor className="z-10" />
+    </LandingField>
   )
 }

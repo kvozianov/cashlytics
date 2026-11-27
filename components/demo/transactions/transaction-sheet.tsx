@@ -5,8 +5,8 @@ import { ArrowRight, Check, ChevronRight, FileText, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 
-import { MarginNote, Stamp } from '@/components/brand'
-import { CategoryBadge, Money } from '@/components/demo/ui'
+import { CategoryBadge, DashNote, Money } from '@/components/demo/ui'
+import { Tag } from '@/components/system'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -43,8 +43,8 @@ const SOURCE: Record<Transaction['source'], string> = {
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-3 border-t border-border px-5 py-5">
-      <h3 className="text-sm font-medium">{title}</h3>
+    <section className="space-y-3 border-t border-border px-5 py-5 sm:px-6">
+      <h3 className="t-label text-muted-foreground">{title}</h3>
       {children}
     </section>
   )
@@ -80,11 +80,11 @@ function Details({ tx, onClose }: { tx: Transaction; onClose: () => void }) {
 
   return (
     <>
-      <SheetHeader className="gap-3 px-5 pt-5 pb-4">
-        <p className="text-sm text-muted-foreground">{formatDate(tx.date, { weekday: true })}</p>
-        <SheetTitle className="pr-8 font-display text-2xl leading-tight font-semibold tracking-tight">{tx.merchant}</SheetTitle>
+      <SheetHeader className="gap-2 px-5 pt-6 pb-6 sm:px-6">
+        <p className="t-label text-muted-foreground">{formatDate(tx.date, { weekday: true })}</p>
+        <SheetTitle className="t-title pr-8">{tx.merchant}</SheetTitle>
         <SheetDescription className="sr-only">Details, category and notes for this transaction.</SheetDescription>
-        <Money value={tx.amount} className="text-3xl font-medium tracking-tight" />
+        <Money value={tx.amount} className="t-figure mt-3 text-[2.5rem]" />
       </SheetHeader>
 
       <Block title="Why this category">
@@ -93,13 +93,11 @@ function Details({ tx, onClose }: { tx: Transaction; onClose: () => void }) {
           <ConfidenceMeter value={tx.confidence} />
         </div>
         <p className="text-sm text-muted-foreground">
-          {LAYER_LABEL[layer]}: <span className="font-mono text-[13px] text-foreground">{tx.reason}</span>
+          {LAYER_LABEL[layer]}: <span className="text-foreground">{tx.reason}</span>
         </p>
         {review && (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <MarginNote still arrow="up" tone="signal" size="sm" rotate={-2}>
-              under {Math.round(REVIEW_THRESHOLD * 100)}% sure, so it waits for you
-            </MarginNote>
+            <DashNote tone="warning">Under {Math.round(REVIEW_THRESHOLD * 100)}% sure, so it waits for you</DashNote>
             {tx.categoryId !== 'uncategorised' && (
               <Button
                 size="sm"
@@ -137,9 +135,10 @@ function Details({ tx, onClose }: { tx: Transaction; onClose: () => void }) {
             {changed ? 'Save category' : remember ? 'Save rule' : 'Keep category'}
           </Button>
           {applied && (
-            <Stamp key={applied.key} size="sm" tone={applied.rule ? 'success' : 'ink'} rotate={-3} subline={applied.rule ? `${applied.n} re-sorted` : undefined}>
-              {applied.rule ? 'Rule saved' : 'Category set'}
-            </Stamp>
+            <span key={applied.key} className="animate-in fade-in-0 flex items-center gap-2 duration-200 ease-out motion-reduce:animate-none" role="status">
+              <Tag tone="success">{applied.rule ? 'Rule saved' : 'Category set'}</Tag>
+              {applied.rule && <span className="text-[13px] text-muted-foreground tabular-nums">{applied.n} re-sorted</span>}
+            </span>
           )}
         </div>
       </Block>
@@ -148,33 +147,33 @@ function Details({ tx, onClose }: { tx: Transaction; onClose: () => void }) {
         <Label htmlFor="sheet-note" className="sr-only">
           Note
         </Label>
-        <Textarea id="sheet-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Add a note, e.g. who it was for" rows={2} className="bg-card" />
+        <Textarea id="sheet-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Add a note, e.g. who it was for" rows={2} />
         <Button size="sm" variant="outline" disabled={note === (tx.note ?? '')} onClick={() => actions.updateTransaction(tx.id, { note: note.trim() || undefined })}>
           Save note
         </Button>
       </Block>
 
-      <details className="group border-t border-border px-5 py-4">
-        <summary className="flex cursor-pointer list-none items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
-          <ChevronRight aria-hidden="true" className="size-4 transition-transform duration-150 group-open:rotate-90" />
+      <details className="group border-t border-border px-5 py-3 sm:px-6">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground [&::-webkit-details-marker]:hidden">
+          <ChevronRight aria-hidden="true" className="size-4 transition-transform duration-200 ease-out group-open:rotate-90" />
           More: bank text, account, tax
         </summary>
         <div className="space-y-4 pt-3">
           <div className="space-y-2">
-            <p className="rounded-sm border border-border bg-muted/50 px-3 py-2 font-mono text-xs break-all">{tx.description}</p>
-            <dl className="grid grid-cols-[6rem_1fr] gap-y-1 text-[13px]">
-              <dt className="text-muted-foreground">Account</dt>
+            <p className="rounded-md border border-border bg-muted px-3 py-2 font-mono text-xs break-all [font-stretch:88%]">{tx.description}</p>
+            <dl className="grid grid-cols-[6rem_1fr] items-baseline gap-y-1.5 text-[13px]">
+              <dt className="t-label text-muted-foreground">Account</dt>
               <dd>
                 {account?.name ?? tx.accountId}
-                {account && <span className="font-mono text-xs text-muted-foreground"> ·{account.last4}</span>}
+                {account && <span className="text-muted-foreground tabular-nums"> ··{account.last4}</span>}
               </dd>
-              <dt className="text-muted-foreground">Source</dt>
+              <dt className="t-label text-muted-foreground">Source</dt>
               <dd>{SOURCE[tx.source]}</dd>
               {invoice && (
                 <>
-                  <dt className="text-muted-foreground">Invoice</dt>
+                  <dt className="t-label text-muted-foreground">Invoice</dt>
                   <dd>
-                    <Link href="/demo/invoices" className="inline-flex items-center gap-1 underline underline-offset-4">
+                    <Link href="/demo/invoices" className="inline-flex items-center gap-1 underline decoration-foreground/30 underline-offset-4 hover:text-brand hover:decoration-brand">
                       <FileText aria-hidden="true" className="size-3.5" />
                       {invoice.number}
                     </Link>
@@ -194,14 +193,14 @@ function Details({ tx, onClose }: { tx: Transaction; onClose: () => void }) {
                   : `${category.label} is not deductible.`}{' '}
               <span className="text-muted-foreground">Set by the category; change the category to change it.</span>
             </p>
-            <Link href="/demo/tax" className="inline-flex items-center gap-1 text-[13px] underline underline-offset-4">
+            <Link href="/demo/tax" className="inline-flex items-center gap-1 text-[13px] underline decoration-foreground/30 underline-offset-4 hover:text-brand hover:decoration-brand">
               See the tax estimate <ArrowRight aria-hidden="true" className="size-3.5" />
             </Link>
           </div>
         </div>
       </details>
 
-      <div className="border-t border-border px-5 py-4">
+      <div className="border-t border-border px-5 py-4 sm:px-6">
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button variant="ghost" size="sm" className="gap-1.5 text-destructive hover:text-destructive">
@@ -210,7 +209,7 @@ function Details({ tx, onClose }: { tx: Transaction; onClose: () => void }) {
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
-            <AlertDialogHeader>
+            <AlertDialogHeader className="text-left">
               <AlertDialogTitle>Delete {tx.merchant} {signedMoney(tx.amount)}?</AlertDialogTitle>
               <AlertDialogDescription>
                 {invoice
@@ -221,7 +220,7 @@ function Details({ tx, onClose }: { tx: Transaction; onClose: () => void }) {
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
               <AlertDialogAction
-                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90 hover:text-destructive-foreground"
                 onClick={() => {
                   onClose()
                   actions.deleteTransaction(tx.id)

@@ -19,15 +19,11 @@ export function PlanView() {
   useHashScroll(SECTIONS)
 
   return (
-    <div className="space-y-12 sm:space-y-16">
+    <div className="space-y-14 lg:space-y-18">
       <PageHeader eyebrow="05 — Plan" title="Budgets & goals" description="What is left to spend this month, and when you will reach what you are saving for." />
-      <div className="max-w-4xl">
-        <Budgets key={focus ?? 'all'} focus={focus} />
-      </div>
+      <Budgets key={focus ?? 'all'} focus={focus} />
       <Goals />
-      <div className="max-w-4xl">
-        <FiftyThirtyTwenty />
-      </div>
+      <FiftyThirtyTwenty />
     </div>
   )
 }

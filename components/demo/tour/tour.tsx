@@ -1,7 +1,7 @@
 'use client'
 
 import { usePathname, useRouter } from 'next/navigation'
-import { ArrowLeft, ArrowRight, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { useReducedMotionSafe } from '@/components/motion/use-reduced-motion-safe'
@@ -48,8 +48,8 @@ function findTarget(selectors: string[], allowFallback: boolean): HTMLElement | 
 
 const GAP = 12
 const EDGE = 16
-/** Clears the sticky demo header. */
-const TOP = 72
+/** Clears the sticky demo strip and top bar. */
+const TOP = 112
 
 function overlaps(a: Rect, b: Rect): boolean {
   return a.left < b.left + b.width && b.left < a.left + a.width && a.top < b.top + b.height && b.top < a.top + a.height
@@ -271,8 +271,8 @@ function TourStepView({ index, onPage, text, waiting, onBack, onNext, onClose }:
         <div
           aria-hidden="true"
           className={cn(
-            'pointer-events-none fixed z-40 rounded-md outline-2 outline-offset-2 outline-lime',
-            'shadow-[0_0_0_9999px_rgb(20_19_15/0.32)] dark:shadow-[0_0_0_9999px_rgb(0_0_0/0.55)]',
+            'pointer-events-none fixed z-40 rounded-md outline-2 outline-offset-2 outline-brand',
+            'shadow-[0_0_0_9999px_var(--overlay)]',
             !reduced && 'transition-[top,left,width,height] duration-300 ease-out',
           )}
           style={{ top: rect.top, left: rect.left, width: rect.width, height: rect.height }}
@@ -285,45 +285,55 @@ function TourStepView({ index, onPage, text, waiting, onBack, onNext, onClose }:
         aria-labelledby="tour-title"
         aria-describedby="tour-text"
         className={cn(
-          'fixed inset-x-3 bottom-3 z-40 rounded-md border border-border-strong bg-card p-4 text-card-foreground shadow-[3px_3px_0_0_var(--foreground)] sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[22rem]',
+          'fixed inset-x-3 bottom-3 z-40 rounded-md border border-border bg-popover p-5 text-popover-foreground shadow-elevated sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[23rem]',
           cardPos && 'sm:right-auto sm:bottom-auto',
         )}
         style={cardPos ? { top: cardPos.top, left: cardPos.left } : undefined}
       >
-        <div className="flex items-start justify-between gap-3">
-          <p className="font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase tabular-nums">
+        <div className="flex items-center justify-between gap-3">
+          <p className="t-label text-muted-foreground">
             Tour · {index + 1} of {TOUR_STEPS.length}
           </p>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close the tour"
-            className="-m-1 rounded-sm p-1 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            className="-m-2 flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <X className="size-4" />
           </button>
         </div>
+        <ol aria-hidden="true" className="mt-3 flex gap-1">
+          {TOUR_STEPS.map((s, i) => (
+            <li
+              key={s.id}
+              className={cn('h-[2px] flex-1 transition-colors duration-200', i === index ? 'bg-brand' : i < index ? 'bg-foreground' : 'bg-border')}
+            />
+          ))}
+        </ol>
         <div aria-live="polite">
-          <h2 id="tour-title" className="mt-1.5 font-display text-lg font-semibold tracking-tight">
+          <h2 id="tour-title" className="mt-5 text-lg leading-snug font-medium tracking-[-0.015em]">
             {step.title}
           </h2>
-          <p id="tour-text" className="mt-1.5 text-sm text-pretty text-muted-foreground">
+          <p id="tour-text" className="mt-2 text-sm leading-relaxed text-pretty text-muted-foreground">
             {text}
           </p>
         </div>
-        <div className="mt-4 flex items-center gap-2">
+        <div className="mt-5 flex items-center gap-2">
           {index > 0 && (
-            <Button type="button" variant="ghost" size="sm" onClick={onBack} className="-ml-2 gap-1">
-              <ArrowLeft aria-hidden="true" />
+            <Button type="button" variant="ghost" onClick={onBack} className="-ml-3 h-11 sm:h-9">
               Back
             </Button>
           )}
-          <button type="button" onClick={onClose} className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+          <button
+            type="button"
+            onClick={onClose}
+            className="min-h-11 px-1 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline sm:min-h-9"
+          >
             Skip tour
           </button>
-          <Button ref={nextRef} type="button" size="sm" variant={waiting ? 'outline' : 'default'} onClick={onNext} className="ml-auto gap-1">
+          <Button ref={nextRef} type="button" variant={waiting ? 'outline' : 'default'} onClick={onNext} className="ml-auto h-11 px-5 sm:h-9 sm:px-4">
             {last ? 'Finish' : waiting ? 'Skip this step' : 'Next'}
-            {!last && <ArrowRight aria-hidden="true" />}
           </Button>
         </div>
       </div>
@@ -342,11 +352,15 @@ function TourInvite({ onStart, onDismiss }: { onStart: () => void; onDismiss: ()
   return (
     <aside
       aria-label="Guided tour"
-      className="fixed inset-x-3 bottom-3 z-40 flex items-center gap-3 rounded-md border border-border bg-card py-2.5 pr-2.5 pl-4 text-sm shadow-[2px_2px_0_0_var(--border-strong)] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:max-w-sm"
+      className="fixed inset-x-3 bottom-3 z-40 flex items-center gap-2 rounded-full border border-border bg-popover py-1.5 pr-1.5 pl-5 text-sm text-popover-foreground shadow-elevated motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-200 sm:inset-x-auto sm:right-6 sm:bottom-6"
     >
-      <p className="min-w-0 flex-1">
+      <p className="min-w-0 flex-1 text-muted-foreground">
         New here?{' '}
-        <button type="button" onClick={onStart} className="font-medium underline decoration-lime decoration-2 underline-offset-4 hover:decoration-foreground">
+        <button
+          type="button"
+          onClick={onStart}
+          className="font-medium text-foreground underline decoration-brand decoration-2 underline-offset-4 transition-colors hover:text-brand"
+        >
           Take the 60-second tour
         </button>
       </p>
@@ -354,7 +368,7 @@ function TourInvite({ onStart, onDismiss }: { onStart: () => void; onDismiss: ()
         type="button"
         onClick={onDismiss}
         aria-label="Dismiss the tour invitation"
-        className="rounded-sm p-1 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+        className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:size-8"
       >
         <X className="size-4" />
       </button>

@@ -3,6 +3,7 @@
 import { FileText } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
+import { DashButton } from '@/components/demo/tax/quiet'
 import { EmptyState } from '@/components/demo/ui'
 import { money } from '@/lib/demo/format'
 import { useInvoices } from '@/lib/demo/hooks'
@@ -47,11 +48,15 @@ export function InvoiceList({ filter, onFilter, onOpen, onSample, onNew }: Invoi
   const shown = all ? visible : visible.slice(0, LIMIT)
 
   return (
-    <section aria-labelledby="invoice-list-title" data-tour="invoice-list" className="min-w-0 rounded-md border border-border bg-card">
+    <section aria-labelledby="invoice-list-title" data-tour="invoice-list" className="min-w-0 space-y-5">
       <h2 id="invoice-list-title" className="sr-only">
         Invoices
       </h2>
-      <div className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border px-2 pt-2 [scrollbar-width:none]" role="group" aria-label="Filter by status">
+      <div
+        className="flex h-11 w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-border p-[3px] [scrollbar-width:none] sm:h-10"
+        role="group"
+        aria-label="Filter by status"
+      >
         {STATUS_FILTERS.map((f) => (
           <button
             key={f}
@@ -59,22 +64,20 @@ export function InvoiceList({ filter, onFilter, onOpen, onSample, onNew }: Invoi
             aria-pressed={filter === f}
             onClick={() => onFilter(f)}
             className={cn(
-              '-mb-px flex shrink-0 items-center gap-1.5 rounded-t-[3px] border border-transparent px-3 py-2 text-[13px] whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground',
-              filter === f && 'border-border border-b-card bg-card font-medium text-foreground',
+              'flex h-full shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium whitespace-nowrap transition-[background-color,color] duration-200 ease-out sm:px-3.5 sm:text-sm',
+              filter === f ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground',
             )}
           >
             {f === 'all' ? 'All' : STATUS_LABEL[f]}
             {(f === 'overdue' || f === 'draft') && counts[f] > 0 && (
-              <span className={cn('rounded-[2px] px-1 font-mono text-[11px] tabular-nums', filter === f ? 'bg-accent text-accent-foreground' : 'bg-muted', f === 'overdue' && filter !== f && 'text-destructive')}>
-                {counts[f]}
-              </span>
+              <span className={cn('font-mono text-[11px] tabular-nums [font-stretch:88%]', filter !== f && f === 'overdue' ? 'text-destructive' : 'opacity-70')}>{counts[f]}</span>
             )}
           </button>
         ))}
       </div>
 
       {visible.length === 0 ? (
-        <div className="p-4 sm:p-5">
+        <div>
           {rows.length === 0 || persona.id === 'starter' ? (
             <EmptyState
               icon={FileText}
@@ -93,30 +96,30 @@ export function InvoiceList({ filter, onFilter, onOpen, onSample, onNew }: Invoi
         </div>
       ) : (
         <>
-          <ul className="divide-y divide-dashed divide-border">
+          <ul className="divide-y divide-border border-y border-border">
             {shown.map(({ invoice, status, total, client }) => (
               <li key={invoice.id} data-tour={status === 'overdue' ? 'invoice-overdue' : status === 'sent' ? 'invoice-unpaid' : undefined}>
                 <button
                   type="button"
                   onClick={() => onOpen(invoice.id)}
-                  className="grid w-full grid-cols-[minmax(0,1fr)_auto_6.5rem] items-center gap-x-4 px-4 py-3.5 text-left hover:bg-muted/50 sm:px-5"
+                  className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3.5 pr-1 pl-1 text-left transition-colors duration-150 hover:bg-muted/60 focus-visible:-outline-offset-2 sm:grid-cols-[minmax(0,1fr)_11rem_7rem] sm:pl-3"
                 >
-                  <span className="min-w-0">
-                    <span className="block truncate text-[15px]">{client?.name ?? '—'}</span>
-                    <span className="block font-mono text-[12px] text-muted-foreground tabular-nums">{invoice.number}</span>
+                  <span className="row-span-2 min-w-0 sm:row-span-1">
+                    <span className="block truncate text-[15px] leading-snug">{client?.name ?? '—'}</span>
+                    <span className="t-label block text-muted-foreground">{invoice.number}</span>
                   </span>
-                  <StatusChip status={status} />
-                  <span className="text-right font-mono text-[15px] tabular-nums">{money(total, { whole: total % 1 === 0 })}</span>
+                  <span className="col-start-2 row-start-2 justify-self-end sm:col-start-auto sm:row-start-auto sm:justify-self-start">
+                    <StatusChip status={status} size="sm" />
+                  </span>
+                  <span className="col-start-2 row-start-1 text-right text-[15px] font-medium tracking-[-0.01em] tabular-nums sm:col-start-auto sm:row-start-auto">
+                    {money(total, { whole: total % 1 === 0 })}
+                  </span>
                 </button>
               </li>
             ))}
           </ul>
           {visible.length > LIMIT && (
-            <div className="border-t border-border px-4 py-3 sm:px-5">
-              <button type="button" onClick={() => setAll((a) => !a)} className="text-[13px] text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground">
-                {all ? 'Show fewer' : `Show all ${visible.length}`}
-              </button>
-            </div>
+            <DashButton onClick={() => setAll((a) => !a)}>{all ? 'Show fewer' : `Show all ${visible.length}`}</DashButton>
           )}
         </>
       )}

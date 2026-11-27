@@ -1,144 +1,111 @@
-import Link from "next/link"
-import type { CSSProperties } from "react"
-import { Circled, MarginNote, Marker, Stamp } from "@/components/brand"
-import { Magnetic } from "@/components/motion/magnetic"
-import { RevealLines } from "@/components/motion/reveal-lines"
-import { HeroObjects } from "./scenes"
+"use client"
+
+import { useRef, type CSSProperties, type ReactNode } from "react"
+import { FieldCaption, useFieldExclusion, useFieldHoldStage } from "@/components/field"
+import { HoldToSort } from "@/components/landing/hold-to-sort"
+import { ScrollCue } from "@/components/landing/scroll-cue"
+import { AwardPlate, ButtonLink, DashLink, Tag } from "@/components/system"
+
+const lines: ReactNode[] = [
+  <>
+    Manage <span className="text-faint">your money.</span>
+  </>,
+  <>
+    Plan <span className="text-faint">your tax.</span>
+  </>,
+  <>
+    Learn <span className="text-faint">what to fix.</span>
+  </>,
+]
 
 const facts = ["No sign-up", "Fictional data", "Runs in your browser"]
 
+const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties
+
+/**
+ * The first screen: the noise of every fictional transaction across the viewport, the
+ * type set bottom-left like a poster. The type block is cut out of the field, and the
+ * upper right is where "hold to sort" builds its columns.
+ */
 export function Hero() {
+  const head = useRef<HTMLDivElement>(null)
+  const body = useRef<HTMLDivElement>(null)
+  const controls = useRef<HTMLDivElement>(null)
+  const holdStage = useRef<HTMLDivElement>(null)
+  useFieldExclusion(head)
+  useFieldExclusion(body)
+  useFieldExclusion(controls)
+  useFieldHoldStage(holdStage)
+
   return (
-    <section aria-labelledby="hero-title" data-boot-reveal="" className="relative isolate overflow-x-clip pt-20 sm:pt-24 lg:min-h-[100svh] lg:pt-24">
-      {/* 3D desk objects: behind the type on large screens, below it on small ones */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-[22vh] right-[-5vw] -z-10 hidden h-[min(82vh,860px)] w-[min(58vw,980px)] lg:block 2xl:top-[36vh] 2xl:h-[64vh] 2xl:right-[max(-5vw,calc((100vw-1440px)/2-8rem))] [&_canvas]:pointer-events-auto"
-      >
-        <HeroObjects />
-      </div>
-
-      <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        <div
-          data-animate=""
-          className="reveal flex items-center justify-between gap-4 border-b border-border pb-3 font-mono text-[10.5px] font-medium tracking-[0.18em] text-muted-foreground uppercase sm:text-[11px]"
-        >
-          <span>Concept prototype · 2026</span>
-          <span className="hidden sm:inline">Manage · Plan · Learn</span>
-          <span className="tabular-nums">Nº 001</span>
-        </div>
-
-        <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 sm:mt-8">
-          <Link href="/about" aria-label="1st place, TeenMBA final 2026. Read the project story." className="rounded-[3px]">
-            <Stamp rotate={-2.5} delay={250} size="md" subline="TeenMBA final 2026">
-              1st place
-            </Stamp>
-          </Link>
-          <Link
-            href="/about"
-            tabIndex={-1}
-            aria-hidden="true"
-            data-animate=""
-            style={{ "--d": "300ms" } as CSSProperties}
-            className="reveal font-mono text-[12px] font-medium tracking-[0.14em] text-muted-foreground uppercase hover:text-foreground"
-          >
-            De Montfort University
-            <br />
-            Kazakhstan · the story →
-          </Link>
-        </div>
-
-        <div className="relative">
-          <RevealLines
-            as="h1"
+    <section aria-labelledby="hero-title" data-boot-reveal="" className="relative flex min-h-svh flex-col">
+      <div className="relative mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-end px-page pt-20 pb-5 sm:pt-28 sm:pb-8 lg:pb-9">
+        <div ref={head} className="w-fit max-w-full">
+          <div data-animate="" className="reveal" style={d(0)}>
+            <AwardPlate />
+          </div>
+          <h1
             id="hero-title"
-            delay={20}
-            stagger={80}
-            className="mt-6 font-display text-[clamp(3.05rem,8vw,9rem)] leading-[0.9] font-extrabold tracking-[-0.045em] text-foreground sm:mt-8"
-            lines={[
-              <>
-                Manage your{" "}
-                <Marker delay={420}>money.</Marker>
-              </>,
-              <>
-                Plan your{" "}
-                <Circled delay={520} weight={2.2}>
-                  tax.
-                </Circled>
-                <MarginNote
-                  arrow="left"
-                  tone="signal"
-                  rotate={-4}
-                  delay={300}
-                  className="ml-[0.6em] hidden align-[0.35em] text-[clamp(1.25rem,1.8vw,1.75rem)] font-semibold tracking-normal lg:inline-flex"
-                >
-                  <span aria-hidden="true">estimated as you earn it</span>
-                </MarginNote>
-              </>,
-              <>
-                Learn what to <Marker delay={620}>fix.</Marker>
-              </>,
-            ]}
-          />
-
+            data-animate=""
+            className="t-display-1 mt-5 text-[calc((100vw-2.5rem)/9.1)] sm:mt-6 sm:text-[min(calc((100vw-4rem)/9.1),6rem)] lg:mt-7 lg:text-[min(6.4vw,6.125rem)]"
+            style={d(60)}
+          >
+            {lines.map((line, i) => (
+              <span key={i} className="rl-line">
+                <span className="rl-inner" style={{ "--i": i } as CSSProperties}>
+                  {line}
+                </span>
+                {i < lines.length - 1 && " "}
+              </span>
+            ))}
+          </h1>
         </div>
 
-        <div className="mt-1 flex justify-end pr-[8%] sm:pr-[30%] lg:hidden">
-          <MarginNote arrow="up" tone="signal" rotate={-3} size="md" delay={300}>
-            estimated as you earn it
-          </MarginNote>
-        </div>
-
-        <div className="mt-9 grid gap-8 pb-16 sm:mt-10 lg:grid-cols-12 lg:gap-6 lg:pb-24">
-          <p
-            data-animate=""
-            style={{ "--d": "350ms" } as CSSProperties}
-            className="reveal max-w-[36rem] text-[1.0625rem] leading-relaxed text-pretty text-muted-foreground lg:col-span-5 lg:text-lg"
-          >
-            Cashlytics sorts your income and expenses, estimates the tax you owe as you earn it, and points to the weak
-            spots in your money strategy, each with a two-minute lesson on what to do next. Designed for freelancers,
-            people in their first job and small business owners.
-          </p>
-
-          <div
-            data-animate=""
-            style={{ "--d": "450ms" } as CSSProperties}
-            className="reveal flex flex-col gap-6 lg:col-span-5 lg:col-start-1"
-          >
-            <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
-              <Magnetic>
-                <Link href="/demo" className="btn-ink h-14 px-7 text-base">
-                  Try the live demo
-                  <span aria-hidden="true" className="text-lg leading-none">
-                    →
-                  </span>
-                </Link>
-              </Magnetic>
-              <Link
-                href="/services"
-                className="group inline-flex items-center gap-2 py-2 font-medium text-foreground underline decoration-1 underline-offset-[6px] hover:decoration-2"
-              >
-                See the services
-              </Link>
+        <div className="mt-6 grid grid-cols-4 gap-x-4 sm:mt-8 sm:grid-cols-8 sm:gap-x-6 lg:mt-9 lg:grid-cols-12">
+          <div ref={body} className="col-span-full sm:col-span-6 lg:col-span-6">
+            <p data-animate="" className="t-lead reveal max-w-[40rem] text-muted-foreground" style={d(220)}>
+              Cashlytics sorts income and expenses, estimates your tax as you earn and points to the weak spots in your
+              money, each with a two-minute lesson. Designed for freelancers, people in their first job and small business
+              owners.
+            </p>
+            <div data-animate="" className="reveal mt-6 flex flex-wrap items-center gap-x-7 gap-y-1 sm:mt-8" style={d(300)}>
+              <ButtonLink href="/demo" size="lg">
+                Try the live demo
+              </ButtonLink>
+              <DashLink href="/services">See the services</DashLink>
             </div>
-            <ul className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] font-medium tracking-[0.16em] text-muted-foreground uppercase">
-              {facts.map((fact, i) => (
-                <li key={fact} className="flex items-center gap-3">
-                  {i > 0 && (
-                    <span aria-hidden="true" className="opacity-50">
-                      /
-                    </span>
-                  )}
-                  {fact}
+            <ul data-animate="" aria-label="About the demo" className="reveal mt-5 flex flex-wrap gap-2 sm:mt-6" style={d(380)}>
+              {facts.map((fact) => (
+                <li key={fact}>
+                  <Tag>{fact}</Tag>
                 </li>
               ))}
             </ul>
           </div>
         </div>
-      </div>
 
-      <div aria-hidden="true" className="relative -mt-10 h-[92vw] max-h-[560px] lg:hidden">
-        <HeroObjects />
+        {/* where hold-to-sort builds its columns: a window of noise under the type on phones, the free upper right on desktop */}
+        <div
+          ref={holdStage}
+          aria-hidden="true"
+          className="pointer-events-none mt-6 h-[30svh] w-full sm:h-[20svh] lg:absolute lg:top-[16svh] lg:right-12 lg:mt-0 lg:h-[54svh] lg:w-[calc((100%-22.5rem)/3+4.5rem)]"
+        />
+
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 sm:mt-6 lg:mt-12">
+          <ScrollCue className="hidden pb-3.5 sm:flex" />
+          <div
+            ref={controls}
+            data-animate=""
+            className="reveal flex w-full flex-col items-start gap-x-5 gap-y-3 sm:w-auto sm:flex-row-reverse sm:items-center"
+            style={d(460)}
+          >
+            <HoldToSort />
+            {/* the story's caption announces the figures; this one is for the eye */}
+            <div aria-hidden="true" className="min-w-0 sm:max-w-[24rem]">
+              <FieldCaption className="sm:text-right" />
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   )

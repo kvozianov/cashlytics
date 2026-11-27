@@ -1,14 +1,6 @@
-import {
-  ArrowRight,
-  Check,
-  CircleAlert,
-  Clock,
-  GraduationCap,
-  PenLine,
-  Search,
-  Send,
-  TriangleAlert,
-} from "lucide-react"
+import type { ReactNode } from "react"
+import { Search } from "lucide-react"
+import { Tag } from "@/components/system"
 import { cn } from "@/lib/utils"
 
 // Static, illustrative mock-ups of the demo screens. The numbers are chosen to
@@ -28,9 +20,29 @@ function signed(value: number) {
 }
 
 function Amount({ value, className }: { value: number; className?: string }) {
+  return <span className={cn("tabular-nums", value > 0 ? "text-success" : "text-foreground", className)}>{signed(value)}</span>
+}
+
+function Screen({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn("space-y-5 p-5 text-[13px] leading-snug sm:p-6", className)}>{children}</div>
+}
+
+/** A short bar: the dash that marks a category, a status or a filled step. */
+function Mark({ className }: { className?: string }) {
+  return <span aria-hidden="true" className={cn("inline-block h-[2px] w-3 shrink-0 bg-foreground", className)} />
+}
+
+/** A row of dashes filled to a share, the meter used across the demo. */
+function DashMeter({ value, of = 20, className, tone = "ink" }: { value: number; of?: number; className?: string; tone?: "ink" | "warning" }) {
+  const filled = Math.round(value * of)
   return (
-    <span className={cn("font-mono tabular-nums", value > 0 ? "text-success" : "text-foreground", className)}>
-      {signed(value)}
+    <span aria-hidden="true" className={cn("flex gap-[3px]", className)}>
+      {Array.from({ length: of }, (_, i) => (
+        <span
+          key={i}
+          className={cn("h-[2px] flex-1", i < filled ? (tone === "warning" ? "bg-warning" : "bg-foreground") : "bg-border")}
+        />
+      ))}
     </span>
   )
 }
@@ -38,52 +50,48 @@ function Amount({ value, className }: { value: number; className?: string }) {
 /* ------------------------------------------------------------------ */
 
 const txRows = [
-  { date: "Nov 10", description: "NORTHWIND STUDIO INV-014", category: "Client income", dot: "bg-cat-3", amount: 2400 },
-  { date: "Nov 9", description: "WEWORK *MEMBERSHIP", category: "Coworking", dot: "bg-cat-1", amount: -350, reason: "Your rule: “wework”" },
-  { date: "Nov 9", description: "UBER *TRIP HELP.UBER.COM", category: "Transport", dot: "bg-cat-9", amount: -18.4, reason: "Matched “uber”" },
-  { date: "Nov 8", description: "AMZN MKTP US*2K4L1", category: null, dot: "", amount: -84.12 },
+  { date: "Nov 10", description: "NORTHWIND STUDIO INV-014", category: "Client income", cat: "bg-cat-3", amount: 2400 },
+  { date: "Nov 9", description: "WEWORK *MEMBERSHIP", category: "Coworking", cat: "bg-cat-1", amount: -350, reason: "Your rule: “wework”" },
+  { date: "Nov 9", description: "UBER *TRIP HELP.UBER.COM", category: "Transport", cat: "bg-cat-9", amount: -18.4, reason: "Matched “uber”" },
+  { date: "Nov 8", description: "AMZN MKTP US*2K4L1", category: null, cat: "", amount: -84.12 },
 ]
 
 export function TrackingPreview() {
   return (
-    <div className="space-y-3">
+    <Screen>
       <div className="flex items-center gap-2">
-        <div className="flex h-8 flex-1 items-center gap-2 rounded-[3px] border border-border bg-background px-2.5 text-[13px] text-muted-foreground">
-          <Search className="h-3.5 w-3.5" aria-hidden="true" />
-          Search transactions
+        <div className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md border border-input bg-background px-3 text-muted-foreground">
+          <Search className="size-3.5 shrink-0" aria-hidden="true" />
+          <span className="truncate">Search transactions</span>
         </div>
-        <span className="inline-flex h-8 items-center gap-1.5 rounded-[3px] border-[1.5px] border-warning px-2.5 font-mono text-[11px] tracking-[0.1em] text-warning uppercase">
-          <TriangleAlert className="h-3.5 w-3.5" aria-hidden="true" />
-          Review 3
-        </span>
+        <Tag tone="warning">Review 3</Tag>
       </div>
 
-      <ul className="divide-y divide-border border-y border-foreground/70">
+      <ul className="divide-y divide-border border-y border-border">
         {txRows.map((tx) => (
-          <li key={tx.description} className="px-3 py-2.5">
-            <div className="flex items-center gap-3">
-              <span className="w-11 shrink-0 text-[11px] text-muted-foreground tabular-nums">{tx.date}</span>
+          <li key={tx.description} className="py-3">
+            <div className="flex items-baseline gap-3">
+              <span className="t-label w-12 shrink-0 text-muted-foreground">{tx.date}</span>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-mono text-[12px] text-foreground">{tx.description}</p>
+                <p className="truncate font-mono text-[11.5px] text-foreground">{tx.description}</p>
                 {tx.category ? (
-                  <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                    <span className={cn("h-1.5 w-1.5", tx.dot)} aria-hidden="true" />
-                    {tx.category}
-                    {tx.reason && <span className="hidden sm:inline">· {tx.reason}</span>}
+                  <p className="mt-1 flex items-center gap-2 text-[12px] text-muted-foreground">
+                    <Mark className={cn("w-2.5", tx.cat)} />
+                    <span className="truncate">
+                      {tx.category}
+                      {tx.reason && <span className="max-sm:hidden"> · {tx.reason}</span>}
+                    </span>
                   </p>
                 ) : (
-                  <p className="mt-0.5 flex items-center gap-1 text-[11px] text-warning">
-                    <TriangleAlert className="h-3 w-3" aria-hidden="true" />
-                    Needs review · low confidence
-                  </p>
+                  <p className="mt-1 text-[12px] text-warning">Needs review · low confidence</p>
                 )}
               </div>
-              <Amount value={tx.amount} className="text-[13px]" />
+              <Amount value={tx.amount} />
             </div>
             {!tx.category && (
-              <div className="mt-2 flex flex-wrap gap-1.5 pl-14">
+              <div className="mt-2.5 flex flex-wrap gap-1.5 pl-15">
                 {["Office supplies", "Shopping"].map((s) => (
-                  <span key={s} className="rounded-[3px] border border-dashed border-foreground/50 px-2 py-0.5 font-mono text-[11px] text-foreground">
+                  <span key={s} className="inline-flex h-6 items-center rounded-full border border-dashed border-foreground/40 px-2.5 text-[12px]">
                     {s}?
                   </span>
                 ))}
@@ -93,76 +101,67 @@ export function TrackingPreview() {
         ))}
       </ul>
 
-      <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-        <Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />
+      <p className="flex items-center gap-2 text-[12px] text-muted-foreground">
+        <Mark className="bg-success" />
         Rule saved: future “wework” charges go to Coworking.
       </p>
-    </div>
+    </Screen>
   )
 }
 
 /* ------------------------------------------------------------------ */
 
 const quarters = [
-  { label: "Q1", due: "30 Apr", amount: 2370, status: "paid" as const },
-  { label: "Q2", due: "31 Jul", amount: 2370, status: "paid" as const },
-  { label: "Q3", due: "31 Oct", amount: 2370, status: "paid" as const },
-  { label: "Q4", due: "31 Jan", amount: 2370, status: "upcoming" as const },
+  { label: "Q1", due: "30 Apr", amount: 2370, paid: true },
+  { label: "Q2", due: "31 Jul", amount: 2370, paid: true },
+  { label: "Q3", due: "31 Oct", amount: 2370, paid: true },
+  { label: "Q4", due: "31 Jan", amount: 2370, paid: false },
 ]
 
 export function TaxPreview() {
   const profit = 47400
   const rate = 0.2
   const estimate = profit * rate
-  const paid = quarters.filter((q) => q.status === "paid").reduce((sum, q) => sum + q.amount, 0)
+  const paid = quarters.filter((q) => q.paid).reduce((sum, q) => sum + q.amount, 0)
 
   return (
-    <div className="space-y-3">
-      <div className="border-b border-border pb-3.5">
-        <p className="font-mono text-[10.5px] tracking-[0.14em] text-muted-foreground uppercase">Estimated tax this year</p>
-        <p className="mt-1 font-mono text-3xl font-medium tracking-tight tabular-nums text-foreground">{usd(estimate)}</p>
-        <p className="mt-1 text-[11px] text-muted-foreground tabular-nums">
+    <Screen>
+      <div>
+        <p className="t-label text-muted-foreground">Estimated tax this year</p>
+        <p className="t-figure mt-3 text-[2.5rem]">{usd(estimate)}</p>
+        <p className="mt-2 text-[12px] text-muted-foreground tabular-nums">
           {usd(profit)} taxable profit × {rate * 100}% illustrative rate
         </p>
-        <div className="mt-3 h-2 border border-foreground/70">
-          <div className="h-full bg-foreground" style={{ width: `${(paid / estimate) * 100}%` }} />
-        </div>
-        <p className="mt-1.5 text-[11px] text-muted-foreground tabular-nums">
+        <DashMeter value={paid / estimate} className="mt-4" />
+        <p className="mt-2 text-[12px] text-muted-foreground tabular-nums">
           {usd(paid)} paid · {usd(estimate - paid)} to go
         </p>
       </div>
 
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-4">
         {quarters.map((q) => (
-          <li key={q.label} className="border-t-2 border-foreground pt-2">
-            <p className="flex items-center justify-between text-[11px] text-muted-foreground">
-              {q.label}
-              {q.status === "paid" ? (
-                <span className="inline-flex items-center gap-0.5 text-foreground">
-                  <Check className="h-3 w-3 text-success" aria-hidden="true" />
+          <li key={q.label} className={cn("border-t pt-2.5", q.paid ? "border-border-strong" : "border-border")}>
+            <p className="flex items-center justify-between gap-2">
+              <span className="t-label text-muted-foreground">{q.label}</span>
+              {q.paid ? (
+                <Tag size="sm" tone="success">
                   Paid
-                </span>
+                </Tag>
               ) : (
-                <span className="inline-flex items-center gap-0.5">
-                  <Clock className="h-3 w-3" aria-hidden="true" />
-                  Next
-                </span>
+                <Tag size="sm">Next</Tag>
               )}
             </p>
-            <p className="mt-1 font-mono text-sm tabular-nums text-foreground">{usd(q.amount)}</p>
-            <p className="text-[11px] text-muted-foreground">due {q.due}</p>
+            <p className="mt-2 tabular-nums">{usd(q.amount)}</p>
+            <p className="text-[12px] text-muted-foreground">due {q.due}</p>
           </li>
         ))}
       </ul>
 
-      <div className="flex items-start gap-2.5 border-l-2 border-foreground py-1 pl-3">
-        <PenLine className="mt-0.5 h-4 w-4 shrink-0 text-foreground" aria-hidden="true" />
-        <p className="text-[13px] leading-relaxed text-foreground">
-          Set aside <span className="font-semibold tabular-nums">{usd(480)}</span> from INV-014.{" "}
-          <span className="text-muted-foreground">What if income rises 10%? Tax goes up by {usd(estimate * 0.1)}.</span>
-        </p>
-      </div>
-    </div>
+      <p className="rounded-md border border-border bg-background px-3.5 py-3 leading-relaxed">
+        Set aside <span className="font-medium tabular-nums">{usd(480)}</span> from INV-014.{" "}
+        <span className="text-muted-foreground">What if income rises 10%? Tax goes up by {usd(estimate * 0.1)}.</span>
+      </p>
+    </Screen>
   )
 }
 
@@ -189,127 +188,113 @@ export function AnalyticsPreview() {
   const splitX = (balance.length - 1) * step
 
   return (
-    <div className="space-y-3">
-      <div className="border-b border-border pb-3.5">
-        <div className="flex items-baseline justify-between gap-3">
+    <Screen>
+      <div>
+        <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="font-mono text-[10.5px] tracking-[0.14em] text-muted-foreground uppercase">Balance, with 3-month forecast</p>
-            <p className="mt-1 font-mono text-2xl font-medium tracking-tight tabular-nums text-foreground">{usd(balance[balance.length - 1])}</p>
+            <p className="t-label text-muted-foreground">Balance, with 3-month forecast</p>
+            <p className="t-figure mt-3 text-[2rem]">{usd(balance[balance.length - 1])}</p>
           </div>
-          <p className="text-right text-[11px] text-muted-foreground">
-            In 3 months
-            <span className="block font-mono text-sm tabular-nums text-foreground">{usd(projected[projected.length - 1])}</span>
-          </p>
+          <div className="text-right">
+            <p className="t-label text-muted-foreground">In 3 months</p>
+            <p className="mt-3 tabular-nums">{usd(projected[projected.length - 1])}</p>
+          </div>
         </div>
-        <svg viewBox={`0 0 ${w} ${h}`} className="mt-3 h-auto w-full overflow-visible" aria-hidden="true">
-          <rect x={splitX} y={0} width={w - splitX} height={h} className="fill-secondary" />
-          <polyline points={actualPts} fill="none" strokeWidth={2} strokeLinejoin="round" className="stroke-foreground" />
+        <svg viewBox={`0 0 ${w} ${h}`} className="mt-4 h-auto w-full overflow-visible" aria-hidden="true">
+          <rect x={splitX} y={0} width={w - splitX} height={h} className="fill-muted" />
+          <line x1={0} x2={w} y1={h} y2={h} strokeWidth={1} className="stroke-border" vectorEffect="non-scaling-stroke" />
+          <polyline points={actualPts} fill="none" strokeWidth={2} strokeLinejoin="miter" className="stroke-foreground" vectorEffect="non-scaling-stroke" />
           <polyline
             points={projectedPts}
             fill="none"
             strokeWidth={2}
-            strokeDasharray="4 4"
-            strokeLinejoin="round"
-            className="stroke-foreground/60"
+            strokeDasharray="6 4"
+            className="stroke-brand"
+            vectorEffect="non-scaling-stroke"
           />
         </svg>
-        <div className="mt-1 flex justify-between text-[11px] text-muted-foreground">
+        <div className="t-label mt-2 flex justify-between text-muted-foreground">
           <span>Jun</span>
           <span>Today</span>
           <span>Feb</span>
         </div>
       </div>
 
-      <ul className="space-y-2.5">
+      <ul className="space-y-3.5 border-t border-border pt-4">
         {budgets.map((b) => {
           const pct = b.spent / b.limit
           const near = pct >= 0.9
           return (
             <li key={b.name}>
-              <div className="flex items-baseline justify-between text-[13px]">
-                <span className="text-foreground">{b.name}</span>
-                <span className="text-[11px] text-muted-foreground tabular-nums">
+              <div className="flex items-baseline justify-between gap-3">
+                <span>{b.name}</span>
+                <span className="text-[12px] text-muted-foreground tabular-nums">
                   {usd(b.spent)} of {usd(b.limit)}
                   {near && <span className="ml-1.5 text-warning">· {Math.round(pct * 100)}%</span>}
                 </span>
               </div>
-              <div className="mt-1 h-2 border border-foreground/60">
-                <div
-                  className={cn("h-full", near ? "bg-warning" : "bg-foreground")}
-                  style={{ width: `${pct * 100}%` }}
-                />
-              </div>
+              <DashMeter value={pct} className="mt-2" tone={near ? "warning" : "ink"} />
             </li>
           )
         })}
       </ul>
-    </div>
+    </Screen>
   )
 }
 
 /* ------------------------------------------------------------------ */
 
 const invoices = [
-  { number: "INV-014", client: "Northwind Studio", amount: 2400, status: "paid" as const, note: "Paid today" },
-  { number: "INV-015", client: "Lumen Labs", amount: 1850, status: "sent" as const, note: "Due in 6 days" },
-  { number: "INV-012", client: "Harbor & Co", amount: 3200, status: "overdue" as const, note: "34 days late" },
-  { number: "INV-016", client: "Fieldnote", amount: 900, status: "draft" as const, note: "Not sent yet" },
-]
+  { number: "INV-014", client: "Northwind Studio", amount: 2400, status: "paid", note: "Paid today" },
+  { number: "INV-015", client: "Lumen Labs", amount: 1850, status: "sent", note: "Due in 6 days" },
+  { number: "INV-012", client: "Harbor & Co", amount: 3200, status: "overdue", note: "34 days late" },
+  { number: "INV-016", client: "Fieldnote", amount: 900, status: "draft", note: "Not sent yet" },
+] as const
 
-const statusStyle = {
-  paid: { label: "Paid", icon: Check, className: "border-success text-success", iconClass: "" },
-  sent: { label: "Sent", icon: Send, className: "border-foreground text-foreground", iconClass: "" },
-  overdue: {
-    label: "Overdue",
-    icon: CircleAlert,
-    className: "border-destructive text-destructive",
-    iconClass: "",
-  },
-  draft: { label: "Draft", icon: PenLine, className: "border-dashed border-muted-foreground text-muted-foreground", iconClass: "" },
+function StatusTag({ status }: { status: (typeof invoices)[number]["status"] }) {
+  if (status === "paid") return <Tag size="sm" tone="success">Paid</Tag>
+  if (status === "overdue") return <Tag size="sm" tone="destructive">Overdue</Tag>
+  if (status === "draft")
+    return (
+      <Tag size="sm" className="border-dashed text-muted-foreground">
+        Draft
+      </Tag>
+    )
+  return <Tag size="sm">Sent</Tag>
 }
 
 export function InvoicesPreview() {
   return (
-    <div className="space-y-3">
-      <ul className="divide-y divide-border border-y border-foreground/70">
-        {invoices.map((inv) => {
-          const s = statusStyle[inv.status]
-          return (
-            <li key={inv.number} className="flex items-center gap-3 px-3 py-2.5">
-              <div className="min-w-0 flex-1">
-                <p className="text-[13px] font-medium text-foreground">
-                  {inv.client}
-                  <span className="ml-2 font-mono text-[11px] font-normal text-muted-foreground">{inv.number}</span>
-                </p>
-                <p className="text-[11px] text-muted-foreground">{inv.note}</p>
-              </div>
-              <span
-                className={cn("inline-flex shrink-0 -rotate-2 items-center gap-1 rounded-[2px] border-[1.5px] px-1.5 py-0.5 font-mono text-[10.5px] font-medium tracking-[0.1em] uppercase", s.className)}
-              >
-                <s.icon className={cn("h-3 w-3", s.iconClass)} aria-hidden="true" />
-                {s.label}
-              </span>
-              <span className="w-16 shrink-0 text-right font-mono text-[13px] tabular-nums text-foreground">{usd(inv.amount)}</span>
-            </li>
-          )
-        })}
+    <Screen>
+      <ul className="divide-y divide-border border-y border-border">
+        {invoices.map((inv) => (
+          <li key={inv.number} className="flex items-center gap-3 py-3">
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-medium">
+                {inv.client}
+                <span className="t-label ml-2 font-normal text-muted-foreground">{inv.number}</span>
+              </p>
+              <p className="mt-0.5 text-[12px] text-muted-foreground">{inv.note}</p>
+            </div>
+            <StatusTag status={inv.status} />
+            <span className="w-16 shrink-0 text-right tabular-nums">{usd(inv.amount)}</span>
+          </li>
+        ))}
       </ul>
 
-      <div className="flex items-center gap-2.5 rounded-[3px] bg-primary px-3 py-2.5 text-primary-foreground">
-        <span className="flex h-5 w-5 shrink-0 items-center justify-center bg-lime text-ink">
-          <Check className="h-3.5 w-3.5" aria-hidden="true" />
-        </span>
-        <p className="text-[13px]">
-          INV-014 marked paid · <span className="font-mono tabular-nums">+$2,400</span> added to income
+      <div className="flex items-center gap-3 rounded-md bg-foreground px-3.5 py-3 text-background">
+        <Mark className="bg-current" />
+        <p>
+          INV-014 marked paid · <span className="tabular-nums">+$2,400</span> added to income
         </p>
       </div>
-    </div>
+    </Screen>
   )
 }
 
 /* ------------------------------------------------------------------ */
 
-const components = [
+const checks = [
   { name: "Savings rate", score: 80 },
   { name: "Emergency buffer", score: 35 },
   { name: "Tax readiness", score: 55 },
@@ -317,70 +302,53 @@ const components = [
 
 export function InsightsPreview() {
   const score = 68
-  const r = 26
-  const c = 2 * Math.PI * r
-
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-4 border-b border-border pb-3.5">
-        <div className="relative h-16 w-16 shrink-0">
-          <svg viewBox="0 0 64 64" className="h-16 w-16 -rotate-90" aria-hidden="true">
-            <circle cx="32" cy="32" r={r} fill="none" strokeWidth={6} className="stroke-secondary" />
-            <circle
-              cx="32"
-              cy="32"
-              r={r}
-              fill="none"
-              strokeWidth={6}
-              strokeLinecap="butt"
-              strokeDasharray={c}
-              strokeDashoffset={c * (1 - score / 100)}
-              className="stroke-foreground"
-            />
-          </svg>
-          <span className="absolute inset-0 flex items-center justify-center font-mono text-base font-medium tabular-nums text-foreground">
+    <Screen>
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-end gap-x-6">
+        <div>
+          <p className="t-label text-muted-foreground">Health score</p>
+          <p className="t-figure mt-3 text-[2.5rem]">
             {score}
-          </span>
+            <span className="ml-1 text-[14px] tracking-normal text-muted-foreground">/ 100</span>
+          </p>
         </div>
-        <ul className="min-w-0 flex-1 space-y-1.5">
-          {components.map((comp) => (
-            <li key={comp.name} className="grid grid-cols-[1fr_72px] items-center gap-2 text-[11px] text-muted-foreground">
-              {comp.name}
-              <span className="h-2 border border-foreground/60">
-                <span className="block h-full bg-foreground/80" style={{ width: `${comp.score}%` }} />
-              </span>
+        <ul className="space-y-2">
+          {checks.map((c) => (
+            <li key={c.name} className="grid grid-cols-[minmax(0,1fr)_5.5rem] items-center gap-3 text-[12px] text-muted-foreground">
+              <span className="truncate">{c.name}</span>
+              <DashMeter value={c.score / 100} of={10} />
             </li>
           ))}
         </ul>
       </div>
 
-      <ul className="space-y-2">
-        <li className="border-l-2 border-warning py-1 pl-3">
-          <p className="flex items-center gap-1.5 text-[13px] font-medium text-foreground">
-            <TriangleAlert className="h-3.5 w-3.5 text-warning" aria-hidden="true" />
-            Tax set-aside is $1,580 short
-          </p>
-          <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-            You set aside 14% of income; your illustrative rate is 20%.
-          </p>
-          <p className="mt-2 inline-flex items-center gap-1 font-mono text-[10.5px] font-medium tracking-[0.1em] text-foreground uppercase">
-            Review tax set-aside <ArrowRight className="h-3 w-3" aria-hidden="true" />
-          </p>
-        </li>
-        <li className="ruled flex items-center gap-2.5 rounded-[3px] border border-foreground/60 bg-card p-3 [--rule:1.25rem]">
-          <GraduationCap className="h-4 w-4 shrink-0 text-foreground" aria-hidden="true" />
-          <p className="text-[13px] text-foreground">
-            2-min lesson: <span className="font-medium">Set aside tax as you earn</span>
-          </p>
-        </li>
-      </ul>
-
-      <div className="flex items-center gap-2 rounded-[3px] border border-foreground/70 bg-background px-2.5 py-2 text-[12px]">
-        <span className="font-mono text-foreground">coffee 4.50 yesterday</span>
-        <ArrowRight className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
-        <span className="text-muted-foreground">Eating out</span>
-        <span className="ml-auto font-mono tabular-nums text-foreground">{"−"}$4.50</span>
+      <div className="border-t border-border pt-4">
+        <div className="flex items-center gap-2">
+          <Tag size="sm" tone="warning">
+            Weak point
+          </Tag>
+        </div>
+        <p className="mt-2.5 font-medium">Tax set-aside is $1,580 short</p>
+        <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">You set aside 14% of income; your illustrative rate is 20%.</p>
+        <p className="mt-2.5 flex items-center gap-2 font-medium">
+          <Mark className="w-4" />
+          Review tax set-aside
+        </p>
       </div>
-    </div>
+
+      <p className="flex items-center justify-between gap-3 rounded-md border border-border bg-background px-3.5 py-3">
+        <span>
+          <span className="t-label mr-2 text-muted-foreground">2-min lesson</span>
+          Set aside tax as you earn
+        </span>
+      </p>
+
+      <p className="flex items-center gap-2.5 rounded-md border border-input px-3 py-2.5">
+        <span className="font-mono text-[11.5px]">coffee 4.50 yesterday</span>
+        <Mark className="w-3 bg-muted-foreground" />
+        <span className="truncate text-muted-foreground">Eating out</span>
+        <span className="ml-auto tabular-nums">−$4.50</span>
+      </p>
+    </Screen>
   )
 }

@@ -14,12 +14,5 @@ export default defineConfig([
       '@typescript-eslint/no-unused-vars': 'off',
     },
   },
-  {
-    // three.js scenes mutate materials, uniforms and typed arrays in place every frame, by design.
-    files: ['components/three/**'],
-    rules: {
-      'react-hooks/immutability': 'off',
-    },
-  },
   globalIgnores(['.next/**', 'out/**', 'build/**', 'coverage/**', 'next-env.d.ts']),
 ])

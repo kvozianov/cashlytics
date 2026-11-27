@@ -5,44 +5,37 @@ import Link from 'next/link'
 import { useHealthScore } from '@/lib/demo/hooks'
 import { cn } from '@/lib/utils'
 
-/** Compact financial health score that links to Insights. */
+/** Compact financial health score that links to Insights: label, figure, a hairline scale. */
 export function HealthBadge({ collapsed = false, className }: { collapsed?: boolean; className?: string }) {
   const health = useHealthScore()
   const label = `Financial health ${health.score} out of 100, ${health.label}. Open insights.`
+  if (collapsed) {
+    return (
+      <Link
+        href="/demo/insights"
+        aria-label={label}
+        title={label}
+        className={cn('flex h-11 items-center justify-center rounded-md transition-colors hover:bg-muted', className)}
+      >
+        <span className="t-figure text-lg">{health.score}</span>
+      </Link>
+    )
+  }
   return (
-    <Link
-      href="/demo/insights"
-      aria-label={label}
-      title={collapsed ? label : undefined}
-      className={cn(
-        'group flex items-center gap-3 rounded-md border border-border bg-card px-3 py-2.5 transition-colors hover:border-foreground/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-        collapsed && 'justify-center px-0',
-        className,
-      )}
-    >
-      <span className="relative flex size-9 shrink-0 items-center justify-center">
-        <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90" aria-hidden="true">
-          <circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" strokeWidth="3" className="text-muted" />
-          <circle
-            cx="18"
-            cy="18"
-            r="15.5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeDasharray={`${(health.score / 100) * 97.4} 97.4`}
-            className="text-foreground transition-[stroke-dasharray] duration-300"
-          />
-        </svg>
-        <span className="font-mono text-xs font-medium tabular-nums">{health.score}</span>
-      </span>
-      {!collapsed && (
-        <span className="min-w-0 leading-tight">
-          <span className="block text-[13px] font-medium">Health {health.grade}</span>
-          <span className="block truncate text-xs text-muted-foreground">{health.label}</span>
+    <Link href="/demo/insights" aria-label={label} className={cn('group block rounded-md px-3 py-3 transition-colors duration-150 hover:bg-muted', className)}>
+      <span className="flex items-baseline justify-between gap-2">
+        <span className="t-label text-muted-foreground">Health</span>
+        <span className="text-xs text-muted-foreground">
+          Grade {health.grade} · {health.label}
         </span>
-      )}
+      </span>
+      <span className="mt-2 flex items-baseline gap-1">
+        <span className="t-figure text-[1.75rem]">{health.score}</span>
+        <span className="text-xs text-muted-foreground">/100</span>
+      </span>
+      <span aria-hidden="true" className="mt-2.5 block h-[2px] bg-border">
+        <span className="block h-full bg-foreground transition-[width] duration-300 ease-out motion-reduce:transition-none" style={{ width: `${health.score}%` }} />
+      </span>
     </Link>
   )
 }

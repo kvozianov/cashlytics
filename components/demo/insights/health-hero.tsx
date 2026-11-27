@@ -3,8 +3,8 @@
 import { ChevronDown, Info } from 'lucide-react'
 import { useState } from 'react'
 
-import { Odometer, Stamp } from '@/components/brand'
-import { RadialGauge, toneVar } from '@/components/demo/charts'
+import { Odometer, Tag } from '@/components/system'
+import { ScoreTicks, toneVar } from '@/components/demo/charts'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { pct } from '@/lib/demo/format'
@@ -47,50 +47,55 @@ export function HealthHero() {
     ? `${weakest.map((c) => c.label.toLowerCase()).join(' and ')} ${weakest.length === 1 ? 'is' : 'are'} pulling it down; ${strongest.label.toLowerCase()} is the strongest part.`
     : 'Every part of the score is in good shape.'
 
+  const tagTone = health.score >= 70 ? 'success' : health.score >= 45 ? 'neutral' : 'destructive'
+
   return (
     <Collapsible asChild open={open} onOpenChange={setOpen}>
-    <section aria-labelledby="health-title" data-tour="health">
-      <h2 id="health-title" className="sr-only">
-        Financial health score
-      </h2>
-      <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-10">
-        <div className="flex items-center gap-5">
-          <RadialGauge value={health.score} label={`Financial health ${health.score} out of 100, grade ${health.grade}`} className="w-36 sm:w-44">
-            <Odometer value={health.score} className="text-5xl font-medium tracking-tight" rollOnMount={false} />
-            <span className="mt-1 text-xs text-muted-foreground">out of 100</span>
-          </RadialGauge>
-          <Stamp size="md" rotate={-3} tone={health.score >= 70 ? 'success' : health.score >= 45 ? 'ink' : 'signal'} subline={health.label} className="sm:hidden">
-            Grade {health.grade}
-          </Stamp>
-        </div>
-        <div className="min-w-0 max-w-xl space-y-4">
-          <Stamp size="md" rotate={-3} tone={health.score >= 70 ? 'success' : health.score >= 45 ? 'ink' : 'signal'} subline={health.label} className="hidden sm:inline-flex">
-            Grade {health.grade}
-          </Stamp>
-          <p className="font-display text-xl leading-snug font-medium text-pretty sm:text-2xl">{verdict.charAt(0).toUpperCase() + verdict.slice(1)}</p>
-          <CollapsibleTrigger className="inline-flex items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline">
+      <section aria-labelledby="health-title" data-tour="health">
+        <h2 id="health-title" className="sr-only">
+          Financial health score
+        </h2>
+        <div className="grid gap-10 border-t border-border pt-6 lg:grid-cols-12 lg:gap-x-8">
+          <div className="min-w-0 lg:col-span-5">
+            <p className="flex items-center justify-between gap-3">
+              <span className="t-label text-muted-foreground">Financial health</span>
+              <Tag tone={tagTone}>
+                Grade {health.grade} · {health.label}
+              </Tag>
+            </p>
+            <p className="mt-6 flex items-baseline gap-2">
+              <span className="t-figure text-[clamp(5rem,10vw,8.5rem)] tracking-[-0.05em] text-brand">
+                <Odometer value={health.score} rollOnMount={false} />
+              </span>
+              <span className="text-lg text-muted-foreground">/100</span>
+            </p>
+            <ScoreTicks value={health.score} tone="brand" label={`Financial health ${health.score} out of 100, grade ${health.grade}`} className="mt-6" />
+          </div>
+          <div className="min-w-0 lg:col-span-6 lg:col-start-7 lg:self-end">
+            <p className="text-[clamp(1.25rem,2vw,1.625rem)] leading-[1.3] tracking-[-0.015em] text-pretty">{verdict.charAt(0).toUpperCase() + verdict.slice(1)}</p>
+            <CollapsibleTrigger className="group mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-medium transition-colors duration-150 hover:text-brand">
               How the score is built
-              <ChevronDown aria-hidden="true" className={cn('size-4 transition-transform duration-200', open && 'rotate-180')} />
-          </CollapsibleTrigger>
+              <ChevronDown aria-hidden="true" className={cn('size-4 transition-transform duration-200 ease-out', open && 'rotate-180')} />
+            </CollapsibleTrigger>
+          </div>
         </div>
-      </div>
 
         <CollapsibleContent className="pt-8">
-          <p className="mb-3 max-w-2xl text-sm text-pretty text-muted-foreground">
+          <p className="mb-4 max-w-2xl text-sm text-pretty text-muted-foreground">
             Six rule-based checks, weighted and added up. Every threshold is written out under the info buttons; no AI model is involved.
           </p>
           <ul className="divide-y divide-border border-y border-border">
             {health.components.map((c) => (
-              <li key={c.id} className="grid grid-cols-[minmax(0,1fr)_auto_2rem] items-center gap-x-4 gap-y-2 py-3 sm:grid-cols-[12rem_minmax(0,1fr)_8rem_2rem]">
+              <li key={c.id} className="grid grid-cols-[minmax(0,1fr)_auto_2.75rem] items-center gap-x-4 gap-y-2 py-3 sm:grid-cols-[13rem_minmax(0,1fr)_8rem_2.75rem]">
                 <span className="min-w-0 text-sm font-medium">{c.label}</span>
-                <span className="relative col-span-3 row-start-2 h-2 rounded-[2px] bg-muted sm:col-span-1 sm:col-start-2 sm:row-start-1" aria-hidden="true">
+                <span className="relative col-span-3 row-start-2 h-1 bg-border sm:col-span-1 sm:col-start-2 sm:row-start-1" aria-hidden="true">
                   <span
-                    className="absolute inset-y-0 left-0 rounded-[2px] transition-[width] duration-500 ease-out motion-reduce:transition-none"
+                    className="absolute inset-y-0 left-0 transition-[width] duration-500 ease-out motion-reduce:transition-none"
                     style={{ width: `${Math.max(1.5, c.score)}%`, backgroundColor: toneVar[STATUS_TONE[c.status]] }}
                   />
                 </span>
                 <span className="text-right text-sm">
-                  <span className="font-mono tabular-nums">{c.display}</span>
+                  <span className="tabular-nums">{c.display}</span>
                   <span className="sr-only">
                     , {STATUS_WORD[c.status]}, {c.score} out of 100
                   </span>
@@ -100,17 +105,17 @@ export function HealthHero() {
                     <button
                       type="button"
                       aria-label={`How ${c.label.toLowerCase()} is calculated`}
-                      className="flex size-8 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+                      className="flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:size-9"
                     >
-                      <Info className="size-4" aria-hidden="true" />
+                      <Info className="size-4" aria-hidden="true" strokeWidth={1.75} />
                     </button>
                   </PopoverTrigger>
                   <PopoverContent align="end" className="w-80 space-y-2 text-sm">
-                    <p className="font-medium">
-                      {c.label} · {c.score}/100 · {STATUS_WORD[c.status].toLowerCase()}
+                    <p className="t-label text-muted-foreground">
+                      {c.label} · {c.score}/100 · {STATUS_WORD[c.status]}
                     </p>
-                    <p className="text-muted-foreground">{c.detail}</p>
-                    <p className="border-t border-border pt-2 text-[13px]">{formula(c.id, business)}</p>
+                    <p>{c.detail}</p>
+                    <p className="border-t border-border pt-2 text-[13px] text-muted-foreground">{formula(c.id, business)}</p>
                     <p className="text-xs text-muted-foreground">Counts for {pct(c.weight)} of the total score.</p>
                   </PopoverContent>
                 </Popover>
@@ -118,7 +123,7 @@ export function HealthHero() {
             ))}
           </ul>
         </CollapsibleContent>
-    </section>
+      </section>
     </Collapsible>
   )
 }

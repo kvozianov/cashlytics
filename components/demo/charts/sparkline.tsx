@@ -1,11 +1,10 @@
-import { useId } from 'react'
-
 import { cn } from '@/lib/utils'
 
-export type ChartTone = 'ink' | 'success' | 'signal' | 'warning' | 'muted'
+export type ChartTone = 'ink' | 'brand' | 'success' | 'signal' | 'warning' | 'muted'
 
 export const toneVar: Record<ChartTone, string> = {
   ink: 'var(--foreground)',
+  brand: 'var(--brand)',
   success: 'var(--success)',
   signal: 'var(--destructive)',
   warning: 'var(--warning)',
@@ -15,7 +14,7 @@ export const toneVar: Record<ChartTone, string> = {
 export interface SparklineProps {
   values: number[]
   tone?: ChartTone
-  /** Light wash under the line. */
+  /** Flat light wash under the line (no gradient). */
   area?: boolean
   /** Dot on the last point. Default true. */
   showLast?: boolean
@@ -28,7 +27,6 @@ export interface SparklineProps {
 
 /** A tiny trend line. Scales to its box (give it a width and height with `className`). */
 export function Sparkline({ values, tone = 'ink', area = false, showLast = true, zeroLine = false, label, className }: SparklineProps) {
-  const id = useId()
   const w = 100
   const h = 32
   const pad = 3
@@ -48,23 +46,13 @@ export function Sparkline({ values, tone = 'ink', area = false, showLast = true,
         {zeroLine && min < 0 && max > 0 && (
           <line x1={0} x2={w} y1={y(0)} y2={y(0)} stroke="var(--border)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
         )}
-        {area && (
-          <>
-            <defs>
-              <linearGradient id={`${id}-a`} x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stopColor={color} stopOpacity={0.14} />
-                <stop offset="1" stopColor={color} stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <path d={`${d}L${w},${h}L0,${h}Z`} fill={`url(#${id}-a)`} />
-          </>
-        )}
-        <path d={d} fill="none" stroke={color} strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        {area && <path d={`${d}L${w},${h}L0,${h}Z`} fill={color} fillOpacity={0.08} />}
+        <path d={d} fill="none" stroke={color} strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="butt" vectorEffect="non-scaling-stroke" />
       </svg>
       {showLast && (
         <span
           aria-hidden="true"
-          className="absolute size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-card"
+          className="absolute size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-background"
           style={{ left: `${(lastX / w) * 100}%`, top: `${(lastY / h) * 100}%`, backgroundColor: color }}
         />
       )}

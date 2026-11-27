@@ -3,6 +3,7 @@
 import { useId, useState } from 'react'
 
 import { ChangeList, takeSnapshot, type Snapshot } from '@/components/demo/invoices/knock-on'
+import { Tag, type TagTone } from '@/components/system'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -15,88 +16,70 @@ import { useDemo } from '@/lib/demo/store'
 import type { QuarterStatus, TaxEstimate, TaxQuarter } from '@/lib/demo/tax'
 import { cn } from '@/lib/utils'
 
-const STAMP: Record<QuarterStatus, { text: string }> = {
-  paid: { text: 'Paid' },
-  overdue: { text: 'Overdue' },
-  due: { text: 'Due soon' },
-  upcoming: { text: 'Upcoming' },
+const STATUS: Record<QuarterStatus, { text: string; tone: TagTone }> = {
+  paid: { text: 'Paid', tone: 'success' },
+  overdue: { text: 'Overdue', tone: 'destructive' },
+  due: { text: 'Due soon', tone: 'warning' },
+  upcoming: { text: 'Upcoming', tone: 'neutral' },
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const span = (q: TaxQuarter) => `${MONTHS[Number(q.periodStart.slice(5, 7)) - 1]}–${MONTHS[Number(q.periodEnd.slice(5, 7)) - 1]}`
 
-/** The four quarterly payments as a timeline, each stamped with its status. */
+/** The four quarterly payments side by side, each tagged with its status. */
 export function Schedule({ estimate }: { estimate: TaxEstimate }) {
   const { today } = useDemo()
   const [paying, setPaying] = useState<TaxQuarter | null>(null)
   const [after, setAfter] = useState<{ quarter: TaxQuarter; before: Snapshot } | null>(null)
 
   return (
-    <section id="schedule" aria-labelledby="schedule-title" className="scroll-mt-40 sm:scroll-mt-28 rounded-md border border-border bg-card data-[flash]:outline-2 data-[flash]:outline-offset-4 data-[flash]:outline-lime">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border px-4 py-3 sm:px-6">
-        <div>
-          <h2 id="schedule-title" className="text-sm font-semibold tracking-tight">
-            Quarterly payments, {estimate.year}
-          </h2>
-          <p className="text-[13px] text-muted-foreground">Tax is paid in four instalments. Each covers the profit made in its quarter.</p>
-        </div>
+    <section
+      id="schedule"
+      aria-labelledby="schedule-title"
+      className="scroll-mt-40 rounded-md outline-offset-8 transition-[outline-color] duration-300 data-[flash]:outline-2 data-[flash]:outline-brand sm:scroll-mt-28"
+    >
+      <div className="mb-5 space-y-1">
+        <h2 id="schedule-title" className="text-lg font-medium tracking-[-0.01em]">
+          Quarterly payments, {estimate.year}
+        </h2>
+        <p className="text-[14px] text-muted-foreground">Tax is paid in four instalments. Each covers the profit made in its quarter.</p>
       </div>
 
-      <ol className="relative grid grid-cols-[minmax(0,1fr)] sm:grid-cols-2 xl:grid-cols-4">
-        {estimate.quarters.map((q, i) => {
+      <ol className="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-8 sm:grid-cols-2 xl:grid-cols-4">
+        {estimate.quarters.map((q) => {
           const open = Math.max(0, q.amount - q.paid)
-          const s = STAMP[q.status]
+          const s = STATUS[q.status]
           return (
             <li
               key={q.quarter}
               className={cn(
-                'relative flex flex-col gap-3 border-border p-4 sm:p-5',
-                i > 0 && 'border-t sm:border-t-0',
-                i % 2 === 1 && 'sm:border-l',
-                i >= 2 && 'sm:border-t xl:border-t-0',
-                i === 2 && 'xl:border-l',
+                'flex flex-col gap-4 border-t-2 pt-4',
+                q.status === 'paid' ? 'border-success' : q.status === 'overdue' ? 'border-destructive' : q.status === 'due' ? 'border-foreground' : 'border-border',
               )}
             >
-              <div className="flex items-center gap-2">
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'size-2.5 rounded-full border-2',
-                    q.status === 'paid' ? 'border-success bg-success' : q.status === 'overdue' ? 'border-destructive bg-destructive' : 'border-foreground bg-card',
-                  )}
-                />
-                <span aria-hidden="true" className="h-px flex-1 bg-border" />
-              </div>
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="font-mono text-sm font-medium">{q.label}</p>
-                  <p className="text-[12.5px] text-muted-foreground">
+                  <p className="text-[15px] font-medium">{q.label}</p>
+                  <p className="text-[13px] text-muted-foreground">
                     {span(q)} profit · due {formatDate(q.dueDate, { year: q.dueDate.slice(0, 4) !== String(estimate.year) })}
                   </p>
                 </div>
-                <span
-                  className={cn(
-                    'rounded-[2px] border border-current px-1.5 py-px font-mono text-[11px] font-medium tracking-[0.12em] whitespace-nowrap uppercase',
-                    q.status === 'paid' ? 'text-success' : q.status === 'overdue' ? 'text-destructive' : 'text-muted-foreground',
-                  )}
-                >
+                <Tag size="sm" tone={s.tone}>
                   {s.text}
-                </span>
+                </Tag>
               </div>
-              <dl className="space-y-1 text-[13px]">
-                <div className="flex items-baseline gap-2">
+              <dl className="space-y-1 text-[14px] tabular-nums">
+                <div className="flex items-baseline justify-between gap-2">
                   <dt className="text-muted-foreground">{q.periodEnd <= today ? 'Estimate' : 'Projected'}</dt>
-                  <span aria-hidden="true" className="ldr-leader" />
-                  <dd className="font-mono tabular-nums">{money(q.amount, { whole: true })}</dd>
+                  <dd className="font-medium">{money(q.amount, { whole: true })}</dd>
                 </div>
-                <div className="flex items-baseline gap-2">
+                <div className="flex items-baseline justify-between gap-2">
                   <dt className="text-muted-foreground">Paid</dt>
-                  <span aria-hidden="true" className="ldr-leader" />
-                  <dd className="font-mono tabular-nums">{money(q.paid, { whole: true })}</dd>
+                  <dd>{money(q.paid, { whole: true })}</dd>
                 </div>
               </dl>
               {q.status !== 'paid' && open > 0.5 && (
-                <Button size="sm" variant={q.status === 'overdue' ? 'default' : 'outline'} className="mt-auto self-start" onClick={() => setPaying(q)}>
+                <Button size="sm" variant={q.status === 'overdue' ? 'default' : 'outline'} className="mt-auto self-start max-sm:h-11" onClick={() => setPaying(q)}>
                   Record payment
                   <span className="sr-only"> for {q.label}</span>
                 </Button>
@@ -107,7 +90,7 @@ export function Schedule({ estimate }: { estimate: TaxEstimate }) {
       </ol>
 
       {after && (
-        <div className="border-t border-border px-4 py-4 sm:px-6">
+        <div className="mt-8 rounded-md border border-border bg-card px-5 pt-4 pb-3 sm:px-6">
           <AfterPayment quarter={after.quarter} before={after.before} onDismiss={() => setAfter(null)} />
         </div>
       )}
@@ -131,7 +114,7 @@ function AfterPayment({ quarter, before, onDismiss }: { quarter: TaxQuarter; bef
   return (
     <div className="space-y-2">
       <div className="flex items-baseline justify-between gap-3">
-        <p className="font-mono text-[11px] tracking-[0.18em] text-muted-foreground uppercase">What moved · {quarter.label} payment</p>
+        <p className="t-label text-muted-foreground">What moved · {quarter.label} payment</p>
         <Button size="sm" variant="ghost" onClick={onDismiss}>
           Dismiss
         </Button>
@@ -201,7 +184,7 @@ function RecordPaymentForm({ quarter, year, onClose, onRecorded }: { quarter: Ta
       }}
       className="grid gap-4"
     >
-      <DialogHeader>
+      <DialogHeader className="text-left">
         <DialogTitle>Record a payment for {quarter.label}</DialogTitle>
         <DialogDescription>
           Adds a tax payment to your transactions. Estimate {money(quarter.amount, { whole: true })}, already paid {money(quarter.paid, { whole: true })}.
@@ -216,7 +199,7 @@ function RecordPaymentForm({ quarter, year, onClose, onRecorded }: { quarter: Ta
           onChange={(e) => setAmount(e.target.value)}
           aria-invalid={touched && !!amountError}
           aria-describedby={`${uid}-amt-msg`}
-          className="font-mono"
+          className="tabular-nums"
           autoFocus
         />
         <p id={`${uid}-amt-msg`} className={cn('text-[12px]', touched && amountError ? 'text-destructive' : 'text-warning')}>
@@ -234,7 +217,7 @@ function RecordPaymentForm({ quarter, year, onClose, onRecorded }: { quarter: Ta
             onChange={(e) => setDate(e.target.value)}
             aria-invalid={touched && !!dateError}
             aria-describedby={`${uid}-date-err`}
-            className="font-mono"
+            className="tabular-nums"
           />
           <p id={`${uid}-date-err`} className="text-[12px] text-destructive">
             {touched ? dateError : ''}

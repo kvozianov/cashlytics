@@ -1,51 +1,67 @@
-import Link from "next/link"
-import { Eyebrow, Stamp } from "@/components/brand"
-import { RevealLines } from "@/components/motion/reveal-lines"
-import { PlanCard } from "./plan-card"
+import type { CSSProperties } from "react"
+import { DashLink, SectionHeading, Tag } from "@/components/system"
+import { cn } from "@/lib/utils"
 import { plans } from "./plans"
 
-const drop = ["lg:mt-0", "lg:mt-20", "lg:mt-8"]
-
+/** The three planned tiers as one hairline table. Nothing here is for sale. */
 export function PricingPreview() {
   return (
-    <section id="pricing" aria-labelledby="pricing-preview-title" className="overflow-x-clip border-t border-border py-20 lg:py-32">
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        <div className="grid gap-8 lg:grid-cols-12 lg:gap-6">
-          <div className="lg:col-span-5">
-            <Eyebrow>Planned pricing</Eyebrow>
-            <RevealLines
-              id="pricing-preview-title"
-              className="mt-5 font-display text-[clamp(2.25rem,4.4vw,4.25rem)] leading-[0.96] font-bold tracking-[-0.035em]"
-              lines={["How it would", "be priced."]}
-            />
-          </div>
-          <p data-animate="" className="reveal max-w-md leading-relaxed text-pretty text-muted-foreground lg:col-span-4 lg:col-start-8 lg:self-end">
-            Cashlytics is not on sale, so nobody can buy it today. These are the plans we designed for a future launch.
-            The demo is free and needs no account.
-          </p>
-          <div className="lg:col-span-12 lg:-mb-6 lg:flex lg:justify-end">
-            <Stamp size="lg" rotate={-3} delay={300} subline="Not on sale">
-              Planned
-            </Stamp>
-          </div>
-        </div>
+    <section aria-labelledby="pricing-preview-title">
+      <div className="mx-auto w-full max-w-[1440px] px-page pb-section">
+        <SectionHeading
+          id="pricing-preview-title"
+          index={9}
+          eyebrow="Pricing"
+          note={<Tag size="sm">Planned</Tag>}
+          title="Three plans,"
+          titleFaint="none on sale."
+          lead="How Cashlytics was meant to be packaged after a launch. The demo is free and needs no account."
+        />
 
-        <div className="relative mt-24 grid gap-x-8 gap-y-24 md:grid-cols-2 lg:mt-28 lg:grid-cols-3 lg:gap-x-10">
+        <div className="mt-14 grid grid-cols-1 border-t border-border-strong sm:mt-16 md:grid-cols-3 lg:mt-24">
           {plans.map((plan, i) => (
-            <PlanCard key={plan.id} plan={plan} compact delay={i * 220} className={drop[i]} />
+            <article
+              key={plan.id}
+              aria-labelledby={`plan-${plan.id}`}
+              data-animate=""
+              className={cn(
+                "reveal flex flex-col border-b border-border py-8 md:border-b-0 md:py-10",
+                i > 0 && "md:border-l md:pl-6 lg:pl-8",
+                i < plans.length - 1 && "md:pr-6 lg:pr-8",
+              )}
+              style={{ "--d": `${i * 70}ms` } as CSSProperties}
+            >
+              <div className="flex items-baseline justify-between gap-4">
+                <h3 id={`plan-${plan.id}`} className="t-title">
+                  {plan.name}
+                </h3>
+                {plan.highlight && <p className="t-label text-right text-muted-foreground">{plan.highlight}</p>}
+              </div>
+              <p className="t-small mt-2 text-muted-foreground">{plan.audience}</p>
+              <p className="mt-8 flex items-baseline gap-2">
+                <span className="t-figure text-[clamp(2.75rem,4.4vw,4rem)]">${plan.price}</span>
+                <span className="t-label text-muted-foreground">a month · planned</span>
+              </p>
+              <ul className="mt-8 border-t border-border">
+                {plan.features.slice(0, 5).map((f) => (
+                  <li key={f.name} className="t-small flex items-baseline gap-3 border-b border-border py-2.5">
+                    <span aria-hidden="true" className="h-[2px] w-3 shrink-0 translate-y-[-0.3em] bg-foreground" />
+                    <span className="min-w-0 flex-1">{f.name}</span>
+                    {f.status === "planned" && (
+                      <Tag size="sm" className="shrink-0">
+                        Planned
+                      </Tag>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </article>
           ))}
         </div>
 
-        <div className="mt-16 flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
-            Prices are planned and may change. Nothing is charged anywhere on this site.
-          </p>
-          <Link
-            href="/pricing"
-            className="inline-flex items-center gap-2 font-medium underline decoration-1 underline-offset-[6px] hover:decoration-2"
-          >
-            See all planned plans <span aria-hidden="true">→</span>
-          </Link>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between md:border-t md:border-border md:pt-6">
+          <p className="t-label text-muted-foreground">Nothing is on sale, and nothing is charged anywhere on this site.</p>
+          <DashLink href="/pricing">Compare the plans</DashLink>
         </div>
       </div>
     </section>

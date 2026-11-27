@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react'
 
-import { Odometer } from '@/components/brand'
+import { Odometer } from '@/components/system'
 import { filterByRange, PERIODS } from '@/lib/demo/analytics'
 import { diffDays } from '@/lib/demo/dates'
 import { count, money } from '@/lib/demo/format'
@@ -20,18 +20,18 @@ export function InvoiceSummary() {
       : `You are waiting on ${count(recv.outstandingCount, 'invoice')}.${recv.overdueCount ? ` ${recv.overdueCount === 1 ? 'One is' : `${recv.overdueCount} are`} past due.` : ' None is late.'}`
 
   return (
-    <section aria-label="What you are owed" className="space-y-5">
-      <p className="max-w-xl font-display text-xl leading-snug font-medium tracking-tight text-balance sm:text-2xl">{sentence}</p>
-      <dl className="flex flex-wrap gap-x-14 gap-y-5">
-        <div>
-          <dt className="text-sm text-muted-foreground">Waiting to be paid</dt>
-          <dd className="mt-1 font-mono text-3xl font-medium tracking-tight tabular-nums sm:text-4xl">
+    <section aria-label="What you are owed" className="space-y-8">
+      <p className="t-lead max-w-xl text-balance">{sentence}</p>
+      <dl className="grid max-w-2xl grid-cols-2 gap-x-6 sm:gap-x-10">
+        <div className="border-t border-border pt-4">
+          <dt className="t-label text-muted-foreground">Waiting to be paid</dt>
+          <dd className="t-figure mt-4 text-[clamp(2.25rem,4.2vw,3.75rem)]">
             <Odometer value={Math.round(recv.outstanding)} format="usd" rollOnMount={false} />
           </dd>
         </div>
-        <div>
-          <dt className="text-sm text-muted-foreground">Overdue</dt>
-          <dd className={cn('mt-1 font-mono text-3xl font-medium tracking-tight tabular-nums sm:text-4xl', recv.overdue > 0 && 'text-destructive')}>
+        <div className="border-t border-border pt-4">
+          <dt className="t-label text-muted-foreground">Overdue</dt>
+          <dd className={cn('t-figure mt-4 text-[clamp(2.25rem,4.2vw,3.75rem)] transition-colors duration-200', recv.overdue > 0 && 'text-destructive')}>
             <Odometer value={Math.round(recv.overdue)} format="usd" rollOnMount={false} />
           </dd>
         </div>
@@ -63,16 +63,16 @@ export function PaymentSpeed() {
 
   return (
     <div className="max-w-3xl space-y-6">
-      <dl className="flex flex-wrap gap-x-12 gap-y-4">
-        <div>
-          <dt className="text-sm text-muted-foreground">Paid, {periodLabel}</dt>
-          <dd className="mt-1 font-mono text-xl tabular-nums">
-            {money(paidInPeriod, { whole: true })} <span className="text-sm text-muted-foreground">· {count(paidCount, 'invoice')}</span>
+      <dl className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
+        <div className="border-t border-border pt-3">
+          <dt className="t-label text-muted-foreground">Paid, {periodLabel}</dt>
+          <dd className="mt-3 text-2xl font-medium tracking-[-0.02em] tabular-nums">
+            {money(paidInPeriod, { whole: true })} <span className="text-sm font-normal tracking-normal text-muted-foreground">· {count(paidCount, 'invoice')}</span>
           </dd>
         </div>
-        <div>
-          <dt className="text-sm text-muted-foreground">Average days from invoice to payment</dt>
-          <dd className="mt-1 font-mono text-xl tabular-nums">{avgDays ?? '—'}</dd>
+        <div className="border-t border-border pt-3">
+          <dt className="t-label text-muted-foreground">Average days, invoice to payment</dt>
+          <dd className="mt-3 text-2xl font-medium tracking-[-0.02em] tabular-nums">{avgDays ?? '—'}</dd>
         </div>
       </dl>
       <Ageing />
@@ -93,37 +93,28 @@ function Ageing() {
     ]
   }, [state.invoices, today])
   const total = buckets.reduce((s, b) => s + b.amount, 0)
-  const tones = ['bg-foreground/80', 'bg-warning', 'bg-destructive', 'bg-destructive']
-  const patterns = ['', '', '', 'bg-[repeating-linear-gradient(135deg,transparent_0_3px,var(--card)_3px_5px)]']
+  const tones = ['bg-foreground', 'bg-warning', 'bg-destructive/60', 'bg-destructive']
 
   return (
     <div className="space-y-2">
-      <p className="text-sm text-muted-foreground">How long unpaid money has been waiting</p>
+      <p className="t-label text-muted-foreground">How long unpaid money has been waiting</p>
       {total <= 0 ? (
         <p className="text-sm text-muted-foreground">Nothing outstanding. Every sent invoice is paid.</p>
       ) : (
         <div>
-          <div className="flex h-3 w-full gap-[2px]" role="img" aria-label={buckets.map((b) => `${b.label}: ${money(b.amount, { whole: true })}`).join(', ')}>
+          <div className="flex h-2 w-full gap-[2px]" role="img" aria-label={buckets.map((b) => `${b.label}: ${money(b.amount, { whole: true })}`).join(', ')}>
             {buckets.map((b, i) =>
               b.amount > 0 ? (
-                <span
-                  key={b.id}
-                  className={cn('relative h-full first:rounded-l-[2px] last:rounded-r-[2px] transition-[flex-grow] duration-500', tones[i])}
-                  style={{ flexGrow: b.amount, flexBasis: 0, minWidth: 6 }}
-                >
-                  {patterns[i] && <span className={cn('absolute inset-0', patterns[i])} />}
-                </span>
+                <span key={b.id} className={cn('h-full transition-[flex-grow] duration-500 ease-out', tones[i])} style={{ flexGrow: b.amount, flexBasis: 0, minWidth: 6 }} />
               ) : null,
             )}
           </div>
-          <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[12.5px]">
+          <ul className="mt-3 grid gap-x-6 gap-y-1.5 text-[13px] sm:grid-cols-2">
             {buckets.map((b, i) => (
-              <li key={b.id} className={cn('flex items-center gap-1.5', b.amount === 0 && 'text-muted-foreground')}>
-                <span aria-hidden="true" className={cn('relative size-2.5 rounded-[2px]', b.amount ? tones[i] : 'border border-border')}>
-                  {b.amount > 0 && patterns[i] && <span className={cn('absolute inset-0', patterns[i])} />}
-                </span>
-                {b.label}
-                <span className="font-mono tabular-nums">{money(b.amount, { whole: true })}</span>
+              <li key={b.id} className={cn('flex items-center gap-2', b.amount === 0 && 'text-muted-foreground')}>
+                <span aria-hidden="true" className={cn('h-[2px] w-3 shrink-0', b.amount ? tones[i] : 'bg-border')} />
+                <span className="flex-1">{b.label}</span>
+                <span className="tabular-nums">{money(b.amount, { whole: true })}</span>
               </li>
             ))}
           </ul>

@@ -16,10 +16,10 @@ import { cn } from '@/lib/utils'
 
 function Frame({ title, children, result }: { title: string; children: ReactNode; result: ReactNode }) {
   return (
-    <div className="space-y-4 rounded-md border border-border bg-card p-4 sm:p-5">
-      <p className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">Try it · {title}</p>
+    <div className="space-y-5 rounded-md border border-border bg-card p-5 sm:p-6">
+      <p className="t-label text-muted-foreground">Try it · {title}</p>
       {children}
-      <div aria-live="polite" className="border-t border-dashed border-border pt-3 text-sm text-pretty">
+      <div aria-live="polite" className="border-t border-border pt-4 text-[15px] leading-relaxed text-pretty">
         {result}
       </div>
     </div>
@@ -33,14 +33,15 @@ function SliderRow({ id, label, value, children }: { id: string; label: string; 
         <label htmlFor={id} className="text-sm">
           {label}
         </label>
-        <span className="font-mono text-sm tabular-nums">{value}</span>
+        <span className="text-sm font-medium tabular-nums">{value}</span>
       </div>
       {children}
     </div>
   )
 }
 
-const Mono = ({ children, className }: { children: ReactNode; className?: string }) => <span className={cn('font-mono tabular-nums', className)}>{children}</span>
+// A figure inside a sentence: the sans with tabular numerals, a little heavier.
+const Mono = ({ children, className }: { children: ReactNode; className?: string }) => <span className={cn('font-medium tabular-nums', className)}>{children}</span>
 
 function useCompleteMonths(n: number) {
   return useMonthlySeries(n + 1).slice(0, n)
@@ -173,42 +174,42 @@ function FiftyThirtyTwenty() {
       }
     >
       <ToggleGroup type="single" variant="outline" size="sm" value={span} onValueChange={(v) => v && setSpan(v)} aria-label="Months to include">
-        <ToggleGroupItem value="3" className="px-3 font-mono text-xs data-[state=on]:bg-accent data-[state=on]:text-accent-foreground">
+        <ToggleGroupItem value="3" className="px-3.5 text-[13px]">
           3 months
         </ToggleGroupItem>
-        <ToggleGroupItem value="12" className="px-3 font-mono text-xs data-[state=on]:bg-accent data-[state=on]:text-accent-foreground">
+        <ToggleGroupItem value="12" className="px-3.5 text-[13px]">
           12 months
         </ToggleGroupItem>
       </ToggleGroup>
       <div className="space-y-2">
-        <p className="font-mono text-[11px] text-muted-foreground">You</p>
+        <p className="t-label text-muted-foreground">You</p>
         <SegmentBar
           label="Your split"
-          heightClassName="h-4"
+          heightClassName="h-3"
           segments={[
             { key: 'needs', label: 'Needs', value: split.needs, color: 'var(--cat-1)' },
             { key: 'wants', label: 'Wants', value: split.wants, color: 'var(--cat-7)' },
             { key: 'left', label: 'Left over', value: split.left, color: 'var(--success)' },
           ]}
         />
-        <p className="font-mono text-[11px] text-muted-foreground">Guide</p>
+        <p className="t-label pt-1 text-muted-foreground">Guide</p>
         <SegmentBar
           label="The 50/30/20 guide"
-          heightClassName="h-4"
+          heightClassName="h-3"
           segments={[
             { key: 'needs', label: 'Needs', value: 50, color: 'var(--cat-1)' },
             { key: 'wants', label: 'Wants', value: 30, color: 'var(--cat-7)' },
             { key: 'left', label: 'Savings', value: 20, color: 'var(--success)' },
           ]}
         />
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-xs text-muted-foreground">
           {[
             ['Needs', 'var(--cat-1)'],
             ['Wants', 'var(--cat-7)'],
             ['Savings / left over', 'var(--success)'],
           ].map(([l, c]) => (
             <li key={l} className="flex items-center gap-1.5">
-              <span aria-hidden="true" className="size-2.5 rounded-[2px]" style={{ backgroundColor: c }} />
+              <span aria-hidden="true" className="size-2" style={{ backgroundColor: c }} />
               {l}
             </li>
           ))}
@@ -232,16 +233,16 @@ function NetBars({ values, labels, baseline, avg }: { values: number[]; labels: 
         {values.map((v, i) => (
           <div key={i} className="relative flex-1">
             <span
-              className={cn('absolute inset-x-[15%] rounded-[2px]', v >= 0 ? (baseline !== undefined && v < baseline ? 'bg-destructive/70' : 'bg-success') : 'bg-foreground')}
+              className={cn('absolute inset-x-[18%]', v >= 0 ? (baseline !== undefined && v < baseline ? 'bg-destructive' : 'bg-foreground') : 'bg-destructive')}
               style={v >= 0 ? { bottom: h - zero, height: Math.max(1, v * scale) } : { top: zero, height: Math.max(1, -v * scale) }}
             />
-            {avg?.[i] != null && <span className="absolute inset-x-0 h-0.5 bg-foreground" style={{ top: zero - (avg[i] as number) * scale }} />}
+            {avg?.[i] != null && <span className="absolute inset-x-0 h-0.5 bg-brand" style={{ top: zero - (avg[i] as number) * scale }} />}
           </div>
         ))}
       </div>
       <div className="absolute inset-x-0 bottom-0 flex gap-1">
         {labels.map((l, i) => (
-          <span key={i} className="flex-1 text-center font-mono text-[9px] text-muted-foreground">
+          <span key={i} className="t-label flex-1 text-center text-[9px] text-muted-foreground">
             {l.slice(0, 1)}
           </span>
         ))}
@@ -261,7 +262,7 @@ function CashFlowReading() {
       title="your last 12 months of net"
       result={
         <>
-          {negative} of 12 months went below zero (dark bars). {smooth ? 'The line is the three-month average: it shows the trend without the noise of single months.' : 'Turn on the three-month average to see the trend.'}
+          {negative} of 12 months went below zero (red bars). {smooth ? 'The line is the three-month average: it shows the trend without the noise of single months.' : 'Turn on the three-month average to see the trend.'}
         </>
       }
     >
@@ -332,7 +333,7 @@ function InvoiceTerms() {
     >
       <ToggleGroup type="single" variant="outline" size="sm" value={terms} onValueChange={(v) => v && setTerms(v)} aria-label="Payment terms">
         {['7', '14', '30'].map((t) => (
-          <ToggleGroupItem key={t} value={t} className="px-3 font-mono text-xs data-[state=on]:bg-accent data-[state=on]:text-accent-foreground">
+          <ToggleGroupItem key={t} value={t} className="px-3.5 text-[13px]">
             net {t}
           </ToggleGroupItem>
         ))}
@@ -341,9 +342,9 @@ function InvoiceTerms() {
         <div className="absolute inset-x-0 top-3 h-px bg-border-strong" />
         <span className="absolute top-1.5 h-3 w-px bg-foreground" style={{ left: 0 }} />
         <span className="absolute top-1.5 h-3 w-0.5 bg-foreground" style={{ left: `${(Number(terms) / 75) * 100}%` }} />
-        <span className="absolute top-2 h-2 rounded-[2px] bg-destructive/70" style={{ left: `${(Number(terms) / 75) * 100}%`, width: `${(late / 75) * 100}%` }} />
+        <span className="absolute top-2 h-2 bg-destructive" style={{ left: `${(Number(terms) / 75) * 100}%`, width: `${(late / 75) * 100}%` }} />
       </div>
-      <p className="flex justify-between font-mono text-[11px] text-muted-foreground">
+      <p className="t-label flex justify-between text-muted-foreground">
         <span>invoice sent</span>
         <span>due · then late days in red</span>
       </p>
@@ -374,7 +375,7 @@ function SeparateMoney() {
     >
       <SegmentBar
         label="Spending by kind"
-        heightClassName="h-4"
+        heightClassName="h-3"
         format={(n) => money(n, { whole: true })}
         segments={[
           { key: 'b', label: 'Business', value: business, color: 'var(--cat-1)' },
@@ -383,11 +384,11 @@ function SeparateMoney() {
       />
       <ul className="flex gap-4 text-xs text-muted-foreground">
         <li className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="size-2.5 rounded-[2px] bg-cat-1" />
+          <span aria-hidden="true" className="size-2 bg-cat-1" />
           Business
         </li>
         <li className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="size-2.5 rounded-[2px] bg-cat-7" />
+          <span aria-hidden="true" className="size-2 bg-cat-7" />
           Personal
         </li>
       </ul>
@@ -416,7 +417,7 @@ function Deductible() {
       </SliderRow>
       <SegmentBar
         label="Who pays for it"
-        heightClassName="h-4"
+        heightClassName="h-3"
         format={(n) => money(n, { whole: true })}
         segments={[
           { key: 'you', label: 'You pay', value: cost - saved, color: 'var(--foreground)' },

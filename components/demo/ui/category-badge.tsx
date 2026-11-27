@@ -8,26 +8,21 @@ export interface CategoryBadgeProps {
   categoryId: CategoryId | string
   /** `sm` for dense tables. */
   size?: 'sm' | 'md'
-  /** Hide the text label (it stays available to screen readers). */
+  /** Hide the text label (it stays available to screen readers); the category icon shows instead. */
   iconOnly?: boolean
   className?: string
 }
 
-/** Colour dot + icon + label for a category; colour is never the only signal. */
+/** A short dash in the category colour and the category name; colour is never the only signal. */
 export function CategoryBadge({ categoryId, size = 'md', iconOnly = false, className }: CategoryBadgeProps) {
   const category = getCategory(categoryId)
   return (
     <span
-      className={cn(
-        'inline-flex max-w-full items-center gap-1.5 rounded-sm border border-border bg-card text-foreground',
-        size === 'sm' ? 'px-1.5 py-0.5 text-xs' : 'px-2 py-1 text-[13px]',
-        iconOnly && 'px-1',
-        className,
-      )}
+      className={cn('inline-flex max-w-full items-center gap-2 text-muted-foreground', size === 'sm' ? 'text-xs' : 'text-[13px]', className)}
       title={iconOnly ? category.label : undefined}
     >
-      <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ backgroundColor: categoryColor(category.id) }} />
-      <CategoryIcon categoryId={category.id} className={cn('shrink-0 text-muted-foreground', size === 'sm' ? 'size-3' : 'size-3.5')} />
+      <span aria-hidden="true" className="h-[3px] w-3 shrink-0" style={{ backgroundColor: categoryColor(category.id) }} />
+      {iconOnly && <CategoryIcon categoryId={category.id} className="size-3.5 shrink-0" />}
       <span className={cn('truncate', iconOnly && 'sr-only')}>{category.label}</span>
     </span>
   )

@@ -35,23 +35,22 @@ export function Upcoming({ className }: { className?: string }) {
 
   return (
     <section aria-labelledby="upcoming-title" className={cn('min-w-0', className)}>
-      <h3 id="upcoming-title" className="font-semibold tracking-tight">
-        Coming up in the next 30 days
+      <h3 id="upcoming-title" className="t-label text-muted-foreground">
+        Next 30 days
       </h3>
       {events.length ? (
-        <ul className="mt-3">
+        <ul className="mt-4 divide-y divide-border border-t border-border">
           {events.slice(0, 6).map((e) => (
-            <li key={e.key} className="flex items-baseline gap-2 py-1.5 text-sm">
-              <span className="w-12 shrink-0 text-muted-foreground">{formatDate(e.date, { year: false })}</span>
-              <span className="min-w-0 truncate">{e.label}</span>
-              <span aria-hidden="true" className="ldr-leader min-w-3" />
-              <span className={cn('shrink-0 font-mono tabular-nums', e.amount > 0 && 'text-success')}>{signedMoney(e.amount)}</span>
+            <li key={e.key} className="flex items-baseline gap-3 py-2.5 text-sm">
+              <span className="t-label w-14 shrink-0 text-muted-foreground">{formatDate(e.date, { year: false })}</span>
+              <span className="min-w-0 flex-1 truncate">{e.label}</span>
+              <span className={cn('shrink-0 tabular-nums', e.amount > 0 && 'text-success')}>{signedMoney(e.amount)}</span>
             </li>
           ))}
-          {events.length > 6 && <li className="pt-1 text-sm text-muted-foreground">and {events.length - 6} more</li>}
+          {events.length > 6 && <li className="py-2.5 text-sm text-muted-foreground">and {events.length - 6} more</li>}
         </ul>
       ) : (
-        <p className="mt-3 text-sm text-muted-foreground">Nothing expected.</p>
+        <p className="mt-4 border-t border-border pt-3 text-sm text-muted-foreground">Nothing expected.</p>
       )}
     </section>
   )
