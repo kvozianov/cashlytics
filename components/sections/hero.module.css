@@ -1,0 +1,20 @@
+/*
+ * Large, tall screens: the headline grows to the full display size and the hold-to-sort
+ * stage moves above it, into the free upper right, instead of squeezing in beside it.
+ */
+@media (width >= 112.5rem) and (height >= 81.25rem) {
+  .title {
+    font-size: min(8rem, 6vw, 9svh);
+  }
+
+  .stage {
+    position: static;
+    order: -1;
+    flex: 1 1 0;
+    /* the right seven of twelve columns (24 px gutters) */
+    width: calc((100% - 16.5rem) * 7 / 12 + 9rem);
+    height: auto;
+    min-height: 16rem;
+    margin: 0 0 3.5rem auto;
+  }
+}

@@ -1,12 +1,13 @@
 "use client"
 
-import { useRef, type CSSProperties, type ReactNode } from "react"
+import { useRef, type ReactNode } from "react"
 import { FieldCaption, useField, useFieldExclusion } from "@/components/field"
 import type { LandingFacts } from "@/components/landing/facts"
 import { Figure } from "@/components/motion/figure"
 import { DashLink, Eyebrow, Tag } from "@/components/system"
 import { formatDate } from "@/lib/demo/format"
 import { cn } from "@/lib/utils"
+import styles from "./story.module.css"
 
 type Live = { rows: number; score: number; date: string }
 
@@ -36,7 +37,7 @@ const chapters: Chapter[] = [
       "A rule-based categoriser files each row and shows why. When it is unsure, the row waits in a review queue instead of being guessed. Correct it once and it becomes your rule.",
     extra: (
       <p className="mt-6 border-y border-border py-3 font-mono text-[12px] leading-relaxed tracking-[0.02em] text-foreground">
-        SQ *BLUE BOTTLE 0423 <span className="text-muted-foreground">→</span> Eating out{" "}
+        SQ *BLUE BOTTLE 0423 <span className="text-muted-foreground">→</span> Eating out &amp; coffee{" "}
         <span className="text-muted-foreground">· matched “blue bottle”</span>
       </p>
     ),
@@ -98,9 +99,10 @@ export function Story({ facts }: { facts: LandingFacts }) {
         <div className="grid grid-cols-4 gap-x-4 sm:grid-cols-8 sm:gap-x-6 lg:grid-cols-12">
           {/* the stage: right seven columns on desktop, the top half of the screen on phones */}
           <div className="sticky top-0 z-0 col-span-full h-[48svh] lg:col-span-7 lg:col-start-6 lg:row-span-4 lg:row-start-1 lg:h-svh lg:self-start">
-            <div data-field-stage="story" className="absolute inset-x-0 top-[3.75rem] bottom-16 sm:top-[5.5rem] lg:top-[13svh] lg:bottom-[14svh]" />
+            {/* desktop: clear of the header with room for the dial's labels above the ring */}
+            <div data-field-stage="story" className="absolute inset-x-0 top-[3.75rem] bottom-16 sm:top-[5.5rem] lg:top-[max(8.5rem,17svh)] lg:bottom-[13svh]" />
             <div className="absolute inset-x-0 bottom-2.5 lg:bottom-[7svh]">
-              <FieldCaption className="truncate lg:whitespace-normal" />
+              <FieldCaption />
             </div>
             {/* phones: a hairline under the stage and paper behind the text */}
             <div aria-hidden="true" className="absolute top-full -right-5 -left-5 h-[60svh] border-t border-border bg-background sm:-right-8 sm:-left-8 lg:hidden" />
@@ -135,27 +137,26 @@ const rowStart = ["lg:row-start-1", "lg:row-start-2", "lg:row-start-3", "lg:row-
 function ChapterText({ index, chapter, live, note }: { index: number; chapter: Chapter; live: Live; note: string }) {
   const ref = useRef<HTMLDivElement>(null)
   useFieldExclusion(ref)
-  const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties
+
   return (
     <article
       aria-labelledby={`chapter-${index + 1}`}
+      data-chapter=""
+      data-first={index === 0 ? "" : undefined}
       className={cn(
-        "relative z-[1] col-span-full flex min-h-[112svh] flex-col justify-center py-16 sm:col-span-7 lg:col-span-5 lg:col-start-1 lg:min-h-[150svh] xl:col-span-4 xl:col-start-2",
-        index === 0 && "max-lg:min-h-[96svh] max-lg:justify-start max-lg:pt-12",
+        styles.chapter,
+        "relative z-[1] col-span-full pb-[16svh] sm:col-span-7 lg:col-span-5 lg:col-start-1 xl:col-span-4 xl:col-start-2",
+        index === 0 && "max-lg:pt-7",
         rowStart[index],
       )}
     >
-      <div ref={ref} data-chapter-text="" className="max-w-[34rem]">
-        <Eyebrow index={index + 1}>{chapter.name}</Eyebrow>
-        <h2
-          id={`chapter-${index + 1}`}
-          data-animate=""
-          className="reveal mt-6 text-[clamp(2rem,3.4vw,3.375rem)] leading-[1.02] font-medium tracking-[-0.032em] text-balance sm:mt-8"
-          style={d(80)}
-        >
-          {chapter.title(live)}
-        </h2>
-        <div data-animate="" className="reveal" style={d(160)}>
+      <div className={styles.stick}>
+        {/* opacity and transform are scrubbed from scroll on desktop; a focused link always shows */}
+        <div ref={ref} data-chapter-text="" className="max-w-[34rem] lg:focus-within:opacity-100! lg:focus-within:transform-none!">
+          <Eyebrow index={index + 1}>{chapter.name}</Eyebrow>
+          <h2 id={`chapter-${index + 1}`} className="mt-6 text-[clamp(2rem,3.4vw,3.375rem)] leading-[1.02] font-medium tracking-[-0.032em] text-balance sm:mt-8">
+            {chapter.title(live)}
+          </h2>
           <p className="t-body mt-5 text-muted-foreground sm:mt-6">{chapter.body(live)}</p>
           {chapter.extra}
           <p className="t-label mt-6 text-muted-foreground">{note}</p>
@@ -166,6 +167,8 @@ function ChapterText({ index, chapter, live, note }: { index: number; chapter: C
           )}
         </div>
       </div>
+      {/* desktop: the stretch of scroll the text and its figure hold for */}
+      <div aria-hidden="true" className={styles.hold} />
     </article>
   )
 }

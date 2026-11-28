@@ -34,10 +34,12 @@ export function KineticBand() {
       const y = window.scrollY
       const v = Math.abs(y - lastY) / dt
       lastY = y
-      // speed rises fast and falls slowly, so a flick reads as one heavy stroke
-      speed += (v - speed) * (1 - Math.exp(-(v > speed ? 14 : 3.2) * dt))
-      const target = 300 + 500 * Math.min(1, speed / 2600)
-      weight += (target - weight) * (1 - Math.exp(-(target > weight ? 12 : 3) * dt))
+      // speed rises fast and settles back within about 400 ms of stopping; the curve
+      // is steep at the start, so an ordinary scroll already reads as heavier
+      speed += (v - speed) * (1 - Math.exp(-(v > speed ? 14 : 16) * dt))
+      const k = 1 - Math.min(1, speed / 2200)
+      const target = 300 + 500 * (1 - k * k)
+      weight += (target - weight) * (1 - Math.exp(-(target > weight ? 14 : 15) * dt))
 
       const r = box.getBoundingClientRect()
       const vh = window.innerHeight
@@ -65,6 +67,11 @@ export function KineticBand() {
       } else if (!entry.isIntersecting && raf) {
         cancelAnimationFrame(raf)
         raf = 0
+        // a fast scroll past leaves it heavy; come back to it at rest
+        speed = 0
+        weight = 300
+        shownW = 300
+        el.style.setProperty("--band-w", "300")
       }
     })
     io.observe(box)

@@ -93,8 +93,8 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
   return (
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="flex max-h-[min(92dvh,52rem)] flex-col gap-0 p-0 sm:max-w-2xl">
-        <DialogHeader className="space-y-3 px-5 pt-5 pb-4 text-left sm:px-6">
-          <DialogTitle className="t-title">Import a bank statement</DialogTitle>
+        <DialogHeader className="space-y-3 px-5 pt-5 pb-4 sm:px-6">
+          <DialogTitle>Import a bank statement</DialogTitle>
           <ol className="grid grid-cols-3 gap-3 text-[13px]" aria-label="Steps">
             {['Add a file', 'Check the rows', 'Import'].map((label, i) => {
               const step = parsed ? 1 : 0
@@ -169,7 +169,7 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                   Add to
                 </Label>
                 <Select value={accountId} onValueChange={setAccountId}>
-                  <SelectTrigger id="import-account" className="h-9 w-full sm:w-56">
+                  <SelectTrigger id="import-account" className="w-full data-[size=default]:h-11 sm:w-56 sm:data-[size=default]:h-9">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

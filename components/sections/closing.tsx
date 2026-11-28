@@ -15,7 +15,7 @@ export function Closing() {
           <Eyebrow className="pt-5">Try it</Eyebrow>
         </div>
         <FieldExclusion className="mt-10 w-fit max-w-full sm:mt-14 lg:mt-20">
-          <h2 id="closing-title" data-animate="" className="t-display-1 max-w-[16ch]" style={d(60)}>
+          <h2 id="closing-title" data-animate="" className="t-display-1 max-w-[16ch] text-balance" style={d(60)}>
             {lines.map((line, i) => (
               <span key={line} className="rl-line">
                 <span className={i === 0 ? "rl-inner" : "rl-inner text-faint"} style={{ "--i": i } as CSSProperties}>

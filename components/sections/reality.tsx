@@ -4,7 +4,7 @@ const real = [
   "This website",
   "The demo, running entirely in your browser",
   "The rule engines behind it: categories, tax estimate, health score, forecast",
-  "Their tests, in the open-source repository",
+  "Their tests, in the public repository",
 ]
 
 const notReal = [

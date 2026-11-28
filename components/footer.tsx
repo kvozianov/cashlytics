@@ -32,7 +32,7 @@ const columns: { label: string; links: FooterLink[] }[] = [
 ]
 
 const linkClass =
-  "group inline-flex min-h-10 items-center gap-1.5 text-[15px] tracking-[-0.01em] text-foreground transition-colors duration-200 hover:text-brand"
+  "group inline-flex min-h-11 items-center gap-1.5 text-[15px] tracking-[-0.01em] text-foreground transition-colors duration-200 hover:text-brand"
 
 type FooterProps = {
   /**

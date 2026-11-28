@@ -24,56 +24,27 @@ export function Handoff({ facts }: { facts: LandingFacts }) {
   const heading = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   const body = useRef<HTMLDivElement>(null)
-  const overlay = useRef<HTMLDivElement | null>(null)
+  const pending = useRef<Expansion | null>(null)
   useFieldExclusion(heading)
   useFieldExclusion(body)
 
   useEffect(() => {
     router.prefetch(HREF)
+    // the sheet outlives the page once the demo is on its way; before that it goes with it
     return () => {
-      overlay.current?.remove()
-      overlay.current = null
+      if (pending.current && !pending.current.pushed) pending.current.cancel()
+      pending.current = null
     }
   }, [router])
 
   const open = (e: MouseEvent<HTMLAnchorElement>) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
     const el = frame.current
-    if (!el || overlay.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (!el || pending.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     e.preventDefault()
-
-    const r = el.getBoundingClientRect()
-    const vw = window.innerWidth
-    const vh = window.innerHeight
-    // a sheet the size of the screen, drawn first at the frame's size and position
-    const sheet = document.createElement("div")
-    sheet.setAttribute("aria-hidden", "true")
-    sheet.className = "fixed inset-0 z-[100] origin-top-left rounded-md border border-border bg-background will-change-transform"
-    const bar = document.createElement("div")
-    bar.className = "h-10 border-b border-border bg-card"
-    sheet.appendChild(bar)
-    document.body.appendChild(sheet)
-    overlay.current = sheet
-
-    const from = `translate(${r.left}px, ${r.top}px) scale(${r.width / vw}, ${r.height / vh})`
-    const ease = "cubic-bezier(0.16, 1, 0.3, 1)"
-    sheet.animate(
-      [
-        { transform: from, borderRadius: "4px", borderColor: "var(--border)" },
-        { transform: "none", borderRadius: "0px", borderColor: "transparent" },
-      ],
-      { duration: 450, easing: ease, fill: "forwards" },
-    )
-    const grow = bar.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: ease, fill: "forwards" })
-    let gone = false
-    const go = () => {
-      if (gone) return
-      gone = true
-      router.push(HREF)
-    }
-    grow.finished.then(() => window.setTimeout(go, 150))
-    // never hold the visitor if the animation is throttled
-    window.setTimeout(go, 700)
+    pending.current = expand(el.getBoundingClientRect(), () => router.push(HREF), () => {
+      pending.current = null
+    })
   }
 
   return (
@@ -148,4 +119,73 @@ export function Handoff({ facts }: { facts: LandingFacts }) {
       </div>
     </section>
   )
+}
+
+type Expansion = { pushed: boolean; cancel: () => void }
+
+const EASE = "cubic-bezier(0.16, 1, 0.3, 1)"
+
+/**
+ * Grows a sheet from the frame's box to the whole screen, then opens the demo under it.
+ * The sheet stays until the demo has painted its first real screen (or 1.2 s have passed),
+ * so neither the old page nor an empty frame shows in between.
+ */
+function expand(from: DOMRect, navigate: () => void, onDone: () => void): Expansion {
+  const vw = window.innerWidth
+  const vh = window.innerHeight
+  const sheet = document.createElement("div")
+  sheet.setAttribute("aria-hidden", "true")
+  sheet.className = "fixed inset-0 z-[100] origin-top-left rounded-md border border-border bg-background will-change-transform"
+  const bar = document.createElement("div")
+  bar.className = "h-10 border-b border-border bg-card"
+  sheet.appendChild(bar)
+  document.body.appendChild(sheet)
+
+  const grow = sheet.animate(
+    [
+      { transform: `translate(${from.left}px, ${from.top}px) scale(${from.width / vw}, ${from.height / vh})`, borderRadius: "4px", borderColor: "var(--border)" },
+      { transform: "none", borderRadius: "0px", borderColor: "transparent" },
+    ],
+    { duration: 450, easing: EASE, fill: "forwards" },
+  )
+  bar.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: EASE, fill: "forwards" })
+
+  const state: Expansion = { pushed: false, cancel: () => finish(false) }
+  const timers: number[] = []
+  let raf = 0
+  let done = false
+
+  function finish(fade: boolean) {
+    if (done) return
+    done = true
+    timers.forEach((t) => window.clearTimeout(t))
+    cancelAnimationFrame(raf)
+    window.removeEventListener("popstate", onPop)
+    onDone()
+    if (!fade) return sheet.remove()
+    sheet.style.pointerEvents = "none"
+    const remove = () => sheet.remove()
+    sheet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: EASE, fill: "forwards" }).finished.then(remove, remove)
+    // in a throttled tab the fade may never finish
+    window.setTimeout(remove, 400)
+  }
+  // the demo's main area only exists once its data is ready; two frames later it has painted
+  const watch = () => {
+    raf = requestAnimationFrame(document.querySelector("#demo-main > *") ? () => (raf = requestAnimationFrame(() => finish(true))) : watch)
+  }
+  const go = () => {
+    if (state.pushed || done) return
+    state.pushed = true
+    navigate()
+    watch()
+    timers.push(window.setTimeout(() => finish(true), 1200))
+  }
+  // Back before the demo has painted: drop the sheet at once
+  const onPop = () => finish(false)
+
+  grow.finished.then(go, go)
+  // never hold the visitor if the animation is throttled
+  timers.push(window.setTimeout(go, 600))
+  window.addEventListener("popstate", onPop)
+  return state
 }

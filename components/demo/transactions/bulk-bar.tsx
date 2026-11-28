@@ -63,7 +63,7 @@ export function BulkBar({ count, net, linkedInvoices, allMatching, onSelectAll, 
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
-            <AlertDialogHeader className="text-left">
+            <AlertDialogHeader>
               <AlertDialogTitle>Delete {count} transaction{count === 1 ? '' : 's'}?</AlertDialogTitle>
               <AlertDialogDescription>
                 Totals, balances and the tax estimate are recalculated without them.

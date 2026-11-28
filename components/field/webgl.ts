@@ -23,9 +23,10 @@ import {
 import { STAGE_DISTANCE } from '@/lib/field/camera'
 import { STAGGER, staggerFor } from '@/lib/field/choreo'
 import { FLOW_GLSL } from '@/lib/field/flow'
-import { GUIDE_COUNT, STRIDE } from '@/lib/field/layouts'
+import { GUIDE_COUNT, LEDGER, LEDGER_TONE, STRIDE } from '@/lib/field/layouts'
 
 import type { FieldController } from './controller'
+import { DEEP_ON_DARK } from './theme'
 
 const VERTEX = /* glsl */ `
 attribute vec4 aFromA;
@@ -53,6 +54,9 @@ uniform vec3 uPointer[6];
 uniform vec4 uExcl[4];
 uniform vec3 uInk;
 uniform vec3 uBrand;
+uniform vec2 uLedger; // 1 where the from / to state is the statement
+uniform float uTopFade; // CSS px at the top of the viewport the drifting field stays out of
+uniform float uDeep; // alpha of the quiet layer (lower on dark backgrounds)
 
 varying vec2 vLocal;
 varying vec2 vHalf;
@@ -62,6 +66,9 @@ varying vec3 vColor;
 const float PI = 3.14159265;
 const float STAGGER = ${STAGGER.toFixed(3)};
 const float CAM_Z = ${STAGE_DISTANCE.toFixed(1)};
+const float LEDGER_GAP = ${LEDGER.gap.toFixed(4)};
+const float TONE_GAP = ${LEDGER_TONE.gap.toFixed(3)};
+const float TONE_ALPHA = ${LEDGER_TONE.alpha.toFixed(3)};
 
 ${FLOW_GLSL}
 
@@ -82,6 +89,8 @@ void resolve(vec4 A, vec4 B, float seed, out vec3 P, out float rot, out float le
   fade = 1.0;
   if (dyn > 0.0) {
     vec3 f = A.xyz;
+    // the quiet layer (dyn < 1) behind figures: fainter, and it barely streaks
+    bool deep = dyn < 0.99;
     // a slow drift across the view, wrapped, faded where it wraps
     f.x = mod(f.x + uTime * 0.011 * dyn * (0.45 + seed) + 1.3, 2.6) - 1.3;
     fade = 1.0 - smoothstep(1.12, 1.3, abs(f.x));
@@ -94,7 +103,8 @@ void resolve(vec4 A, vec4 B, float seed, out vec3 P, out float rot, out float le
     // iron filings: lie along the local flow
     rot = atan(v.y, v.x) + (seed - 0.5) * 0.35;
     // scrolling streaks them vertically
-    float k = abs(uScroll) * dyn;
+    float k = abs(uScroll) * dyn * (deep ? dyn : 1.0);
+    if (deep) fade *= uDeep;
     rot = mixLine(rot, PI * 0.5, clamp(k * 1.4, 0.0, 0.92));
     len *= 1.0 + 2.6 * k;
     P.y += uScroll * 0.22 * dyn;
@@ -112,6 +122,21 @@ vec2 toPixels(vec3 W, mat4 V, float focal, vec4 rect, out float depth) {
   return vec2(rect.x + (ndc.x * 0.5 + 0.5) * rect.z, rect.y + (0.5 - ndc.y * 0.5) * rect.w);
 }
 
+float sdRect(vec2 p, vec4 r) {
+  vec2 centre = (r.xy + r.zw) * 0.5;
+  vec2 halfSize = (r.zw - r.xy) * 0.5 + 20.0;
+  vec2 q = abs(p - centre) - halfSize + 24.0;
+  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 24.0;
+}
+
+// device px between neighbouring ledger rows at P (stage space, frontal figure camera)
+float ledgerSpacing(vec3 P) {
+  float d0; float d1;
+  vec2 a = toPixels(P, uViewFg, uFocalFg, uStage, d0);
+  vec2 b = toPixels(P - vec3(0.0, 0.0, LEDGER_GAP), uViewFg, uFocalFg, uStage, d1);
+  return length(b - a) * uDpr;
+}
+
 void main() {
   float seed = aMeta.x;
   float layer = aMeta.y;
@@ -124,6 +149,13 @@ void main() {
   vec3 P1; float r1; float l1; float f1;
   resolve(aFromA, aFromB, seed, P0, r0, l0, f0);
   resolve(aToA, aToB, seed, P1, r1, l1, f1);
+  // the statement's rows: how far apart they land on screen (see ledgerTone)
+  float rowGap = 1e4;
+  if (!bg && !guide) {
+    if (uLedger.x > 0.5 && aFromB.w == 0.0) rowGap = ledgerSpacing(P0);
+    else if (uLedger.y > 0.5 && aToB.w == 0.0) rowGap = ledgerSpacing(P1);
+  }
+  float onLedger = 0.0;
 
   vec3 P;
   float rot;
@@ -139,6 +171,9 @@ void main() {
     rot = second ? r1 : r0;
     len = second ? l1 : l0;
     alpha = second ? aToB.y * smoothstep(0.55, 1.0, uT) : aFromB.y * (1.0 - smoothstep(0.0, 0.45, uT));
+    // ruled lines sit between rows: they go before the rows start to merge
+    float ledger = second ? uLedger.y : uLedger.x;
+    if (ledger > 0.5) alpha *= smoothstep(uThick + TONE_GAP, 2.0 * (uThick + TONE_GAP), ledgerSpacing(P));
     blue = 0.0;
     space = 1.0;
   } else {
@@ -154,6 +189,7 @@ void main() {
     alpha = mix(aFromB.y * f0, aToB.y * f1, e);
     blue = mix(aFromB.z, aToB.z, e);
     space = mix(aFromB.w > 0.0 ? 0.0 : 1.0, aToB.w > 0.0 ? 0.0 : 1.0, e);
+    if (rowGap < 1e4) onLedger = uLedger.x > 0.5 ? 1.0 - e : e;
   }
 
   vec4 rect = mix(vec4(0.0, 0.0, uViewport), uStage, space);
@@ -177,7 +213,8 @@ void main() {
   }
   c += push * uPointerAmt * mix(1.0, 0.1, space);
 
-  // the drifting field bends around exclusion rects and dissolves before it reaches the text
+  // the drifting field bends around exclusion rects and dissolves before it reaches the text;
+  // the fade looks at the whole dash, so a long streak never reaches in from outside
   float exW = 1.0 - space;
   float exFade = 1.0;
   if (exW > 0.0) {
@@ -192,13 +229,25 @@ void main() {
       vec2 n = sd > 0.0 ? normalize(max(q, 1e-3)) : (q.x > q.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0));
       n *= sign(rel + 1e-4);
       c += n * 26.0 * (1.0 - smoothstep(-40.0, 60.0, sd)) * exW;
-      exFade *= mix(1.0, smoothstep(-28.0, 8.0, sd), exW);
+      // (and where it came from: dashes pushed out of the text stay dissolved, so none pile up
+      // along its edge)
+      float near = min(sd, min(sdRect(c, r), min(sdRect(c + span, r), sdRect(c - span, r))));
+      exFade *= mix(1.0, smoothstep(-28.0, 8.0, near), exW);
     }
+    // and stays out of the site header
+    if (uTopFade > 0.0) exFade *= mix(1.0, smoothstep(uTopFade * 0.75, uTopFade + 28.0, c.y - abs(span.y)), exW);
   }
 
   // thickness: constant on the picture plane, thinner with distance, never below a pixel
   float scale = clamp(CAM_Z / max(dC, 0.05), 0.3, 1.35);
   float wDev = guide ? uHair : uThick * mix(1.0, scale, smoothstep(0.04, 0.2, abs(scale - 1.0)));
+  if (onLedger > 0.0) {
+    // rows closer than a clear gap widen into abutting bands of one quiet tone (ledgerTone)
+    float merge = onLedger * (1.0 - smoothstep(wDev, wDev + TONE_GAP, rowGap));
+    float wTone = mix(wDev, rowGap, merge);
+    alpha *= min(1.0, wDev / max(wTone, 1e-3)) * mix(1.0, TONE_ALPHA, merge);
+    wDev = wTone;
+  }
   float cover = clamp(wDev, 0.0, 1.0);
   wDev = max(wDev, 1.0);
   float lenDev = max(length(span) * 2.0 * uDpr, 0.5);
@@ -234,6 +283,8 @@ void main() {
   gl_FragColor = vec4(vColor * a, a);
 }
 `
+
+const LEDGER_STATE = 1
 
 export interface WebGLFieldOptions {
   maxDpr: number
@@ -334,6 +385,9 @@ export class WebGLField {
         uExcl: { value: Array.from({ length: 4 }, () => new Vector4()) },
         uInk: { value: new Vector3() },
         uBrand: { value: new Vector3() },
+        uLedger: { value: new Vector2() },
+        uTopFade: { value: 0 },
+        uDeep: { value: 1 },
       },
     })
     const mesh = new Mesh(this.geometry, this.material)
@@ -367,7 +421,10 @@ export class WebGLField {
       this.colorsVersion = c.colorsVersion
       u.uInk.value.set(...c.colors.ink)
       u.uBrand.value.set(...c.colors.brand)
+      u.uDeep.value = c.colors.dark ? DEEP_ON_DARK : 1
     }
+    ;(u.uLedger.value as Vector2).set(from === LEDGER_STATE ? 1 : 0, to === LEDGER_STATE ? 1 : 0)
+    u.uTopFade.value = c.topFade
 
     this.fadeIn = Math.min(1, this.fadeIn + dt / 0.9)
     u.uFade.value = this.fadeIn * this.fadeIn * (3 - 2 * this.fadeIn)
@@ -390,6 +447,7 @@ export class WebGLField {
     for (let k = 0; k < 4; k++) excl[k].set(c.exclusions[k * 4], c.exclusions[k * 4 + 1], c.exclusions[k * 4 + 2], c.exclusions[k * 4 + 3])
 
     this.renderer.render(this.scene, this.camera)
+    c.markDrawn()
   }
 
   private upload(c: FieldController, from: number, to: number) {

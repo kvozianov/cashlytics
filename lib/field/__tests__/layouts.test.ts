@@ -187,7 +187,8 @@ describe('layouts', () => {
       const blocks = l.anchors.blocks!
       expect(blocks.map((b) => b.key)).toEqual(['spent', 'tax', 'yours'])
       const k = (blocks[0].size * blocks[0].size) / blocks[0].amount
-      for (const b of blocks) expect((b.size * b.size) / b.amount).toBeCloseTo(k, 6)
+      // a block of 0 (or too small to see) keeps a minimum outline instead
+      for (const b of blocks) if (b.amount > 0 && b.size > SPLIT.emptySide) expect((b.size * b.size) / b.amount).toBeCloseTo(k, 6)
       expect(blocks.map((b) => b.amount)).toEqual([data.stats.split.spent, data.stats.split.tax, data.stats.split.yours])
       // dashes per block in proportion to area (within the rounding of one grid row and column)
       const counts = blocks.map((b) => {
@@ -208,6 +209,55 @@ describe('layouts', () => {
         if (!fgFigure(l, i)) continue
         const inTax = l.targets[o] >= blocks[1].x && l.targets[o] <= blocks[1].x + blocks[1].size
         expect(l.targets[o + 6]).toBe(inTax ? 1 : 0)
+      }
+    }
+  })
+
+  it('set aside: a block of 0 is an empty outline with its label, on any day', () => {
+    // early in the year nothing is left after spending and tax yet; in January there is no tax either
+    for (const date of ['2026-05-16', '2026-01-17']) {
+      const d = selectDashes(buildDataset(date))
+      const split = d.data.stats.split
+      expect(split.yours).toBe(0)
+      for (const aspect of ASPECTS) {
+        const l = layoutFor('setAside', d, aspect)
+        const blocks = l.anchors.blocks!
+        expect(blocks.map((b) => b.key)).toEqual(['spent', 'tax', 'yours'])
+        for (const b of blocks) {
+          expect(Number.isFinite(b.x) && Number.isFinite(b.size)).toBe(true)
+          expect(b.size).toBeGreaterThanOrEqual(SPLIT.emptySide)
+          expect(!!b.empty).toBe(b.amount === 0)
+        }
+        // nothing in the layout is NaN
+        expect(l.targets.every(Number.isFinite)).toBe(true)
+        expect(l.guides.every(Number.isFinite)).toBe(true)
+        // no dash inside an empty outline; its four hairlines are drawn
+        for (const [k, b] of blocks.entries()) {
+          if (!b.empty) continue
+          for (let i = 0; i < d.foreground; i++) {
+            const o = i * STRIDE
+            if (!fgFigure(l, i)) continue
+            const inside = l.targets[o] > b.x && l.targets[o] < b.x + b.size && l.targets[o + 1] > SPLIT.baseline && l.targets[o + 1] < SPLIT.baseline + b.size
+            expect(inside).toBe(false)
+          }
+          for (let g = k * 4; g < k * 4 + 4; g++) expect(l.guides[g * STRIDE + 5]).toBeGreaterThan(0)
+        }
+        // the squares stay apart, in order, with room for each label, and inside the stage
+        for (let k = 1; k < blocks.length; k++) expect(blocks[k].x - blocks[k - 1].x).toBeGreaterThanOrEqual(SPLIT.slot - 1e-9)
+        expect(blocks[0].x).toBeGreaterThanOrEqual(-aspect)
+        expect(blocks[2].x + blocks[2].size).toBeLessThanOrEqual(aspect)
+      }
+    }
+  })
+
+  it('set aside: the three squares fit the stage through the year', () => {
+    for (const date of ['2026-02-07', '2026-04-11', '2026-08-15', '2026-11-28', '2026-12-31']) {
+      const d = selectDashes(buildDataset(date))
+      for (const aspect of [0.75, ...ASPECTS]) {
+        const blocks = layoutFor('setAside', d, aspect).anchors.blocks!
+        expect(blocks[0].x).toBeGreaterThanOrEqual(-aspect)
+        expect(blocks[2].x + blocks[2].size).toBeLessThanOrEqual(aspect)
+        for (let k = 1; k < blocks.length; k++) expect(blocks[k].x - blocks[k - 1].x).toBeGreaterThanOrEqual(Math.min(SPLIT.slot, blocks[k - 1].size + SPLIT.gap) - 1e-9)
       }
     }
   })

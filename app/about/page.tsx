@@ -59,7 +59,7 @@ const realToday = [
   "This website and the live demo at /demo",
   "Three fictional personas with 13 months of generated transactions",
   "Rule-based categorisation, tax estimate, invoices, budgets, goals, insights and lessons, all working in the browser",
-  "Open-source code on GitHub",
+  "The full source code, public on GitHub",
 ]
 
 const notReal = [

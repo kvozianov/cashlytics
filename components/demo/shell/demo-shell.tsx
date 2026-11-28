@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Toaster } from '@/components/ui/sonner'
-import { TourProvider, useTour } from '@/components/demo/tour'
+import { TourInvite, TourProvider, useTour } from '@/components/demo/tour'
 import { DemoProvider } from '@/lib/demo/store'
 
 import { CommandPalette } from './command-palette'
@@ -62,6 +62,8 @@ function ShellFrame({ children }: { children: ReactNode }) {
           <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
           <div className="flex min-w-0 flex-1 flex-col">
             <TopBar onOpenMenu={() => setMenuOpen(true)} onQuickAdd={shell.openQuickAdd} onCommandPalette={shell.openCommandPalette} />
+            {/* Wide screens show the invitation in the sidebar. */}
+            <TourInvite className="mx-5 mt-4 sm:mx-8 lg:hidden" />
             <main id="demo-main" className="mx-auto w-full max-w-[76rem] flex-1 px-5 pt-10 pb-24 sm:px-8 sm:pt-14 lg:px-10 lg:pt-16">
               {children}
             </main>

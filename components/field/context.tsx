@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useSyncExternalStore, ty
 
 import type { FieldStateName } from '@/lib/field/layouts'
 
-import type { FieldController, FieldRect, FieldSnapshot, FieldTier } from './controller'
+import type { FieldController, FieldRect, FieldSnapshot, FieldTier, SetStateOptions } from './controller'
 
 export const FieldContext = createContext<FieldController | null>(null)
 
@@ -14,7 +14,7 @@ export function useFieldController(): FieldController {
   return c
 }
 
-const SERVER: FieldSnapshot = { ready: false, stats: null, tier: 'static', step: 0, layoutsVersion: 0, layouts: null }
+const SERVER: FieldSnapshot = { ready: false, stats: null, tier: 'static', step: 0, layoutsVersion: 0, layouts: null, drawn: false }
 
 export function useFieldSnapshot(): FieldSnapshot {
   const c = useFieldController()
@@ -22,8 +22,16 @@ export function useFieldSnapshot(): FieldSnapshot {
 }
 
 export interface FieldApi {
-  /** 0…6 (noise … mark). Integers are settled figures, fractions are flights. */
-  setState: (value: number) => void
+  /**
+   * 0…6 (noise … mark). Integers are settled figures, fractions are flights. The first call
+   * (and any call before the first frame is drawn) lands at once; pass `{ immediate: true }`
+   * to land at once later, or `{ immediate: false }` to always fly.
+   */
+  setState: (value: number, opts?: SetStateOptions) => void
+  /** Shows a state at once, without flying through the states in between. */
+  jump: (value: number) => void
+  /** Height (CSS px) of the band under the top of the viewport the drifting field fades out of. */
+  setTopFade: (px: number) => void
   /** The viewport rect the figure should occupy; `null` for the whole canvas. */
   setStage: (rect: FieldRect | DOMRect | null) => void
   /** Viewport rects the drifting field flows around. */
@@ -39,6 +47,8 @@ export interface FieldApi {
   /** Follow an element's box as an exclusion, every frame. Returns a stop function. */
   trackExclusion: (el: Element) => () => void
   ready: boolean
+  /** A frame has been drawn (WebGL or 2D) since the data arrived. */
+  drawn: boolean
   stats: FieldSnapshot['stats']
   tier: FieldTier
   /** The state shown or being flown to, rounded. */
@@ -56,6 +66,8 @@ export function useField(): FieldApi {
   return useMemo(
     () => ({
       setState: c.setState,
+      jump: c.jump,
+      setTopFade: c.setTopFade,
       setStage: c.setStage,
       setExclusions: c.setExclusions,
       hold: c.hold,
@@ -64,6 +76,7 @@ export function useField(): FieldApi {
       trackStage: c.trackStage,
       trackExclusion: c.trackExclusion,
       ready: snap.ready,
+      drawn: snap.drawn,
       stats: snap.stats,
       tier: snap.tier,
       step: snap.step,

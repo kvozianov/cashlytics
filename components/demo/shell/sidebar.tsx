@@ -6,6 +6,7 @@ import { ArrowLeft, ChevronsLeft, ChevronsRight, Info } from 'lucide-react'
 
 import { Logo } from '@/components/logo'
 import { ThemeSwitch } from '@/components/theme-toggle'
+import { TourInvite } from '@/components/demo/tour'
 import { cn } from '@/lib/utils'
 
 import { HealthBadge } from './health-badge'
@@ -42,6 +43,7 @@ export function SidebarContent({ collapsed = false, onNavigate }: { collapsed?: 
       </div>
       <div className="flex-1 px-3 pt-6 pb-6">
         <SidebarNav collapsed={collapsed} onNavigate={onNavigate} />
+        {!collapsed && !inSheet && <TourInvite layout="stack" className="mt-8" />}
       </div>
       <div className="space-y-1 border-t border-border px-3 pt-3 pb-4">
         {!showsScore && <HealthBadge collapsed={collapsed} />}

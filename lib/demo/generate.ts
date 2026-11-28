@@ -200,6 +200,48 @@ function addTransport(b: Builder, ridesPerMonth: number, fare: [number, number])
 // ---------------------------------------------------------------------------
 // Maya Chen, freelance designer
 
+const NORTHWIND_PHASES = ['Warehouse app discovery', 'Driver app prototype', 'Dispatch dashboard', 'Usability test round', 'Design system update', 'Tracking page redesign', 'Onboarding flow', 'Reporting screens', 'Fleet map interactions', 'Accessibility fixes']
+
+/**
+ * Northwind: project work every six weeks or so, paid weeks late. The schedule is laid out
+ * around one invoice that fell due 8–14 days before the current month and is still unpaid
+ * when the month ends, so on every day of the month exactly one Northwind invoice is overdue,
+ * by 8 to 44 days. The ones before it are settled before the month starts; the one after it
+ * is not due until the month is over.
+ */
+function northwindInvoices(b: Builder) {
+  const r = b.rng('northwind-invoices')
+  const terms = b.persona.clients.find((c) => c.id === 'northwind')!.termsDays
+  const monthStart = startOfMonth(b.end)
+  const gap = () => int(r, 38, 50)
+
+  // Due 10–14 days before the month, or up to two days later when the issue date is a weekend.
+  const overdue = addDays(monthStart, -terms - int(r, 10, 14))
+  const issues = [overdue]
+  for (let d = addDays(overdue, -gap()); d >= addDays(b.start, -90); d = addDays(d, -gap())) issues.unshift(d)
+  const next = addDays(overdue, gap())
+  issues.push(next < monthStart ? monthStart : next)
+
+  issues.forEach((issue, n) => {
+    const issueDate = nextBusinessDay(issue)
+    const due = addDays(issueDate, terms)
+    const lines: InvoicePlan['lines'] = [{ description: `${NORTHWIND_PHASES[n % NORTHWIND_PHASES.length]}, design hours`, quantity: int(r, 26, 38), unitPrice: 110 }]
+    if (chance(r, 0.4)) lines.push({ description: 'Prototype testing sessions', quantity: 1, unitPrice: 450 })
+    let payDelay = int(r, 26, 46)
+    if (issue < overdue) payDelay = Math.min(payDelay, diffDays(monthStart, due) - 3)
+    if (issue === overdue) payDelay = diffDays(b.end, due) + int(r, 1, 10)
+    b.invoice({
+      key: `northwind-${n}`,
+      clientId: 'northwind',
+      issueDate,
+      lines,
+      payDelay,
+      paymentDescription: `ACH CREDIT NORTHWIND LOGISTI PAYMENTS ${digits(r, 6)}`,
+      notes: 'Payment within 30 days of the invoice date, please.',
+    })
+  })
+}
+
 function freelancerScript(b: Builder) {
   const r = b.rng('freelancer-invoices')
   const firstIssue = addDays(b.start, -45)
@@ -216,30 +258,11 @@ function freelancerScript(b: Builder) {
     })
   }
 
-  // Northwind: project work every six weeks or so, paid weeks late.
-  const phases = ['Warehouse app discovery', 'Driver app prototype', 'Dispatch dashboard', 'Usability test round', 'Design system update', 'Tracking page redesign', 'Onboarding flow', 'Reporting screens', 'Fleet map interactions', 'Accessibility fixes']
-  let d = addDays(b.start, -40)
-  let n = 0
-  while (d <= b.end) {
-    const hours = int(r, 26, 38)
-    const lines: InvoicePlan['lines'] = [{ description: `${phases[n % phases.length]}, design hours`, quantity: hours, unitPrice: 110 }]
-    if (chance(r, 0.4)) lines.push({ description: 'Prototype testing sessions', quantity: 1, unitPrice: 450 })
-    b.invoice({
-      key: `northwind-${n}`,
-      clientId: 'northwind',
-      issueDate: nextBusinessDay(d),
-      lines,
-      payDelay: int(r, 26, 46),
-      paymentDescription: `ACH CREDIT NORTHWIND LOGISTI PAYMENTS ${digits(r, 6)}`,
-      notes: 'Payment within 30 days of the invoice date, please.',
-    })
-    d = addDays(d, int(r, 38, 50))
-    n++
-  }
+  northwindInvoices(b)
 
   // Pollen: small illustration jobs.
-  d = addDays(b.start, int(r, 8, 20))
-  n = 0
+  let d = addDays(b.start, int(r, 8, 20))
+  let n = 0
   while (d <= b.end) {
     b.invoice({
       key: `pollen-${n}`,

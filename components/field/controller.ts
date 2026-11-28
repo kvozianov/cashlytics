@@ -23,7 +23,21 @@ export interface FieldSnapshot {
   /** Bumped whenever layouts are rebuilt (new aspect, new data). */
   layoutsVersion: number
   layouts: FieldLayout[] | null
+  /** A frame has been drawn (WebGL or 2D) since the data arrived. */
+  drawn: boolean
 }
+
+export interface SetStateOptions {
+  /**
+   * Show the state at once, without the flight through the states in between (a reload or a
+   * deep link far down the page). Default: true for the first call and for any call before the
+   * first frame is drawn, false after.
+   */
+  immediate?: boolean
+}
+
+/** Default height (CSS px) of the band under the site header that the drifting field fades out of. */
+export const DEFAULT_TOP_FADE = 76
 
 export interface FieldPair {
   from: number
@@ -50,6 +64,8 @@ export interface ControllerOptions {
   idle?: boolean
   /** Show one state only: the field sorts itself into it once, on first view. */
   fixed?: number
+  /** Band at the top of the canvas (CSS px) the drifting field fades out of. Default 76, or 0 for `local`. */
+  topFade?: number
 }
 
 /**
@@ -72,6 +88,9 @@ export class FieldController {
   private holdStageEl: Element | null = null
   private exclusionRects: FieldRect[] = []
   private exclusionEls = new Set<Element>()
+  private stateCalls = 0
+  /** CSS px at the top of the canvas the drifting field stays out of (the site header). */
+  topFade = DEFAULT_TOP_FADE
 
   // animated values
   value = 0
@@ -119,7 +138,7 @@ export class FieldController {
   hover: HoverInfo | null = null
   private hoverListeners = new Set<(h: HoverInfo | null) => void>()
 
-  private snapshot: FieldSnapshot = { ready: false, stats: null, tier: 'full', step: 0, layoutsVersion: 0, layouts: null }
+  private snapshot: FieldSnapshot = { ready: false, stats: null, tier: 'full', step: 0, layoutsVersion: 0, layouts: null, drawn: false }
   private listeners = new Set<() => void>()
   private frameListeners = new Set<(c: FieldController, dt: number) => void>()
   private raf = 0
@@ -136,16 +155,39 @@ export class FieldController {
     this.local = !!opts.local
     this.idle = !!opts.idle
     this.fixed = opts.fixed ?? null
+    this.topFade = Math.max(0, opts.topFade ?? (this.local ? 0 : DEFAULT_TOP_FADE))
     if (this.fixed !== null) this.publish({ step: this.fixed })
   }
 
   // ---------------------------------------------------------------------------
   // Host API
 
-  /** 0…6; integers are settled figures, fractions are flights between them. */
-  setState = (value: number) => {
+  /**
+   * 0…6; integers are settled figures, fractions are flights between them. The first call, and
+   * any call before the first frame is drawn, lands at once (see `SetStateOptions`).
+   */
+  setState = (value: number, opts?: SetStateOptions) => {
     this.target = clamp(Number.isFinite(value) ? value : 0, 0, STATE_COUNT - 1)
-    if (this.snapshot.tier === 'static') this.value = this.target
+    const immediate = opts?.immediate ?? (this.stateCalls === 0 || !this.snapshot.drawn)
+    this.stateCalls++
+    if (immediate || this.snapshot.tier === 'static') {
+      this.value = this.target
+      // publish now, so captions and labels agree with the figure on the very first frame
+      if (this.fixed === null && this.holdValue === 0 && Math.round(this.target) !== this.snapshot.step) this.publish({ step: Math.round(this.target) })
+    }
+  }
+
+  /** Shows a state at once, without flying through the states in between. */
+  jump = (value: number) => this.setState(value, { immediate: true })
+
+  /** Band at the top of the canvas (CSS px) the drifting field fades out of; 0 turns it off. */
+  setTopFade = (px: number) => {
+    this.topFade = Math.max(0, Number.isFinite(px) ? px : 0)
+  }
+
+  /** Renderers call this after drawing a frame. */
+  markDrawn() {
+    if (!this.snapshot.drawn && this.snapshot.ready) this.publish({ drawn: true })
   }
 
   getState = () => this.target
@@ -244,7 +286,7 @@ export class FieldController {
     this.layoutCache.clear()
     this.layouts = null
     this.ensureLayouts()
-    this.publish({ ready: true, stats: data.stats })
+    this.publish({ ready: true, stats: data.stats, drawn: false })
   }
 
   setInView(inView: boolean) {

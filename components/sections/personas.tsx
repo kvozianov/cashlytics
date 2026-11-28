@@ -15,7 +15,7 @@ const personas = [
     id: "starter",
     name: "Daniel Okafor",
     short: "Daniel",
-    role: "First full-time job",
+    role: "Junior data analyst, first full-time job",
     segment: "First stable income",
     situation: "A monthly salary, a small taxable side gig, rent, and a growing list of subscriptions.",
     weakPoint: "Subscriptions creeping up month by month, and no emergency buffer yet.",

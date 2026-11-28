@@ -1,9 +1,9 @@
 import { cameraAt, createCamera, projectPoint, STAGE_DISTANCE, viewMatrix, type Projected } from '@/lib/field/camera'
 import { flowAt, type FlowSample } from '@/lib/field/flow'
-import { GUIDE_COUNT, STRIDE, type FieldLayout } from '@/lib/field/layouts'
+import { GUIDE_COUNT, LEDGER, LEDGER_TONE, ledgerTone, STRIDE, type FieldLayout, type LedgerTone } from '@/lib/field/layouts'
 
 import type { FieldController } from './controller'
-import { cssColor } from './theme'
+import { cssColor, DEEP_ON_DARK } from './theme'
 
 const camFg = createCamera()
 const camBg = createCamera()
@@ -11,7 +11,9 @@ const viewFg = new Float32Array(16)
 const viewBg = new Float32Array(16)
 const pa: Projected = { x: 0, y: 0, depth: 0 }
 const pb: Projected = { x: 0, y: 0, depth: 0 }
+const pc: Projected = { x: 0, y: 0, depth: 0 }
 const flow: FlowSample = { vx: 0, vy: 0 }
+const tone: LedgerTone = { width: 0, alpha: 0 }
 
 interface Box {
   x: number
@@ -41,6 +43,18 @@ export function paintState(ctx: CanvasRenderingContext2D, c: FieldController, la
   const hair = Math.max(1, Math.round(dpr))
   const ink = cssColor(colors.ink)
   const brand = cssColor(colors.brand)
+  const ledger = layout.state === 'statement'
+  const deepAlpha = colors.dark ? DEEP_ON_DARK : 1
+
+  /** Device px between neighbouring ledger rows at a stage-space point. */
+  const rowSpacing = (x: number, y: number, z: number) => {
+    const aspect = stage.width / stage.height
+    projectPoint(viewFg, camFg.fov, aspect, x, y, z, pc)
+    const x0 = pc.x
+    const y0 = pc.y
+    projectPoint(viewFg, camFg.fov, aspect, x, y, z - LEDGER.gap, pc)
+    return Math.hypot(((pc.x - x0) / 2) * stage.width, ((pc.y - y0) / 2) * stage.height) * dpr
+  }
 
   const draw = (t: Float32Array, o: number, layer: 0 | 1 | 2, seed: number) => {
     let x = t[o]
@@ -51,7 +65,15 @@ export function paintState(ctx: CanvasRenderingContext2D, c: FieldController, la
     let alpha = t[o + 5]
     const dyn = t[o + 7]
     if (alpha <= 0.002) return
+    // the statement's rows: how far apart they land on screen (see ledgerTone)
+    const rowGap = ledger && dyn === 0 && layer !== 1 ? rowSpacing(x, y, z) : 0
+    if (layer === 2 && rowGap > 0) {
+      // ruled lines sit between rows: they go before the rows start to merge
+      alpha *= smooth(thick + LEDGER_TONE.gap, 2 * (thick + LEDGER_TONE.gap), rowGap)
+      if (alpha <= 0.002) return
+    }
     if (dyn > 0) {
+      if (dyn < 0.99) alpha *= deepAlpha
       const u = x
       const tan = 1 / STAGE_DISTANCE
       x = u * z * tan * (width / height)
@@ -82,18 +104,23 @@ export function paintState(ctx: CanvasRenderingContext2D, c: FieldController, la
 
     let fade = 1
     if (dyn > 0) {
-      const cx = (ax + bx) / 2
-      const cy = (ay + by) / 2
-      const [ox, oy, f] = exclude(c, cx, cy)
+      const [ox, oy, f] = exclude(c, ax, ay, bx, by)
       ax += ox
       bx += ox
       ay += oy
       by += oy
       fade = f
+      if (c.topFade > 0) fade *= smooth(c.topFade * 0.75, c.topFade + 28, Math.min(ay, by))
     }
 
     const scale = Math.min(1.35, Math.max(0.3, STAGE_DISTANCE / depth))
     let w = layer === 2 ? hair : thick * (Math.abs(scale - 1) < 0.1 ? 1 : scale)
+    if (layer === 0 && rowGap > 0) {
+      // rows closer than a clear gap widen into abutting bands of one quiet tone
+      ledgerTone(rowGap, w, tone)
+      w = tone.width
+      alpha *= tone.alpha
+    }
     const cover = Math.min(1, w)
     w = Math.max(1, w)
     const a = alpha * fade * cover * (1 - 0.8 * smooth(4, 14, depth))
@@ -127,9 +154,10 @@ export function paintState(ctx: CanvasRenderingContext2D, c: FieldController, la
   }
 
   // background first, so the figure sits on top
-  for (let i = dashes.count - 1; i >= 0; i--) draw(layout.targets, i * STRIDE, i >= dashes.foreground ? 1 : 0, dashes.seeds[i * 4 + 2])
+  for (let i = dashes.count - 1; i >= 0; i--) draw(layout.targets, i * STRIDE, i < dashes.foreground ? 0 : 1, dashes.seeds[i * 4 + 2])
   for (let g = 0; g < GUIDE_COUNT; g++) draw(layout.guides, g * STRIDE, 2, 0)
   ctx.globalAlpha = 1
+  c.markDrawn()
 }
 
 function smooth(a: number, b: number, x: number) {
@@ -139,22 +167,34 @@ function smooth(a: number, b: number, x: number) {
 
 const out: [number, number, number] = [0, 0, 1]
 
-function exclude(c: FieldController, x: number, y: number): [number, number, number] {
+/** Signed distance (CSS px) from a point to exclusion rect `k`, grown by its soft margin. */
+function sdRect(c: FieldController, k: number, x: number, y: number): number {
+  const x0 = c.exclusions[k * 4]
+  const y0 = c.exclusions[k * 4 + 1]
+  const x1 = c.exclusions[k * 4 + 2]
+  const y1 = c.exclusions[k * 4 + 3]
+  const qx = Math.abs(x - (x0 + x1) / 2) - ((x1 - x0) / 2 + 20) + 24
+  const qy = Math.abs(y - (y0 + y1) / 2) - ((y1 - y0) / 2 + 20) + 24
+  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - 24
+}
+
+/** How far a drifting dash (ends a, b) is pushed around the exclusions, and how much of it is left. */
+function exclude(c: FieldController, ax: number, ay: number, bx: number, by: number): [number, number, number] {
   out[0] = 0
   out[1] = 0
   out[2] = 1
+  const x = (ax + bx) / 2
+  const y = (ay + by) / 2
   for (let k = 0; k < c.exclusionCount; k++) {
     const x0 = c.exclusions[k * 4]
     const y0 = c.exclusions[k * 4 + 1]
     const x1 = c.exclusions[k * 4 + 2]
     const y1 = c.exclusions[k * 4 + 3]
-    const rx = x - (x0 + x1) / 2
-    const ry = y - (y0 + y1) / 2
+    const rx = x + out[0] - (x0 + x1) / 2
+    const ry = y + out[1] - (y0 + y1) / 2
     const qx = Math.abs(rx) - ((x1 - x0) / 2 + 20) + 24
     const qy = Math.abs(ry) - ((y1 - y0) / 2 + 20) + 24
-    const ox = Math.max(qx, 0)
-    const oy = Math.max(qy, 0)
-    const sd = Math.hypot(ox, oy) + Math.min(Math.max(qx, qy), 0) - 24
+    const sd = sdRect(c, k, x + out[0], y + out[1])
     let nx: number
     let ny: number
     if (sd > 0) {
@@ -168,7 +208,10 @@ function exclude(c: FieldController, x: number, y: number): [number, number, num
     const push = 26 * (1 - smooth(-40, 60, sd))
     out[0] += nx * Math.sign(rx || 1) * push
     out[1] += ny * Math.sign(ry || 1) * push
-    out[2] *= smooth(-28, 8, sd)
+    // the fade looks at the whole dash, so no end of it reaches under the text, and at where
+    // it came from, so dashes pushed out of the text stay dissolved instead of piling up
+    const near = Math.min(sd, sdRect(c, k, x + out[0], y + out[1]), sdRect(c, k, ax + out[0], ay + out[1]), sdRect(c, k, bx + out[0], by + out[1]))
+    out[2] *= smooth(-28, 8, near)
   }
   return out
 }

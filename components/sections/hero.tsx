@@ -5,6 +5,8 @@ import { FieldCaption, useFieldExclusion, useFieldHoldStage } from "@/components
 import { HoldToSort } from "@/components/landing/hold-to-sort"
 import { ScrollCue } from "@/components/landing/scroll-cue"
 import { AwardPlate, ButtonLink, DashLink, Tag } from "@/components/system"
+import { cn } from "@/lib/utils"
+import styles from "./hero.module.css"
 
 const lines: ReactNode[] = [
   <>
@@ -30,11 +32,11 @@ const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties
 export function Hero() {
   const head = useRef<HTMLDivElement>(null)
   const body = useRef<HTMLDivElement>(null)
-  const controls = useRef<HTMLDivElement>(null)
+  const rail = useRef<HTMLDivElement>(null)
   const holdStage = useRef<HTMLDivElement>(null)
   useFieldExclusion(head)
   useFieldExclusion(body)
-  useFieldExclusion(controls)
+  useFieldExclusion(rail)
   useFieldHoldStage(holdStage)
 
   return (
@@ -47,7 +49,10 @@ export function Hero() {
           <h1
             id="hero-title"
             data-animate=""
-            className="t-display-1 mt-5 text-[calc((100vw-2.5rem)/9.1)] sm:mt-6 sm:text-[min(calc((100vw-4rem)/9.1),6rem)] lg:mt-7 lg:text-[min(6.4vw,6.125rem)]"
+            className={cn(
+              styles.title,
+              "t-display-1 mt-5 text-[calc((100vw-2.5rem)/9.1)] sm:mt-6 sm:text-[min(calc((100vw-4rem)/9.1),6rem)] lg:mt-7 lg:text-[min(6.4vw,6.125rem)]",
+            )}
             style={d(60)}
           >
             {lines.map((line, i) => (
@@ -88,13 +93,16 @@ export function Hero() {
         <div
           ref={holdStage}
           aria-hidden="true"
-          className="pointer-events-none mt-6 h-[30svh] w-full sm:h-[20svh] lg:absolute lg:top-[16svh] lg:right-12 lg:mt-0 lg:h-[54svh] lg:w-[calc((100%-22.5rem)/3+4.5rem)]"
+          className={cn(
+            styles.stage,
+            "pointer-events-none mt-6 h-[30svh] w-full sm:h-[20svh] lg:absolute lg:top-[16svh] lg:right-12 lg:mt-0 lg:h-[54svh] lg:w-[calc((100%-22.5rem)/3+4.5rem)]",
+          )}
         />
 
-        <div className="mt-4 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 sm:mt-6 lg:mt-12">
+        {/* the caption rail: kept clear of the field so the mono caption reads at full contrast */}
+        <div ref={rail} className="mt-4 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 sm:mt-6 lg:mt-12">
           <ScrollCue className="hidden pb-3.5 sm:flex" />
           <div
-            ref={controls}
             data-animate=""
             className="reveal flex w-full flex-col items-start gap-x-5 gap-y-3 sm:w-auto sm:flex-row-reverse sm:items-center"
             style={d(460)}

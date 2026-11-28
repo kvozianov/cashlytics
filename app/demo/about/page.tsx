@@ -111,7 +111,7 @@ export default function AboutDemoPage() {
               Rates, due dates and rules are simplified examples. Real tax depends on where you live and your situation.
             </Row>
             <Row yes={false} title="AI is a plan, not a feature">
-              Smarter categorisation and a money assistant are on the roadmap. Everything you see today is rule-based.
+              Smarter categorisation and a money assistant are planned, not built. Everything you see today is rule-based.
             </Row>
         </Column>
       </div>

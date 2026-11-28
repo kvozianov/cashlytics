@@ -50,8 +50,8 @@ function DashMeter({ value, of = 20, className, tone = "ink" }: { value: number;
 /* ------------------------------------------------------------------ */
 
 const txRows = [
-  { date: "Nov 10", description: "NORTHWIND STUDIO INV-014", category: "Client income", cat: "bg-cat-3", amount: 2400 },
-  { date: "Nov 9", description: "WEWORK *MEMBERSHIP", category: "Coworking", cat: "bg-cat-1", amount: -350, reason: "Your rule: “wework”" },
+  { date: "Nov 10", description: "LUMEN HEALTH INV-014", category: "Client income", cat: "bg-cat-3", amount: 2400 },
+  { date: "Nov 9", description: "WEWORK *MEMBERSHIP", category: "Workspace & lease", cat: "bg-cat-1", amount: -350, reason: "Your rule: “wework”" },
   { date: "Nov 9", description: "UBER *TRIP HELP.UBER.COM", category: "Transport", cat: "bg-cat-9", amount: -18.4, reason: "Matched “uber”" },
   { date: "Nov 8", description: "AMZN MKTP US*2K4L1", category: null, cat: "", amount: -84.12 },
 ]
@@ -90,7 +90,7 @@ export function TrackingPreview() {
             </div>
             {!tx.category && (
               <div className="mt-2.5 flex flex-wrap gap-1.5 pl-15">
-                {["Office supplies", "Shopping"].map((s) => (
+                {["Equipment", "Shopping"].map((s) => (
                   <span key={s} className="inline-flex h-6 items-center rounded-full border border-dashed border-foreground/40 px-2.5 text-[12px]">
                     {s}?
                   </span>
@@ -103,7 +103,7 @@ export function TrackingPreview() {
 
       <p className="flex items-center gap-2 text-[12px] text-muted-foreground">
         <Mark className="bg-success" />
-        Rule saved: future “wework” charges go to Coworking.
+        Rule saved: future “wework” charges go to Workspace &amp; lease.
       </p>
     </Screen>
   )
@@ -170,8 +170,8 @@ export function TaxPreview() {
 const balance = [6200, 6900, 6400, 7800, 8600, 9100]
 const projected = [9500, 9300, 9850]
 const budgets = [
-  { name: "Eating out", spent: 276, limit: 300 },
-  { name: "Software", spent: 118, limit: 150 },
+  { name: "Eating out & coffee", spent: 276, limit: 300 },
+  { name: "Software & tools", spent: 118, limit: 150 },
   { name: "Transport", spent: 64, limit: 120 },
 ]
 
@@ -245,10 +245,10 @@ export function AnalyticsPreview() {
 /* ------------------------------------------------------------------ */
 
 const invoices = [
-  { number: "INV-014", client: "Northwind Studio", amount: 2400, status: "paid", note: "Paid today" },
-  { number: "INV-015", client: "Lumen Labs", amount: 1850, status: "sent", note: "Due in 6 days" },
-  { number: "INV-012", client: "Harbor & Co", amount: 3200, status: "overdue", note: "34 days late" },
-  { number: "INV-016", client: "Fieldnote", amount: 900, status: "draft", note: "Not sent yet" },
+  { number: "INV-014", client: "Lumen Health", amount: 2400, status: "paid", note: "Paid today" },
+  { number: "INV-015", client: "Pollen Studio", amount: 1850, status: "sent", note: "Due in 6 days" },
+  { number: "INV-012", client: "Northwind Logistics", amount: 3200, status: "overdue", note: "34 days late" },
+  { number: "INV-016", client: "Kestrel Apps", amount: 900, status: "draft", note: "Not sent yet" },
 ] as const
 
 function StatusTag({ status }: { status: (typeof invoices)[number]["status"] }) {
@@ -346,7 +346,7 @@ export function InsightsPreview() {
       <p className="flex items-center gap-2.5 rounded-md border border-input px-3 py-2.5">
         <span className="font-mono text-[11.5px]">coffee 4.50 yesterday</span>
         <Mark className="w-3 bg-muted-foreground" />
-        <span className="truncate text-muted-foreground">Eating out</span>
+        <span className="truncate text-muted-foreground">Eating out &amp; coffee</span>
         <span className="ml-auto tabular-nums">−$4.50</span>
       </p>
     </Screen>

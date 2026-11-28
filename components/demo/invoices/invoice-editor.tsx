@@ -169,9 +169,9 @@ function EditorBody({ mode, onClose, onSaved }: { mode: EditorMode; onClose: () 
   return (
     <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
       <form id={`${uid}-form`} onSubmit={onSubmit} noValidate className="flex min-w-0 flex-col gap-5 p-5 sm:p-6">
-        <DialogHeader className="text-left">
+        <DialogHeader>
           <p className="t-label text-muted-foreground">{preview.number}</p>
-          <DialogTitle className="t-title">{editing ? 'Edit invoice' : mode.kind === 'sample' ? 'A sample invoice' : mode.kind === 'duplicate' ? `Copy of ${mode.invoice.number}` : 'New invoice'}</DialogTitle>
+          <DialogTitle>{editing ? 'Edit invoice' : mode.kind === 'sample' ? 'A sample invoice' : mode.kind === 'duplicate' ? `Copy of ${mode.invoice.number}` : 'New invoice'}</DialogTitle>
           <DialogDescription>
             {mode.kind === 'sample'
               ? 'Filled in with example work so you can see the whole flow. Change anything, then save it.'
@@ -428,7 +428,7 @@ function EditorBody({ mode, onClose, onSaved }: { mode: EditorMode; onClose: () 
           </div>
         </div>
 
-        <DialogFooter className="mt-auto flex-col-reverse items-stretch gap-2 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <DialogFooter className="mt-auto flex-col items-stretch gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-baseline gap-3">
             <span className="t-label text-muted-foreground">Total</span>
             <span className="text-xl font-medium tracking-[-0.02em] tabular-nums">{money(total)}</span>

@@ -190,8 +190,8 @@ export function QuickAddDialog({ open, onOpenChange, initialText = '' }: { open:
   return (
     <Dialog open={open} onOpenChange={change}>
       <DialogContent className="max-h-[92dvh] gap-0 overflow-y-auto p-0 sm:max-w-lg">
-        <DialogHeader className="px-5 pt-5 pb-3 text-left sm:px-6">
-          <DialogTitle className="text-xl font-medium tracking-[-0.02em]">Add a transaction</DialogTitle>
+        <DialogHeader className="px-5 pt-5 pb-3 sm:px-6">
+          <DialogTitle>Add a transaction</DialogTitle>
           <DialogDescription>Type it the way you would say it. Enter adds it.</DialogDescription>
         </DialogHeader>
 
@@ -226,7 +226,7 @@ export function QuickAddDialog({ open, onOpenChange, initialText = '' }: { open:
                     setText(ex)
                     inputRef.current?.focus()
                   }}
-                  className="t-label h-10 rounded-full border sm:h-7 border-border px-3 text-[10.5px] text-muted-foreground normal-case transition-colors duration-150 hover:border-foreground/40 hover:text-foreground"
+                  className="t-label h-11 rounded-full border border-border sm:h-7 px-3 text-[10.5px] text-muted-foreground normal-case transition-colors duration-150 hover:border-foreground/40 hover:text-foreground"
                 >
                   {ex}
                 </button>
@@ -289,7 +289,7 @@ export function QuickAddDialog({ open, onOpenChange, initialText = '' }: { open:
                         disabled={gone}
                         aria-label={`Remove ${t.merchant}`}
                         onClick={() => actions.deleteTransaction(t.id)}
-                        className="size-7 text-muted-foreground"
+                        className="size-11 text-muted-foreground sm:size-7"
                       >
                         <Undo2 className="size-3.5" />
                       </Button>

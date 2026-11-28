@@ -92,12 +92,13 @@ function staticPainter(c: FieldController, canvases: [HTMLCanvasElement, HTMLCan
     const w = Math.round(ctl.width)
     const h = Math.round(ctl.height)
     const stage = `${Math.round(ctl.stage.x)},${Math.round(ctl.stage.y)},${Math.round(ctl.stage.width)},${Math.round(ctl.stage.height)}`
-    const next = `${state}|${ctl.getSnapshot().layoutsVersion}|${ctl.colorsVersion}|${w}x${h}@${dpr}|${state === 0 ? '' : stage}`
-    // the headline moves with scroll: follow it, but not on every frame
+    const next = `${state}|${ctl.getSnapshot().layoutsVersion}|${ctl.colorsVersion}|${w}x${h}@${dpr}|${state === 0 ? '' : stage}|${ctl.topFade}`
+    // text the field flows around moves with scroll: follow it (in every state, the quiet
+    // layer behind a figure keeps clear of the copy too), but not on every frame
     let exclusions = ''
-    for (let k = 0; k < ctl.exclusionCount * 4; k++) exclusions += `${Math.round(ctl.exclusions[k] / 8)},`
+    for (let k = 0; k < ctl.exclusionCount * 4; k++) exclusions += `${Math.round(ctl.exclusions[k] / 6)},`
     since += dt
-    const exclusionsMoved = state === 0 && exclusions !== lastExclusions && since > 0.1
+    const exclusionsMoved = state !== 6 && exclusions !== lastExclusions && since > 0.06
     if (next === key && !exclusionsMoved) return
     since = 0
     lastExclusions = exclusions

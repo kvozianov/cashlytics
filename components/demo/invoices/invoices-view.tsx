@@ -36,7 +36,9 @@ export function InvoicesView() {
 
   const setParams = useCallback(
     (patch: Record<string, string | null>) => {
-      const next = new URLSearchParams(params.toString())
+      // Start from the live URL, not this render's params: two patches in one event
+      // (save, then close) must compose instead of the second undoing the first.
+      const next = new URLSearchParams(window.location.search)
       // The store applies ?persona= once on load; never write it back.
       next.delete('persona')
       for (const [k, v] of Object.entries(patch)) {
@@ -48,7 +50,7 @@ export function InvoicesView() {
       // useSearchParams in sync, and it avoids a router navigation that can drop the change.
       window.history.replaceState(null, '', qs ? `${pathname}?${qs}` : pathname)
     },
-    [params, pathname],
+    [pathname],
   )
 
   const closeEditor = () => {

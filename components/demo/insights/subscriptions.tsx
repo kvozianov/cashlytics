@@ -55,7 +55,9 @@ export function SubscriptionsAudit() {
                   <span className="text-muted-foreground">/{s.cadence === 'monthly' ? 'mo' : 'yr'}</span>
                 </span>
                 <span className="flex items-center gap-2">
-                  <Switch id={id} checked={isCancelled} onCheckedChange={(on) => toggle(s.merchant, on)} aria-label={`Cancel ${s.merchant} (what-if)`} />
+                  <Switch id={id} checked={isCancelled} onCheckedChange={(on) => toggle(s.merchant, on)} aria-label={`Cancel ${s.merchant} (what-if)`}
+                    className="relative after:absolute after:-inset-x-1 after:-inset-y-3 after:content-['']"
+                  />
                   <label htmlFor={id} className="hidden text-xs text-muted-foreground sm:inline">
                     Cancel
                   </label>

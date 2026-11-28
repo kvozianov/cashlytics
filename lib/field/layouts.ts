@@ -98,10 +98,12 @@ export interface BlockAnchor {
   key: 'spent' | 'tax' | 'yours'
   label: string
   amount: number
-  /** Bottom-left corner and side of the square. */
+  /** Bottom-left corner and side of the square (a small empty outline when the amount is 0). */
   x: number
   y: number
   size: number
+  /** The amount is 0: the square is a hairline outline with no dashes in it. */
+  empty?: boolean
 }
 
 export interface WeakAnchor {
@@ -206,14 +208,17 @@ function noiseHome(d: FieldDashes, i: number): [number, number, number] {
   return [u, v, depth]
 }
 
-const DEEP_DYN = 0.45
+/** Drift of the quiet layer; the renderers recognise it by a `dyn` below 1. */
+export const DEEP_DYN = 0.45
+/** The quiet layer's dashes: alpha and length range (shorter and fainter than the noise). */
+export const DEEP = { alpha: 0.3, minLength: 0.035, lengthRange: 0.06 }
 
-/** The quiet background layer: further back, fainter, slower. */
+/** The quiet background layer: further back, fainter, shorter, slower. */
 function putDeep(d: FieldDashes, out: Float32Array, i: number) {
   const [u, v] = noiseHome(d, i)
   const s = i * 4
   const row = rowOf(d, i)
-  put(out, i, u, v, 7 + 7 * d.seeds[s + 2], d.seeds[s + 3] * Math.PI, 0.05 + 0.11 * logNorm(row.amount), 0.42, row.isIncome ? 1 : 0, DEEP_DYN)
+  put(out, i, u, v, 7 + 7 * d.seeds[s + 2], d.seeds[s + 3] * Math.PI, DEEP.minLength + DEEP.lengthRange * logNorm(row.amount), DEEP.alpha, row.isIncome ? 1 : 0, DEEP_DYN)
 }
 
 function smoothstep(a: number, b: number, x: number): number {
@@ -251,6 +256,38 @@ export function noiseLayout(d: FieldDashes, aspect: number): FieldLayout {
 /** Statement geometry, shared with tests. */
 export const LEDGER = { plane: -0.5, near: 0.62, gap: 0.05, left: -0.8, maxLength: 1.4, minLength: 0.08 }
 
+/**
+ * Where the statement's rows merge into a tone. `gap`: device px of clear space between two
+ * rows below which they start to widen into bands; `alpha`: strength of the merged tone,
+ * relative to the rows' own alpha.
+ */
+export const LEDGER_TONE = { gap: 1.5, alpha: 0.42 } as const
+
+export interface LedgerTone {
+  /** Drawn thickness of the row, device px. */
+  width: number
+  /** Factor on the row's alpha. */
+  alpha: number
+}
+
+/**
+ * How to draw a ledger row whose neighbours are `spacing` device px away when its line is
+ * `thickness` device px thick. Rows with a clear gap stay crisp lines. Closer than that, each
+ * row widens towards the full spacing while its alpha drops by the same ratio (the same ink,
+ * spread evenly), until neighbours abut as flat bands of one quiet tone. Lines packed tighter
+ * than a pixel or two would beat against the pixel grid (and against any downscaled view of
+ * it) and draw rings; abutting bands have no gaps left to beat. The vertex shader carries the
+ * same formula; keep the two in step.
+ */
+export function ledgerTone(spacing: number, thickness: number, out: LedgerTone = { width: 0, alpha: 0 }): LedgerTone {
+  const t = Math.max(thickness, 1e-3)
+  const s = Math.max(spacing, 1e-3)
+  const merge = 1 - smoothstep(t, t + LEDGER_TONE.gap, s)
+  out.width = t + (s - t) * merge
+  out.alpha = Math.min(1, t / out.width) * (1 + (LEDGER_TONE.alpha - 1) * merge)
+  return out
+}
+
 export function statementLayout(d: FieldDashes, aspect: number): FieldLayout {
   const L = emptyLayout('statement', d, aspect)
   const n = d.foreground
@@ -264,8 +301,9 @@ export function statementLayout(d: FieldDashes, aspect: number): FieldLayout {
     const row = rowOf(d, i)
     const k = n - 1 - i // 0 = newest, nearest the viewer
     const len = LEDGER.minLength + (maxLength - LEDGER.minLength) * logNorm(row.amount)
-    // the far end packs below a pixel per row; let it thin out instead of beating into moiré
-    const alpha = 1 - 0.7 * smoothstep(60, 520, k)
+    // older rows recede into a quieter tone; the renderers also merge rows packed closer than
+    // a pixel or two into flat bands (ledgerTone), so the far end never beats into moiré
+    const alpha = 1 - 0.6 * smoothstep(60, 560, k)
     put(L.targets, i, left + len / 2, LEDGER.plane, LEDGER.near - k * LEDGER.gap, 0, len, alpha, row.isIncome ? 1 : 0, 0)
   }
   // ruled lines under the nearest rows
@@ -334,13 +372,17 @@ export function sortedLayout(d: FieldDashes, aspect: number, opts: LayoutOptions
   return L
 }
 
-/** Set-aside geometry. */
-export const SPLIT = { baseline: -0.5, maxSide: 1.3, gap: 0.12 }
+/**
+ * Set-aside geometry. `emptySide`: the outline of a block of 0; `slot`: the least distance from
+ * one block's left edge to the next, so a small block's label and amount have room.
+ */
+export const SPLIT = { baseline: -0.5, maxSide: 1.3, gap: 0.12, emptySide: 0.1, slot: 0.42 }
 
 /**
  * Three squares on one baseline, spent · tax to set aside · yours. A square's area is its
  * amount (side ∝ √amount), filled with dashes at one density, so each block also holds a
- * share of the rows in proportion to its amount.
+ * share of the rows in proportion to its amount. A block whose amount is 0 (on most days of the
+ * year "yours" is) keeps a small empty outline, so the figure still shows all three parts.
  */
 export function setAsideLayout(d: FieldDashes, aspect: number): FieldLayout {
   const L = emptyLayout('setAside', d, aspect)
@@ -350,12 +392,30 @@ export function setAsideLayout(d: FieldDashes, aspect: number): FieldLayout {
     { key: 'tax', label: 'Tax to set aside', amount: split.tax },
     { key: 'yours', label: 'Yours', amount: split.yours },
   ]
-  const roots = parts.map((p) => Math.sqrt(Math.max(0, p.amount)))
+  const roots = parts.map((p) => (p.amount > 0 ? Math.sqrt(p.amount) : 0))
+  const empty = roots.map((r) => r === 0)
   const width = halfWidth(aspect) * 2
+  // an empty block takes a slot (or, last, just its outline) out of the width the squares share
+  const reserved = empty.reduce((s, e, b) => s + (e ? (b < empty.length - 1 ? SPLIT.slot - SPLIT.gap : SPLIT.emptySide) : 0), 0)
   const rootSum = roots.reduce((s, r) => s + r, 0) || 1
-  const k = Math.min((width - SPLIT.gap * 2) / rootSum, SPLIT.maxSide / Math.max(...roots, 1e-6))
-  const sides = roots.map((r) => r * k)
-  const total = sides.reduce((s, x) => s + x, 0) + SPLIT.gap * 2
+  let k = Math.min((width - SPLIT.gap * 2 - reserved) / rootSum, SPLIT.maxSide / Math.max(...roots, 1e-6))
+  let sides: number[] = []
+  let drawn: number[] = []
+  let pitch: number[] = []
+  let total = 0
+  for (let pass = 0; pass < 4; pass++) {
+    sides = roots.map((r) => r * k)
+    // the outline drawn: the true square, never smaller than the empty block's (the dashes of a
+    // tiny amount fill only its true square, in the outline's corner)
+    drawn = sides.map((side) => Math.max(side, SPLIT.emptySide))
+    pitch = drawn.map((side, b) => (b < drawn.length - 1 ? Math.max(side + SPLIT.gap, SPLIT.slot) : side))
+    total = pitch.reduce((s, x) => s + x, 0)
+    if (total <= width + 1e-9) break
+    // a small block's slot pushed the row past the stage: shrink the squares that scale
+    const scaling = sides.reduce((s, side, b) => s + (side === drawn[b] && (b === drawn.length - 1 || side + SPLIT.gap >= SPLIT.slot) ? side : 0), 0)
+    if (scaling <= 0) break
+    k *= Math.max(0.2, (width - (total - scaling)) / scaling)
+  }
   const area = sides.reduce((s, x) => s + x * x, 0) || 1
 
   // pools: spending rows fill "spent", income rows go to the tax block first
@@ -403,15 +463,14 @@ export function setAsideLayout(d: FieldDashes, aspect: number): FieldLayout {
         put(L.targets, i, x + c * pw + pw * 0.12 + len / 2, SPLIT.baseline + (r + 0.5) * ph, 0, 0, len, 1, blue, 0)
       }
     }
-    anchors.push({ key: parts[b].key, label: parts[b].label, amount: parts[b].amount, x, y: SPLIT.baseline, size: side })
-    if (side > 0) {
-      const g = b * 4
-      putGuide(L.guides, g, x + side / 2, SPLIT.baseline, 0, 0, side, 0.4)
-      putGuide(L.guides, g + 1, x + side / 2, SPLIT.baseline + side, 0, 0, side, 0.4)
-      putGuide(L.guides, g + 2, x, SPLIT.baseline + side / 2, 0, Math.PI / 2, side, 0.4)
-      putGuide(L.guides, g + 3, x + side, SPLIT.baseline + side / 2, 0, Math.PI / 2, side, 0.4)
-    }
-    x += side + SPLIT.gap
+    const outline = drawn[b]
+    anchors.push({ key: parts[b].key, label: parts[b].label, amount: parts[b].amount, x, y: SPLIT.baseline, size: outline, ...(empty[b] ? { empty: true } : {}) })
+    const g = b * 4
+    putGuide(L.guides, g, x + outline / 2, SPLIT.baseline, 0, 0, outline, 0.4)
+    putGuide(L.guides, g + 1, x + outline / 2, SPLIT.baseline + outline, 0, 0, outline, 0.4)
+    putGuide(L.guides, g + 2, x, SPLIT.baseline + outline / 2, 0, Math.PI / 2, outline, 0.4)
+    putGuide(L.guides, g + 3, x + outline, SPLIT.baseline + outline / 2, 0, Math.PI / 2, outline, 0.4)
+    x += pitch[b]
   })
   for (let i = 0; i < d.count; i++) if (i >= fg || !used.has(i)) putDeep(d, L.targets, i)
   L.anchors.blocks = anchors

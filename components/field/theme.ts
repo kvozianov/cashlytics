@@ -7,6 +7,9 @@ export interface FieldColors {
   dark: boolean
 }
 
+/** The quiet layer's alpha on dark: light dashes on a dark ground read brighter than ink on paper. */
+export const DEEP_ON_DARK = 0.7
+
 let probe: CanvasRenderingContext2D | null = null
 
 /** Any CSS colour the browser understands (hex, rgb(), oklch()…) → 0..1 sRGB triple. */

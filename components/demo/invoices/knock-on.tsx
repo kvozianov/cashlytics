@@ -77,9 +77,9 @@ export function ChangeRow({ label, before, after, kind = 'usd', goodWhen = 'up',
     >
       <span className="min-w-0 text-[14px]">
         {href ? (
-          <Link href={href} className="group inline-flex items-center gap-1 transition-colors duration-150 hover:text-brand">
+          <Link href={href} className="group transition-colors duration-150 hover:text-brand">
             <span className="underline decoration-foreground/25 underline-offset-4 group-hover:decoration-brand">{label}</span>
-            <ArrowUpRight aria-hidden="true" className="size-3.5 text-muted-foreground transition-[color,translate] duration-200 ease-out group-hover:translate-x-px group-hover:-translate-y-px group-hover:text-brand" />
+            <ArrowUpRight aria-hidden="true" className="ml-1 inline-block size-3.5 align-[-0.125em] text-muted-foreground transition-[color,translate] duration-200 ease-out group-hover:translate-x-px group-hover:-translate-y-px group-hover:text-brand" />
             {hrefLabel && <span className="sr-only">({hrefLabel})</span>}
           </Link>
         ) : (

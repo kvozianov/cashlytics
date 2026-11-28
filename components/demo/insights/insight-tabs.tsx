@@ -60,10 +60,10 @@ export function InsightTabs() {
       <Tabs value={current} onValueChange={change}>
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t border-border pt-4">
           <h2 id="more-insights-title" className="text-xl leading-tight font-medium tracking-[-0.02em] sm:text-[1.375rem]">Look closer</h2>
-          <div className="-mx-5 max-w-[calc(100%+2.5rem)] overflow-x-auto px-5 sm:mx-0 sm:max-w-full sm:px-0">
-            <TabsList aria-label="Analyses">
+          <div className="-mx-5 max-w-[calc(100%+2.5rem)] overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:max-w-full sm:px-0">
+            <TabsList aria-label="Analyses" className="h-11 sm:h-10">
               {tabs.map((t) => (
-                <TabsTrigger key={t.id} value={t.id} className="h-10 px-4 sm:h-auto">
+                <TabsTrigger key={t.id} value={t.id} className="px-4">
                   {t.label}
                 </TabsTrigger>
               ))}

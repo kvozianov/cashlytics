@@ -94,7 +94,7 @@ function GoalForm({ mode, onClose }: { mode: GoalDialogMode; onClose: () => void
       }}
       className="grid gap-3"
     >
-      <DialogHeader className="text-left">
+      <DialogHeader>
         <DialogTitle>{mode.kind === 'edit' ? 'Edit goal' : 'New goal'}</DialogTitle>
         <DialogDescription>Saved only in this browser, like everything in the demo.</DialogDescription>
       </DialogHeader>
@@ -166,7 +166,7 @@ function GoalForm({ mode, onClose }: { mode: GoalDialogMode; onClose: () => void
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
-              <AlertDialogHeader className="text-left">
+              <AlertDialogHeader>
                 <AlertDialogTitle>Delete “{mode.goal.name}”?</AlertDialogTitle>
                 <AlertDialogDescription>The goal disappears from this demo. Money already moved stays in its account. Reset the demo to bring it back.</AlertDialogDescription>
               </AlertDialogHeader>
@@ -184,9 +184,9 @@ function GoalForm({ mode, onClose }: { mode: GoalDialogMode; onClose: () => void
             </AlertDialogContent>
           </AlertDialog>
         ) : (
-          <span />
+          <span className="max-sm:hidden" />
         )}
-        <div className="flex gap-2">
+        <div className="flex flex-col-reverse gap-2 sm:flex-row">
           <Button type="button" variant="ghost" onClick={onClose}>
             Cancel
           </Button>

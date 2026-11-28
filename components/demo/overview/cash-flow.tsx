@@ -97,9 +97,10 @@ export function CashFlow({ className }: { className?: string }) {
               axisLine={{ stroke: chartColors.axis }}
               tick={axisTick}
               interval="preserveEnd"
-              minTickGap={4}
+              minTickGap={12}
               tickMargin={10}
-              tickFormatter={(v: string, i: number) => (i === last ? `${v}*` : v)}
+              // The index here counts only the ticks drawn, so match the label instead.
+              tickFormatter={(v: string) => (v === series[last]?.label ? `${v}*` : v)}
             />
             <YAxis tickLine={false} axisLine={false} tick={axisTick} width={44} tickMargin={4} tickFormatter={(v: number) => moneyCompact(v)} />
             <ReferenceLine y={0} stroke={chartColors.axis} />

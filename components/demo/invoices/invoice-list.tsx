@@ -39,9 +39,10 @@ export function InvoiceList({ filter, onFilter, onOpen, onSample, onNew }: Invoi
       rows
         .filter((r) => filter === 'all' || r.status === filter)
         .sort((a, b) => {
-          // Problems first in "all", then newest.
+          // Problems first in "all"; the most overdue leads, everything else is newest first.
           const rank = (s: string) => (filter === 'all' ? ({ overdue: 0, draft: 1, sent: 2, paid: 3 } as Record<string, number>)[s] : 0)
-          return rank(a.status) - rank(b.status) || b.invoice.issueDate.localeCompare(a.invoice.issueDate) || b.invoice.number.localeCompare(a.invoice.number)
+          const late = a.status === 'overdue' && b.status === 'overdue' ? a.invoice.dueDate.localeCompare(b.invoice.dueDate) : 0
+          return rank(a.status) - rank(b.status) || late || b.invoice.issueDate.localeCompare(a.invoice.issueDate) || b.invoice.number.localeCompare(a.invoice.number)
         }),
     [rows, filter],
   )
@@ -104,14 +105,14 @@ export function InvoiceList({ filter, onFilter, onOpen, onSample, onNew }: Invoi
                   onClick={() => onOpen(invoice.id)}
                   className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3.5 pr-1 pl-1 text-left transition-colors duration-150 hover:bg-muted/60 focus-visible:-outline-offset-2 sm:grid-cols-[minmax(0,1fr)_11rem_7rem] sm:pl-3"
                 >
-                  <span className="row-span-2 min-w-0 sm:row-span-1">
+                  <span className="row-span-2 min-w-0 self-start sm:row-span-1 sm:self-center">
                     <span className="block truncate text-[15px] leading-snug">{client?.name ?? '—'}</span>
                     <span className="t-label block text-muted-foreground">{invoice.number}</span>
                   </span>
                   <span className="col-start-2 row-start-2 justify-self-end sm:col-start-auto sm:row-start-auto sm:justify-self-start">
                     <StatusChip status={status} size="sm" />
                   </span>
-                  <span className="col-start-2 row-start-1 text-right text-[15px] font-medium tracking-[-0.01em] tabular-nums sm:col-start-auto sm:row-start-auto">
+                  <span className="col-start-2 row-start-1 text-right text-[15px] leading-snug font-medium tracking-[-0.01em] tabular-nums sm:col-start-auto sm:row-start-auto">
                     {money(total, { whole: total % 1 === 0 })}
                   </span>
                 </button>

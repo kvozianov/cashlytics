@@ -102,7 +102,7 @@ function Details({ tx, onClose }: { tx: Transaction; onClose: () => void }) {
               <Button
                 size="sm"
                 variant="outline"
-                className="gap-1.5"
+                className="gap-1.5 max-sm:h-11"
                 onClick={() => {
                   actions.confirmCategory(tx.id)
                   toast(`Confirmed: ${category.label}`, { description: 'Removed from the review queue.' })
@@ -117,7 +117,7 @@ function Details({ tx, onClose }: { tx: Transaction; onClose: () => void }) {
       </Block>
 
       <Block title="Change category">
-        <CategoryPicker id="sheet-category" value={pending} onSelect={setPending} className="w-full" aria-label="Category" />
+        <CategoryPicker id="sheet-category" value={pending} onSelect={setPending} className="w-full max-sm:h-11" aria-label="Category" />
         <div className="flex items-start gap-2.5">
           <Checkbox id="sheet-remember" checked={remember} onCheckedChange={(v) => setRemember(v === true)} className="mt-0.5" />
           <Label htmlFor="sheet-remember" className="block text-sm leading-snug font-normal">
@@ -131,7 +131,7 @@ function Details({ tx, onClose }: { tx: Transaction; onClose: () => void }) {
           </Label>
         </div>
         <div className="flex min-h-14 flex-wrap items-center justify-between gap-3">
-          <Button onClick={save} disabled={!canSave}>
+          <Button onClick={save} disabled={!canSave} className="max-sm:h-11">
             {changed ? 'Save category' : remember ? 'Save rule' : 'Keep category'}
           </Button>
           {applied && (
@@ -148,7 +148,7 @@ function Details({ tx, onClose }: { tx: Transaction; onClose: () => void }) {
           Note
         </Label>
         <Textarea id="sheet-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Add a note, e.g. who it was for" rows={2} />
-        <Button size="sm" variant="outline" disabled={note === (tx.note ?? '')} onClick={() => actions.updateTransaction(tx.id, { note: note.trim() || undefined })}>
+        <Button size="sm" variant="outline" className="max-sm:h-11" disabled={note === (tx.note ?? '')} onClick={() => actions.updateTransaction(tx.id, { note: note.trim() || undefined })}>
           Save note
         </Button>
       </Block>
@@ -193,7 +193,7 @@ function Details({ tx, onClose }: { tx: Transaction; onClose: () => void }) {
                   : `${category.label} is not deductible.`}{' '}
               <span className="text-muted-foreground">Set by the category; change the category to change it.</span>
             </p>
-            <Link href="/demo/tax" className="inline-flex items-center gap-1 text-[13px] underline decoration-foreground/30 underline-offset-4 hover:text-brand hover:decoration-brand">
+            <Link href="/demo/tax" className="inline-flex min-h-11 items-center gap-1 text-[13px] sm:min-h-0 underline decoration-foreground/30 underline-offset-4 hover:text-brand hover:decoration-brand">
               See the tax estimate <ArrowRight aria-hidden="true" className="size-3.5" />
             </Link>
           </div>
@@ -203,13 +203,13 @@ function Details({ tx, onClose }: { tx: Transaction; onClose: () => void }) {
       <div className="border-t border-border px-5 py-4 sm:px-6">
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button variant="ghost" size="sm" className="gap-1.5 text-destructive hover:text-destructive">
+            <Button variant="ghost" size="sm" className="gap-1.5 text-destructive hover:text-destructive max-sm:h-11">
               <Trash2 aria-hidden="true" className="size-3.5" />
               Delete transaction
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
-            <AlertDialogHeader className="text-left">
+            <AlertDialogHeader>
               <AlertDialogTitle>Delete {tx.merchant} {signedMoney(tx.amount)}?</AlertDialogTitle>
               <AlertDialogDescription>
                 {invoice

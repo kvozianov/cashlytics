@@ -15,9 +15,12 @@ import { markTourSeen, useTourSeen } from './tour-storage'
 interface TourContextValue {
   active: boolean
   start: () => void
+  /** First visit, no tour running: the shell shows the invitation. */
+  invite: boolean
+  dismissInvite: () => void
 }
 
-const TourContext = createContext<TourContextValue>({ active: false, start: () => {} })
+const TourContext = createContext<TourContextValue>({ active: false, start: () => {}, invite: false, dismissInvite: () => {} })
 
 /** Start the guided tour from anywhere inside the demo shell. */
 export function useTour(): TourContextValue {
@@ -108,7 +111,11 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const [paid, setPaid] = useState(false)
   const opener = useRef<HTMLElement | null>(null)
 
-  const unpaid = useMemo(() => invoices.find((r) => r.status === 'overdue') ?? invoices.find((r) => r.status === 'sent'), [invoices])
+  // The most overdue invoice first; with nothing overdue, any that is still waiting.
+  const unpaid = useMemo(() => {
+    const overdue = invoices.filter((r) => r.status === 'overdue').sort((x, y) => x.invoice.dueDate.localeCompare(y.invoice.dueDate))
+    return overdue[0] ?? invoices.find((r) => r.status === 'sent')
+  }, [invoices])
   const watched = watchId ? invoices.find((r) => r.invoice.id === watchId) : undefined
 
   // The invoice picked at step 3 was paid (in this tab or another): remember it for the tax caption.
@@ -138,7 +145,9 @@ export function TourProvider({ children }: { children: ReactNode }) {
     [close, watchId, unpaid],
   )
 
-  const value = useMemo(() => ({ active: index !== null, start }), [index, start])
+  const invite = seen === false && index === null
+  const dismissInvite = useCallback(() => markTourSeen('dismissed'), [])
+  const value = useMemo(() => ({ active: index !== null, start, invite, dismissInvite }), [index, start, invite, dismissInvite])
   const step = index === null ? null : TOUR_STEPS[index]
 
   // Each step lives on its own page.
@@ -161,7 +170,6 @@ export function TourProvider({ children }: { children: ReactNode }) {
           onClose={() => close(index === TOUR_STEPS.length - 1 ? 'done' : 'dismissed')}
         />
       )}
-      {seen === false && index === null && <TourInvite onStart={start} onDismiss={() => markTourSeen('dismissed')} />}
     </TourContext.Provider>
   )
 }
@@ -341,37 +349,55 @@ function TourStepView({ index, onPage, text, waiting, onBack, onNext, onClose }:
   )
 }
 
-/** First visit only: a small card, never a modal. */
-function TourInvite({ onStart, onDismiss }: { onStart: () => void; onDismiss: () => void }) {
-  const [shown, setShown] = useState(false)
-  useEffect(() => {
-    const t = window.setTimeout(() => setShown(true), 1200)
-    return () => window.clearTimeout(t)
-  }, [])
-  if (!shown) return null
+/**
+ * First visit only. It sits in the layout (the sidebar on wide screens, under the top bar
+ * otherwise) rather than floating, so it never covers the page. Dismissed for good with the X.
+ */
+export function TourInvite({ layout = 'row', className }: { layout?: 'row' | 'stack'; className?: string }) {
+  const { invite, start, dismissInvite } = useTour()
+  if (!invite) return null
+  const dismiss = (
+    <button
+      type="button"
+      onClick={dismissInvite}
+      aria-label="Dismiss the tour invitation"
+      className={cn(
+        'flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground',
+        layout === 'stack' && 'absolute top-1.5 right-1.5 size-9',
+      )}
+    >
+      <X aria-hidden="true" className="size-4" />
+    </button>
+  )
   return (
     <aside
       aria-label="Guided tour"
-      className="fixed inset-x-3 bottom-3 z-40 flex items-center gap-2 rounded-full border border-border bg-popover py-1.5 pr-1.5 pl-5 text-sm text-popover-foreground shadow-elevated motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-200 sm:inset-x-auto sm:right-6 sm:bottom-6"
+      className={cn(
+        'relative rounded-md border border-border bg-popover text-sm text-popover-foreground shadow-elevated motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200',
+        layout === 'row' ? 'flex items-center gap-2 py-1 pr-1 pl-4' : 'p-4',
+        className,
+      )}
     >
-      <p className="min-w-0 flex-1 text-muted-foreground">
-        New here?{' '}
-        <button
-          type="button"
-          onClick={onStart}
-          className="font-medium text-foreground underline decoration-brand decoration-2 underline-offset-4 transition-colors hover:text-brand"
-        >
-          Take the 60-second tour
-        </button>
-      </p>
-      <button
-        type="button"
-        onClick={onDismiss}
-        aria-label="Dismiss the tour invitation"
-        className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:size-8"
-      >
-        <X className="size-4" />
-      </button>
+      {layout === 'row' ? (
+        <p className="min-w-0 flex-1 text-muted-foreground">
+          New here?{' '}
+          <button
+            type="button"
+            onClick={start}
+            className="min-h-11 font-medium text-foreground underline decoration-brand decoration-2 underline-offset-4 transition-colors duration-150 hover:text-brand"
+          >
+            Take the 60-second tour
+          </button>
+        </p>
+      ) : (
+        <>
+          <p className="pr-8 text-[13px] leading-snug text-muted-foreground">New here? See the demo in five steps.</p>
+          <Button type="button" size="sm" onClick={start} className="mt-3 w-full">
+            Take the 60-second tour
+          </Button>
+        </>
+      )}
+      {dismiss}
     </aside>
   )
 }

@@ -102,15 +102,15 @@ function DetailBody({ invoice, onClose, onEdit, onDuplicate }: { invoice: Invoic
 
   return (
     <>
-      <SheetHeader className="gap-4 border-b border-border px-5 pt-6 pb-5 text-left sm:px-8">
+      <SheetHeader className="gap-4 border-b border-border px-5 pt-6 pb-5 sm:px-8">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pr-8">
-          <SheetTitle className="text-xl font-medium tracking-[-0.02em] tabular-nums">{invoice.number}</SheetTitle>
+          <SheetTitle className="text-xl tabular-nums">{invoice.number}</SheetTitle>
           <span key={status} className="animate-in fade-in-0 duration-200 ease-out motion-reduce:animate-none" aria-live="polite">
             <StatusChip status={status} filled={justPaid && flash} />
           </span>
           <span className="ml-auto text-xl font-medium tracking-[-0.02em] tabular-nums">{money(total)}</span>
         </div>
-        <SheetDescription className="text-left">
+        <SheetDescription>
           {client?.name ?? 'Unknown client'} · issued {formatDate(invoice.issueDate)} ·{' '}
           {status === 'paid' && invoice.paidDate
             ? `paid ${formatDate(invoice.paidDate)}`
@@ -154,7 +154,7 @@ function DetailBody({ invoice, onClose, onEdit, onDuplicate }: { invoice: Invoic
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
-                <AlertDialogHeader className="text-left">
+                <AlertDialogHeader>
                   <AlertDialogTitle>Delete {invoice.number}?</AlertDialogTitle>
                   <AlertDialogDescription>
                     The {STATUS_LABEL[status].toLowerCase()} invoice to {client?.name ?? 'this client'} for {money(total)} will be removed from this demo. Reset the

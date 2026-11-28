@@ -184,7 +184,7 @@ function RecordPaymentForm({ quarter, year, onClose, onRecorded }: { quarter: Ta
       }}
       className="grid gap-4"
     >
-      <DialogHeader className="text-left">
+      <DialogHeader>
         <DialogTitle>Record a payment for {quarter.label}</DialogTitle>
         <DialogDescription>
           Adds a tax payment to your transactions. Estimate {money(quarter.amount, { whole: true })}, already paid {money(quarter.paid, { whole: true })}.

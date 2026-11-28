@@ -1,0 +1,46 @@
+/*
+ * Desktop: each chapter is a screen-high sticky box with the text centred in it (below
+ * the header), followed by a stretch of scroll where it holds while its figure stays
+ * settled. The next chapter starts a little before the previous one ends, so the text
+ * hand-off is short. Nothing here depends on measured heights, so the page has its
+ * final height before any script runs (scroll restoration lands in the right place).
+ *
+ *   chapter = screen + hold − overlap      hand-off = screen − overlap
+ */
+@media (width >= 64rem) {
+  .chapter {
+    --hold: 80svh;
+    --overlap: 35svh;
+    padding-block: 0;
+  }
+
+  .chapter:not([data-first]) {
+    margin-top: calc(-1 * var(--overlap));
+  }
+
+  .stick {
+    position: sticky;
+    top: 0;
+    display: flex;
+    height: 100svh;
+    flex-direction: column;
+    justify-content: safe center;
+    padding: 4.5rem 0 2.5rem;
+    /* the boxes overlap during a hand-off; only the text itself takes the pointer */
+    pointer-events: none;
+  }
+
+  .stick > * {
+    pointer-events: auto;
+  }
+
+  .hold {
+    height: var(--hold);
+  }
+}
+
+@media (width < 64rem) {
+  .hold {
+    display: none;
+  }
+}
